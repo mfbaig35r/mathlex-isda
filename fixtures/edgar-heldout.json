@@ -1,5 +1,5 @@
 {
-  "status": "DRAFTED, NOT CONFIRMED. The values were drafted by an AI model from the filings on 2026-12-26. The kit must not be run on these annexes until a person has checked them and changed this line to begin with RECORDED, saying who and when.",
+  "status": "RECORDED by Fahad Baig on 2026-12-26. The values were drafted by an AI model from the filings, with a quote for each; he checked them against the filings and confirmed all 85 before the kit was run on these annexes.",
   "how_to_fill": [
     "For each annex set form to csa-1994-ny or csa-2016-vm-ny, or to other if it is neither.",
     "Under values, give every term the agreement states, by the names in docs/REQUIREMENTS.md section 4: for example \"mta.party_a\": \"250000\", \"master_date\": \"2017-07-12\", \"notification_time.party_a\": \"10:00\", \"notification_time.party_a.city\": \"USNY\".",
