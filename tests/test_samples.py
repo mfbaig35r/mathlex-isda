@@ -39,10 +39,11 @@ EXPECTED: dict[str, dict[str, str]] = {
     },
     f"{LEGACY}/04-1994-ny-law-csa": {"base_currency": "Not found", **NO_PROVISO},
     # The PDF says "3 million million" for Party B, and repeats a label before
-    # a page break in Party B's minimum transfer amount.
+    # a page break in Party B's minimum transfer amount. Its threshold proviso
+    # is about "a party", so it covers Party A too; the record says it does not.
     f"{LEGACY}/07-1994-ny-law-csa": {
         "base_currency": "Not found",
-        "threshold.party_a.zero_on_event": "Not stated",
+        "threshold.party_a.zero_on_event": "Mismatch",
         "threshold.party_b": "Not read",
         "mta.party_b": "Not read",
     },

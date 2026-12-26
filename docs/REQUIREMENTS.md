@@ -121,7 +121,7 @@ Limits of the term list as built, each a miss and never a wrong reading:
 - **United States dollar amounts only.** An amount written in another currency is Not read. The currency of an amount is not itself a term.
 - **Whole amounts only.** An amount with cents, in the record or the agreement, is not checked.
 - **A ratings table is Not read.** The words are quoted for a person.
-- **`zero_on_event` is checked only when a proviso is found.** With no proviso after the party's amount the result is Not stated, whatever the record says, because the kernel cannot be shown an absence.
+- **`zero_on_event` is checked only when a proviso is found.** A proviso counts for a party when it follows that party's amount, or when it is about "a party" and follows the other party's. With neither, the result is Not stated, whatever the record says, because the kernel cannot be shown an absence.
 - **No rules across terms yet.** The document types define claims and no rules.
 
 Rules for reading them:
@@ -224,6 +224,9 @@ In the nine samples in scope, the kit must report these. They are the only misma
 | --- | --- | --- | --- |
 | `02-2016-ny-law-vm-csa` | `annex_date` | 2024-06-10 | 2023-01-30 |
 | `03-2016-ny-law-vm-csa` | `resolution_time` | 01:00 | 1:00 p.m. |
+| `07-1994-ny-law-csa` | `threshold.party_a.zero_on_event` | false | "with respect to a party, the Threshold with respect to that party shall be zero" |
+
+The third follows from a reading rule decided on 2026-12-26: a proviso about "a party… that party" covers both parties, wherever it is written. A proviso about "such party" points back at the party just named and covers that party only.
 
 Also expected: `03-2016` has blank amounts in the PDF, so its transfer amounts and rounding are Not stated. `04-1994` lists Party 1 twice for notification time, which the record reader must flag. Party names in `01-1994` are shortened in the record ("Zenith Capital Holdings" against "Zenith Capital Holdings Ltd."), so names need a decision (section 10).
 

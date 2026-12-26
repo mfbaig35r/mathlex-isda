@@ -33,21 +33,14 @@ ANNEXES = {annex["id"]: annex for annex in FIXTURE["annexes"]}
 NAMES_NOT_FOUND = {"party_a": "Not found", "party_b": "Not found"}
 EXPECTED: dict[str, dict[str, str]] = {
     # Amounts are stated for "Secured Party" and "Pledgor", which an amended
-    # Paragraph 1(b) gives to Party A and Party B alone. The proviso covers
-    # "a party" and follows the Pledgor's amount, so the kit ties it to Party B.
-    "wells-hawaii-2025": {"mta.party_a.zero_on_event": "Not stated"},
-    # Names and date sit in a fill-in layout. The proviso covers "a party" and
-    # follows Party B's amount, so the kit ties it to Party B only.
-    "wells-montana-2023": {
-        **NAMES_NOT_FOUND,
-        "master_date": "Not found",
-        "mta.party_a.zero_on_event": "Not stated",
-    },
+    # Paragraph 1(b) gives to Party A and Party B alone.
+    "wells-hawaii-2025": {},
+    # Names and date sit in a fill-in layout.
+    "wells-montana-2023": {**NAMES_NOT_FOUND, "master_date": "Not found"},
     # Two notification times, by kind of valuation. Base currency is in
-    # Paragraph 13(m). The proviso is tied to Party B as above.
+    # Paragraph 13(m).
     "falconx-pineapple-2025": {
         "base_currency": "Not found",
-        "mta.party_a.zero_on_event": "Not stated",
         "notification_time.party_a": "Ambiguous",
         "notification_time.party_a.city": "Ambiguous",
         "notification_time.party_b": "Ambiguous",

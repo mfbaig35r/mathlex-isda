@@ -21,6 +21,8 @@ Thank you for publishing the credit support samples. I used them to test an open
 2. **`04-1994-ny-law-csa`:** both `notificationTime` entries are for `Party1` (lines 478 and 487). The second looks like it should be `Party2`.
 3. **`marginPercentage` scale:** the model describes 104% as `1.04`, and the eligible collateral samples follow that. All 20 legacy and VM annexes use whole numbers such as `100` and `90`. Valuation percentages below 100% would also fail the model's rule that the value is at least 1, so is `marginPercentage` the intended field here?
 
+4. **`07-1994-ny-law-csa`:** Party 1's threshold has `zeroEvent: false` (line numbers vary by formatter), but the PDF's proviso reads "with respect to a party, the Threshold with respect to that party shall be zero". That wording seems to cover both parties. Is `false` intended for Party 1?
+
 ### Question
 
 `09-1995-eng-law-csd` gives the master agreement date as 2006-09-26, the date it was amended and restated. The original date in the PDF is 3 February 2006. `10-1995-eng-law-csd` uses the original date for the same kind of wording. Which is preferred?

@@ -204,22 +204,47 @@ def amount(name: str, party: str) -> Find:
     return find
 
 
+# A proviso about whichever party an event happens to: "with respect to a
+# party, the amount for that party shall be zero". It covers both parties,
+# wherever it is written. "Such party" alone points back at the party just
+# named, so it does not.
+ANY_PARTY = re.compile(r"\b(?:a|any|either|each)\s+party\b", re.IGNORECASE)
+
+
+def provisos(
+    agreement: Agreement, flat: Flat, name: str, party: str
+) -> Iterator[tuple[int, re.Match[str] | None, str]]:
+    """After each of a party's amounts: where it ends, the proviso that
+    follows before the next statement, and the words up to that proviso."""
+    for match in amount_statements(agreement, flat, name, party):
+        end = match.end("v")
+        window = flat.text[end : end + PROVISO_WINDOW]
+        stop = NEXT_STATEMENT.search(window)
+        proviso = PROVISO.search(window[: stop.start()] if stop else window)
+        yield end, proviso, window[: proviso.end()] if proviso else ""
+
+
 def zero_proviso(name: str, party: str) -> Find:
-    """A proviso, after this party's amount and before the next statement,
-    that the amount falls to zero. Where there is none, the empty place after
-    the amount: the agreement states nothing."""
+    """A proviso that the amount falls to zero: after this party's amount and
+    before the next statement, or after the other party's amount when it is
+    about any party. Where there is none, the empty place after this party's
+    amount: the agreement states nothing."""
+    other = next(role for role in PARTIES.values() if role != party)
 
     def find(agreement: Agreement) -> Iterator[Found | None]:
         flat = Flat(agreement)
-        for match in amount_statements(agreement, flat, name, party):
-            end = match.end("v")
-            window = flat.text[end : end + PROVISO_WINDOW]
-            stop = NEXT_STATEMENT.search(window)
-            proviso = PROVISO.search(window[: stop.start()] if stop else window)
-            if proviso is None:
-                yield flat.found(end, end)
-            else:
+        for_any_party = [
+            flat.found(end + proviso.start(), end + proviso.end())
+            for end, proviso, before in provisos(agreement, flat, name, other)
+            if proviso is not None and ANY_PARTY.search(before)
+        ]
+        for end, proviso, _ in provisos(agreement, flat, name, party):
+            if proviso is not None:
                 yield flat.found(end + proviso.start(), end + proviso.end())
+            elif for_any_party:
+                yield from for_any_party
+            else:
+                yield flat.found(end, end)
 
     return find
 

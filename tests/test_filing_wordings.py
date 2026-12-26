@@ -216,3 +216,43 @@ def test_an_annex_inside_another_document_is_read_from_its_own_title():
     agreement = text_agreement(cover + "\n\n" + annex_text())
     assert forms.detect(agreement) == CSA_1994
     assert results(run(agreement)) == ALL_MATCH
+
+
+ANY_PARTY = (
+    "$100,000, provided that if an Event of Default exists with respect to a party, the "
+    "Minimum Transfer Amount for that party shall be zero."
+)
+SUCH_PARTY = (
+    "$100,000, provided however, that if such party is a Defaulting Party at the time, "
+    "the Minimum Transfer Amount shall mean zero with respect to such party."
+)
+ZERO_A, ZERO_B = "mta.party_a.zero_on_event", "mta.party_b.zero_on_event"
+
+
+def test_a_proviso_about_a_party_covers_both_parties():
+    agreement = annex(mta_b=ANY_PARTY)
+    report = run(agreement, mta__party_a__zero_on_event="true")
+    assert finding(report, ZERO_A).result is Result.MATCH
+    assert finding(report, ZERO_B).result is Result.MATCH
+    assert finding(report, ZERO_A).quotes[0].text == "shall be zero"
+    wrong = run(agreement, mta__party_a__zero_on_event="false")
+    assert finding(wrong, ZERO_A).result is Result.MISMATCH
+
+
+def test_a_proviso_about_such_party_covers_only_the_party_just_named():
+    report = run(annex(mta_b=SUCH_PARTY), mta__party_a__zero_on_event="true")
+    assert finding(report, ZERO_A).result is Result.NOT_STATED
+    assert finding(report, ZERO_B).result is Result.MATCH
+
+
+def test_a_proviso_naming_one_party_covers_only_that_party():
+    """The invented annex's own proviso names Party B."""
+    report = run(annex(), mta__party_a__zero_on_event="true")
+    assert finding(report, ZERO_A).result is Result.NOT_STATED
+
+
+def test_a_proviso_about_a_party_does_not_cross_to_another_term():
+    report = run(annex(mta_b=ANY_PARTY), threshold__party_a__zero_on_event="true")
+    assert (
+        finding(report, "threshold.party_a.zero_on_event").result is Result.NOT_STATED
+    )
