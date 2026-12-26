@@ -29,6 +29,8 @@ run uv run ruff check .
 run uv run ruff format --check .
 export MATHLEX_ISDA_REQUIRE_SAMPLES=1
 export MATHLEX_ISDA_SAMPLES="$ROOT/.samples/common-domain-model"
+# The SEC filings, where they have been fetched. Their tests skip otherwise.
+export MATHLEX_ISDA_FILINGS="$ROOT/.samples/edgar"
 run uv run pytest
 run uv build --wheel --out-dir dist
 run sh -c 'unzip -l dist/*.whl | grep -q "mathlex_isda/package/finance.isda/package.json"'

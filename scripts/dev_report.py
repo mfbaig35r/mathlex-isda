@@ -4,8 +4,8 @@
     python scripts/dev_report.py
 
 Reads fixtures/edgar-dev.json and the files scripts/fetch_edgar.py fetched,
-and prints each annex's report. While the fixture's status says DRAFT, its
-values have not been checked by a person, so nothing printed here is a test
+and prints each annex's report. Until the fixture's status says a person has
+checked its values, so nothing printed here is a test
 result: a Mismatch may be an error in the draft.
 
 These are public filings about real companies. A finding here says the
@@ -22,63 +22,14 @@ from pathlib import Path
 from mathlex_isda import forms, read, report
 from mathlex_isda.check import check
 from mathlex_isda.record import Record, from_csv
-from mathlex_isda.terms import CITIES
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAIN = {
-    "party_a": "party_a",
-    "party_b": "party_b",
-    "annex_date": "annex_date",
-    "master_date": "master_date",
-    "base_currency": "base_currency",
-    "threshold_a": "threshold.party_a",
-    "threshold_b": "threshold.party_b",
-    "mta_a": "mta.party_a",
-    "mta_b": "mta.party_b",
-    "threshold_a_zero_on_event": "threshold.party_a.zero_on_event",
-    "threshold_b_zero_on_event": "threshold.party_b.zero_on_event",
-}
 
 
-def as_record(annex: dict) -> tuple[Record, list[str]]:
-    """The fixture's expected values as a record, and what could not be used."""
-    rows: list[tuple[str, str]] = []
-    skipped: list[str] = []
-    for key, term in PLAIN.items():
-        value = annex.get(key)
-        if value is not None:
-            rows.append(
-                (term, str(value).lower() if isinstance(value, bool) else value)
-            )
-    if annex.get("mta_zero_on_event") is not None:
-        flag = str(annex["mta_zero_on_event"]).lower()
-        rows += [
-            (f"mta.{party}.zero_on_event", flag) for party in ("party_a", "party_b")
-        ]
-    if annex.get("rounding") is not None:
-        rows += [
-            (f"rounding.{which}.amount", annex["rounding"])
-            for which in ("delivery", "return")
-        ]
-    for key, terms in (
-        (
-            "notification_time",
-            ("notification_time.party_a", "notification_time.party_b"),
-        ),
-        ("resolution_time", ("resolution_time",)),
-    ):
-        stated = annex.get(key)
-        if isinstance(stated, str) and " " in stated:
-            clock, city = stated.split(" ", 1)
-            for term in terms:
-                rows += [
-                    (term, clock),
-                    (f"{term}.city", CITIES.get(city.lower(), city)),
-                ]
-        elif stated is not None:
-            skipped.append(f"{key}: the fixture gives {stated!r}; not checked")
-    lines = ["term,value", *(f'{term},"{value}"' for term, value in rows)]
-    return from_csv("\n".join(lines) + "\n"), skipped
+def as_record(annex: dict) -> Record:
+    """The fixture's expected values as a record."""
+    rows = (f'{term},"{value}"' for term, value in annex["values"].items())
+    return from_csv("\n".join(["term,value", *rows]) + "\n")
 
 
 def main() -> int:
@@ -110,13 +61,10 @@ def main() -> int:
             sys.stdout.write(
                 f"form: detected {detected}, the fixture says {annex['form']}\n"
             )
-        stated, skipped = as_record(annex)
-        outcome = check(
-            agreement, Record(stated.values, (*stated.problems, *skipped)), detected
-        )
+        outcome = check(agreement, as_record(annex), detected)
         sys.stdout.write(report.render(outcome))
-        if annex.get("note"):
-            sys.stdout.write(f"Fixture note: {annex['note']}\n")
+        for note in annex["notes"]:
+            sys.stdout.write(f"Fixture note: {note}\n")
     return 0
 
 
