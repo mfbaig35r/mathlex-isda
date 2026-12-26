@@ -143,16 +143,16 @@ def test_the_form_of_every_sample_is_detected_or_refused():
 @pytest.mark.parametrize("name", SAMPLE_NAMES)
 def test_planted_errors_are_caught_on_every_term_that_matched(name):
     agreement, stated, form = loaded(name)
+    places = {f.term: f.quotes for f in baseline(name).findings}
     matched = [f.term for f in baseline(name).findings if f.result.value == "Match"]
     assert matched
     for term in matched:
+        # Stated in several places, a term that cannot match is ambiguous.
+        caught = "Ambiguous" if len(places[term]) > 1 else "Mismatch"
         for wrong in planted(term, stated.values[term]):
             changed = Record({**stated.values, term: wrong}, stated.problems)
             report = check(agreement, changed, form)
-            assert results(report) == {**expected(name), term: "Mismatch"}, (
-                term,
-                wrong,
-            )
+            assert results(report) == {**expected(name), term: caught}, (term, wrong)
 
 
 # Negative controls built by script: the sample's own text with one thing

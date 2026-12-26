@@ -31,25 +31,20 @@ ANNEXES = {annex["id"]: annex for annex in FIXTURE["annexes"]}
 
 NAMES_NOT_FOUND = {"party_a": "Not found", "party_b": "Not found"}
 EXPECTED: dict[str, dict[str, str]] = {
-    # Amounts are stated for "Secured Party" and "Pledgor", which an amended
-    # Paragraph 1(b) gives to Party A and Party B alone.
     "wells-hawaii-2025": {},
     # Names and date sit in a fill-in layout.
     "wells-montana-2023": {**NAMES_NOT_FOUND, "master_date": "Not found"},
-    # Two notification times, by kind of valuation. Base currency is in
-    # Paragraph 13(m).
+    # Two notification times, by kind of valuation: the places differ. Base
+    # currency is in Paragraph 13(m).
     "falconx-pineapple-2025": {
         "base_currency": "Not found",
         "notification_time.party_a": "Ambiguous",
-        "notification_time.party_a.city": "Ambiguous",
         "notification_time.party_b": "Ambiguous",
-        "notification_time.party_b.city": "Ambiguous",
     },
     # Party A's name runs over two lines. The annex's own date is in the
     # heading of the elections, not the first heading.
-    "hsbc-accredited-2006": {**NAMES_NOT_FOUND, "annex_date": "Not found"},
-    # The names are followed by "Party A" and "Party B" without brackets.
-    "edf-summer-2018": NAMES_NOT_FOUND,
+    "hsbc-accredited-2006": {"party_a": "Not found", "annex_date": "Not found"},
+    "edf-summer-2018": {},
     "jpm-winton-2017": {},
     # The parties are "Bank" and "Counterparty", and nothing in the annex's
     # heading says which is Party A.
@@ -61,6 +56,15 @@ EXPECTED: dict[str, dict[str, str]] = {
     # A real difference: the filing names Party B with its capacity, "on
     # behalf of each of its series ... severally but not jointly".
     "cfsecured-corgi-2025": {"party_b": "Mismatch"},
+    # The threshold depends on a ratings table; the words are quoted.
+    "wachovia-2004": {"threshold.party_a": "Not read"},
+    # A real difference: Party B is named with its capacity as trustee.
+    "swissre-2007": {"party_b": "Mismatch"},
+    # The exhibit begins at Paragraph 13. Party A's threshold is "not
+    # applicable", recorded as other.
+    "paragraph13-2010": {"threshold.party_a": "Not read"},
+    "vm-annex-2017-a": {},
+    "vm-annex-2017-b": {},
 }
 
 pytestmark = pytest.mark.skipif(
@@ -114,23 +118,28 @@ def test_each_filing_against_its_expected_values(name):
 
 
 def test_no_value_is_read_wrongly():
-    """The one Mismatch is a real difference. Every other miss is a miss."""
+    """Each Mismatch is a real difference: a party named with its capacity.
+    Every other miss is a miss."""
     wrong = [
         (name, finding.term)
         for name in ANNEXES
         for finding in baseline(name).findings
         if finding.result.value == "Mismatch"
     ]
-    assert wrong == [("cfsecured-corgi-2025", "party_b")]
+    assert wrong == [("cfsecured-corgi-2025", "party_b"), ("swissre-2007", "party_b")]
 
 
 @pytest.mark.parametrize("name", ANNEXES)
 def test_a_planted_error_is_caught_on_every_term_that_matched(name):
     agreement, form = loaded(name)
     values = stated(name).values
+    places = {f.term: f.quotes for f in baseline(name).findings}
     matched = [f.term for f in baseline(name).findings if f.result.value == "Match"]
     assert matched
     for term in matched:
         wrong = planted(term, values[term])[0]
         report = check(agreement, Record({**values, term: wrong}), form)
-        assert results(report) == {**expected(name), term: "Mismatch"}, (term, wrong)
+        # A term stated in several places is ambiguous once they cannot all
+        # agree with the record; stated once, it is a mismatch.
+        caught = "Ambiguous" if len(places[term]) > 1 else "Mismatch"
+        assert results(report) == {**expected(name), term: caught}, (term, wrong)

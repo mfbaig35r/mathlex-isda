@@ -16,7 +16,7 @@ Input: an agreement (HTML, Word, text or PDF) and a record (JSON in the Common D
 | Mismatch | The agreement states a different value; show both |
 | Not found | The record has a value and the finder could not locate the term |
 | Not read | The finder located the term, but its wording has no conversion; show the quote |
-| Ambiguous | More than one candidate; show each |
+| Ambiguous | More than one candidate, and they do not all match the record; show each |
 | Not stated | The agreement refers to the term but sets no value |
 
 **Success for version 1:** someone outside the project installs it, runs it on a public sample in under 10 minutes, and gets a correct report.
@@ -77,7 +77,7 @@ mathlex-isda/
 
 1. **The finder never sees the record's values.** It reads only the agreement. If it knew the expected value, it could pick whichever text agrees and hide a real mismatch. Enforce this in the function signature and test it.
 2. **The kernel decides.** No finder, model or script may mark a term as matched.
-3. **Never guess.** Zero or several candidates means Not found or Ambiguous, and a wording with no conversion means Not read.
+3. **Never guess.** No candidate means Not found, and a wording with no conversion means Not read. Several candidates are each sent to the kernel: the term is a Match only if every one of them matches the record, and Ambiguous otherwise (decided 2026-12-26; before that, several candidates were always Ambiguous).
 4. **Never drop a term silently.** The report counts every term in the record, with Not found and Not read shown as clearly as Mismatch.
 5. **Do not check an agreement against itself.** A record extracted from an agreement proves nothing about that agreement. Label extracted records as unreviewed.
 6. **Same input, same output.** With the default finder, two runs give identical verdict bytes.

@@ -51,13 +51,39 @@ def test_a_term_the_agreement_does_not_state_is_not_found():
     assert finding(report, "threshold.party_a").result is Result.MATCH
 
 
-def test_a_term_stated_twice_is_ambiguous_even_when_both_agree():
-    text = annex().data.decode() + SAME_AGAIN
-    found = finding(
-        run(read.from_bytes(text.encode(), read.TEXT, "a.txt")), "mta.party_a"
-    )
+def twice(second: str) -> read.Agreement:
+    again = SAME_AGAIN.replace("$250,000", second)
+    return read.from_bytes((annex().data.decode() + again).encode(), read.TEXT, "a.txt")
+
+
+def test_a_term_stated_twice_matches_when_every_place_agrees_with_the_record():
+    found = finding(run(twice("USD 250,000.00")), "mta.party_a")
+    assert found.result is Result.MATCH
+    assert [quote.text for quote in found.quotes] == ["$250,000", "USD 250,000.00"]
+
+
+def test_a_term_stated_twice_is_ambiguous_when_the_places_differ():
+    found = finding(run(twice("$300,000")), "mta.party_a")
     assert found.result is Result.AMBIGUOUS
     assert len(found.quotes) == 2
+    other = finding(run(twice("$300,000"), mta__party_a="300000"), "mta.party_a")
+    assert other.result is Result.AMBIGUOUS
+
+
+def test_a_term_stated_twice_is_never_a_match_for_a_wrong_record():
+    for second in ("$250,000", "USD 250,000.00"):
+        found = finding(run(twice(second), mta__party_a="250001"), "mta.party_a")
+        assert found.result is Result.AMBIGUOUS
+
+
+def test_a_term_stated_twice_is_ambiguous_when_one_place_cannot_be_read():
+    assert finding(run(twice("EUR 250,000")), "mta.party_a").result is Result.AMBIGUOUS
+
+
+def test_each_further_place_is_kept_as_a_bundle_of_its_own(tmp_path: Path):
+    check(twice("$250,000"), Record(RECORD), CSA_1994, keep=tmp_path)
+    assert (tmp_path / "verdict.json").exists()
+    assert (tmp_path / "place-2" / "verdict.json").exists()
 
 
 @pytest.mark.parametrize(

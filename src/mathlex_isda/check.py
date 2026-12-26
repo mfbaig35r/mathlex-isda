@@ -35,10 +35,10 @@ class UnexpectedVerdictError(Exception):
 @dataclass(frozen=True)
 class Located:
     """A term before the kernel sees it: where it was found, and either the
-    claims to make or the reason there are none."""
+    claims to make for each place or the reason there are none."""
 
     found: tuple[Found, ...]
-    citations: tuple[bundle.Citation, ...] = ()
+    candidates: tuple[tuple[bundle.Citation, ...], ...] = ()
     result: Result | None = None
 
 
@@ -64,15 +64,29 @@ def check(
         term_id: _prepare(TERMS[term_id], asked[term_id], places[term_id], agreement)
         for term_id in asked
     }
-    citations = [c for term in located.values() for c in term.citations]
-    built = bundle.build(form, asked, citations, agreement)
-    verdict = bundle.verdict(built, keep)
-    decided = _decided(verdict)
+    # A term stated in several places is checked in every one of them. A
+    # claim has one place, so each further place goes in a bundle of its own.
+    rounds = max((len(term.candidates) for term in located.values()), default=0)
+    decided = []
+    address = None
+    for number in range(max(rounds, 1)):
+        citations = [
+            citation
+            for term in located.values()
+            if number < len(term.candidates)
+            for citation in term.candidates[number]
+        ]
+        folder = keep if number == 0 or keep is None else keep / f"place-{number + 1}"
+        verdict = bundle.verdict(
+            bundle.build(form, asked, citations, agreement), folder
+        )
+        decided.append(_decided(verdict))
+        address = address or str(verdict["bundle"])
     findings = tuple(
         _finding(term_id, asked[term_id], located[term_id], decided, agreement)
         for term_id in asked
     )
-    return Report(form, findings, tuple(problems), str(verdict["bundle"]))
+    return Report(form, findings, tuple(problems), address)
 
 
 def locate(
@@ -91,19 +105,29 @@ def _prepare(
     places = tuple(found)
     if not found:
         return Located(places, result=Result.NOT_FOUND)
-    if len(found) > 1:
+    read = [_read(term, value, place, agreement) for place in found]
+    if len(found) == 1 and isinstance(read[0], Result):
+        return Located(places, result=read[0])
+    if any(isinstance(reading, Result) for reading in read):
+        # Stated more than once, and not every place can be read.
         return Located(places, result=Result.AMBIGUOUS)
-    place = found[0]
+    return Located(places, candidates=tuple(read))
+
+
+def _read(
+    term: Term, value: str, place: Found, agreement: Agreement
+) -> tuple[bundle.Citation, ...] | Result:
+    """The claims for one place a term is stated, or why there are none."""
     words = _quote(place, agreement).text
     if ODD_SPACE.search(words):
-        return Located(places, result=Result.NOT_READ)
+        return Result.NOT_READ
     for reading in term.readings:
         spans = reading.spans(words)
         if spans is None:
             continue
         if not reading.parts:
-            return Located(places, result=Result.NOT_STATED)
-        citations = tuple(
+            return Result.NOT_STATED
+        return tuple(
             bundle.Citation(
                 part.claim_id(term.id),
                 part.of_record(value),
@@ -117,31 +141,38 @@ def _prepare(
             )
             for part in reading.parts
         )
-        return Located(places, citations)
-    return Located(places, result=Result.NOT_READ)
+    return Result.NOT_READ
 
 
 def _finding(
     term_id: str,
     value: str,
     located: Located,
-    decided: dict[str, tuple[Result, bool]],
+    decided: list[dict[str, tuple[Result, bool]]],
     agreement: Agreement,
 ) -> Finding:
     quotes = tuple(_quote(found, agreement) for found in located.found)
     if located.result is not None:
         return Finding(term_id, located.result, value, quotes)
-    parts = [decided[citation.claim_id] for citation in located.citations]
-    mismatch = any(result is Result.MISMATCH for result, _ in parts)
-    result = Result.MISMATCH if mismatch else Result.MATCH
+    parts = [
+        [decided[number][citation.claim_id] for citation in citations]
+        for number, citations in enumerate(located.candidates)
+    ]
+    matched = [all(result is Result.MATCH for result, _ in place) for place in parts]
+    from_pdf = any(layered for place in parts for _, layered in place)
+    if len(matched) > 1:
+        # Every place says what the record says, or the term is ambiguous.
+        result = Result.MATCH if all(matched) else Result.AMBIGUOUS
+        return Finding(term_id, result, value, quotes, from_pdf)
+    result = Result.MATCH if matched[0] else Result.MISMATCH
     note = ""
     if term_id in NAMES:
         shown = bundle.normalized(quotes[0].text)
-        if mismatch and _same_but_for_an_ending(value, shown):
+        if not matched[0] and _same_but_for_an_ending(value, shown):
             note = "differs: check the name"
-        elif not mismatch and shown != bundle.normalized(value):
+        elif matched[0] and shown != bundle.normalized(value):
             note = "capitals differ"
-    return Finding(term_id, result, value, quotes, any(p[1] for p in parts), note)
+    return Finding(term_id, result, value, quotes, from_pdf, note)
 
 
 def _decided(verdict: dict[str, Json]) -> dict[str, tuple[Result, bool]]:

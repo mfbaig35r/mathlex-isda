@@ -19,7 +19,8 @@ EXPLAINED = {
     "Mismatch": "the agreement states a different value",
     "Not found": "the kit could not locate the term in the agreement",
     "Not read": "the kit located the term but does not read its wording",
-    "Ambiguous": "the agreement states the term in more than one place",
+    "Ambiguous": "the agreement states the term in more than one place, and the "
+    "places do not all match the record",
     "Not stated": "the agreement refers to the term but sets no value",
 }
 

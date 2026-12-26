@@ -78,7 +78,7 @@ isda-extract AGREEMENT           draft a record from an agreement, marked unrevi
 | Mismatch | The agreement states a different value; both are shown |
 | Not found | The kit could not locate the term in the agreement |
 | Not read | The kit located the term, but does not read its wording; the words are quoted |
-| Ambiguous | The agreement states the term in more than one place; each is shown |
+| Ambiguous | The agreement states the term in more than one place, and the places do not all match the record; each is shown |
 | Not stated | The agreement refers to the term but sets no value |
 
 Four things hold for every report:
@@ -154,20 +154,24 @@ So the kit did what it is built to do first, which is never report a wrong
 value, and it found fewer terms than the target. The full result, term by
 term, is in `fixtures/edgar-heldout-result.json`.
 
-### The development filings
+### The filings the kit has seen
 
-On eight other annexes from SEC filings, against expected values a person
-confirmed (`fixtures/edgar-dev.json`): 148 terms, of which 130 match, 13 are
-not found, 4 are ambiguous (one annex gives two notification times) and 1
-differs (one annex names a party with its capacity). No value is read wrongly.
-The kit's patterns were written with these eight in view, so this is not an
-independent measure.
+After the held-out test the finder was improved, with those five annexes and
+eight others in view (`fixtures/edgar-dev.json`, expected values confirmed by
+a person): 233 terms, of which 217 match, 10 are not found, 2 are not read,
+2 are ambiguous (one annex gives two notification times) and 2 differ (two
+annexes name a party with its capacity). No value is read wrongly. The kit's
+patterns were written with these 13 in view, so this is not an independent
+measure.
+
+A second held-out set of 20 annexes has been chosen by rule
+(`fixtures/edgar-heldout-2.json`) and not opened. The improved finder will be
+measured on it once, and the result published here.
 
 ### Not done
 
 - **Windows and Linux.** The tests have run on macOS only.
-- **A second held-out set.** The five annexes above have now been seen, so any
-  change made in answer to them needs fresh annexes to be measured on.
+- **The second held-out test.** See above.
 
 ## Development
 

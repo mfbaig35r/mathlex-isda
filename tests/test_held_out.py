@@ -44,14 +44,17 @@ def fetched(folder: Path) -> Path:
     return folder
 
 
-def test_the_held_out_list_is_the_requirements_list_and_shares_nothing_with_development():
+def test_the_first_held_out_list_is_the_requirements_list_and_was_tested_before_it_was_used():
     requirements = (ROOT / "docs" / "REQUIREMENTS.md").read_text(encoding="utf-8")
     section = requirements.split("Held-out set.")[1].split("For later versions")[0]
     listed = set(re.findall(r"\((https://www\.sec\.gov/[^)]+)\)", section))
     held = {annex["url"] for annex in HELD_OUT["annexes"]}
     assert held == listed
     assert len(held) == 5
-    assert not held & {annex["url"] for annex in DEVELOPMENT["annexes"]}
+    # Its test has run, so its annexes are now development annexes as well.
+    result = json.loads((ROOT / "fixtures" / "edgar-heldout-result.json").read_text())
+    assert result["summary"]["terms"] == 85
+    assert held <= {annex["url"] for annex in DEVELOPMENT["annexes"]}
 
 
 def test_no_code_or_test_names_a_held_out_address():

@@ -52,6 +52,7 @@ class Flat:
             for index, passage in enumerate(agreement.passages[:stop])
             if index >= start and not PAGE_NUMBER.fullmatch(passage.text)
         ]
+        self.passages = kept
         self.text = "\n".join(text for _, text in kept)
         self._passages = [index for index, _ in kept]
         self._lengths = [len(text) for _, text in kept]

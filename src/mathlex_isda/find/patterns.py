@@ -41,7 +41,7 @@ DATE = (
 )
 NAME = '(?:(?!\\s+and\\s)[^\\n()\u201c\u201d"\u2026_])+?'
 # Between "between" and the role, a name may run over a line break.
-NAME_BEFORE_ROLE = '[^()\u201c\u201d"\u2026_]{2,150}?'
+NAME_BEFORE_ROLE = '[^()\u201c\u201d"\u2026_]{2,400}?'
 CURRENCY_WORDS = r"[A-Z][A-Za-z.]*(?:\s+[A-Z][A-Za-z.]*){0,3}"
 
 # What ends the clause a value sits in: the next lettered or numbered
@@ -60,6 +60,11 @@ PROVISO = re.compile(one_of(ZERO_PROVISOS), re.IGNORECASE)
 NEXT_STATEMENT = re.compile(r"\smeans\s|\s\((?:[A-Z]|[ivx]+)\)\s|\n\([a-z]\)\s")
 # A full form defines each term by pointing at the elections paragraph: "the
 # amount specified as such for that party in Paragraph 13". That is not a value.
+# Words that may follow a party's name before its value.
+WHEN = (
+    r"(?:\s+(?:and|on|at)\s+any\s+(?:Valuation\s+Date|time|date\s+of\s+determination)"
+    r"|\s+at\s+any\s+time)?"
+)
 DEFERS = re.compile(
     r"the\s+amount\s+specified|(?:has\s+)?the\s+meaning\s+specified", re.I
 )
@@ -90,6 +95,8 @@ QUOTED = "[\u201c\"\u2018']"
 UNQUOTED = "[\u201d\"\u2019']"
 ALIAS = r"(?P<alias>[A-Z][A-Za-z]*(?:\s[A-Z][A-Za-z]*){0,2})"
 OR = r"\s*(?:,|/|;|\bor\b|\band\b)\s*(?:the\s+)?"
+# Words that may open the brackets: "(hereinafter referred to as "Party A" ...".
+LEAD_IN = '[^()\u201c\u201d"]{0,40}?'
 
 
 # A role given to one party alone, as an amended Paragraph 1(b) does: "all
@@ -118,7 +125,7 @@ def aliases(agreement: Agreement) -> dict[str, set[str]]:
         found[role] = {
             match.group("alias")
             for order in orders
-            for match in re.finditer(rf"\(\s*(?:the\s+)?{order}\s*\)", heading)
+            for match in re.finditer(rf"\({LEAD_IN}{order}\s*\)", heading)
         } - set(PARTIES.values())
     for match in SOLE_ROLE.finditer(Flat(agreement).text):
         role = " ".join(match.group("party").split()).title()
@@ -143,7 +150,8 @@ def statements(
     names = called(agreement)
     respect = r"(?:with\s+respect\s+to|in\s+respect\s+of|for)"
     both = rf"(?:each\s+of\s+)?{names['Party A']}\s+and\s+{names['Party B']}"
-    one = rf"{names[party]}(?!\s+and\s)(?:\s+at\s+any\s+time)?"
+    another = rf"(?:{names['Party A']}|{names['Party B']})"
+    one = rf"{names[party]}(?!\s+and\s+{another}){WHEN}"
     # Inside one statement: not past the next sub-paragraph or defined term.
     within = rf"(?:(?!\s\([A-Z]\)|\smeans\b)[\s\S]){{0,{SAME_STATEMENT}}}?"
     is_ = r"(?:(?:shall\s+be|is)\s+)?"
@@ -168,7 +176,15 @@ def statements(
 def amount_statements(
     agreement: Agreement, flat: Flat, name: str, party: str
 ) -> list[re.Match[str]]:
-    return statements(agreement, flat, name, party, rf"{AMOUNT}|{PROSE}")
+    # An amount "if" something is a condition, not an amount: it is quoted
+    # as words. A list may open the words: "(a) the amount set forth ...".
+    return statements(
+        agreement,
+        flat,
+        name,
+        party,
+        rf"(?:{AMOUNT})(?!\s+if\b)|(?:\([a-z]\)\s)?{PROSE}",
+    )
 
 
 def otherwise(flat: Flat, end: int) -> tuple[int, int] | None:
@@ -213,15 +229,16 @@ ANY_PARTY = re.compile(r"\b(?:a|any|either|each)\s+party\b", re.IGNORECASE)
 
 def provisos(
     agreement: Agreement, flat: Flat, name: str, party: str
-) -> Iterator[tuple[int, re.Match[str] | None, str]]:
-    """After each of a party's amounts: where it ends, the proviso that
-    follows before the next statement, and the words up to that proviso."""
+) -> Iterator[tuple[int, int, re.Match[str] | None, str]]:
+    """For each of a party's amounts: where it ends, the proviso in or after
+    it and before the next statement, and the words up to that proviso. The
+    places of a proviso are counted from the start of the amount."""
     for match in amount_statements(agreement, flat, name, party):
-        end = match.end("v")
-        window = flat.text[end : end + PROVISO_WINDOW]
-        stop = NEXT_STATEMENT.search(window)
+        start, end = match.span("v")
+        window = flat.text[start : end + PROVISO_WINDOW]
+        stop = NEXT_STATEMENT.search(window, end - start)
         proviso = PROVISO.search(window[: stop.start()] if stop else window)
-        yield end, proviso, window[: proviso.end()] if proviso else ""
+        yield start, end, proviso, window[: proviso.end()] if proviso else ""
 
 
 def zero_proviso(name: str, party: str) -> Find:
@@ -234,13 +251,13 @@ def zero_proviso(name: str, party: str) -> Find:
     def find(agreement: Agreement) -> Iterator[Found | None]:
         flat = Flat(agreement)
         for_any_party = [
-            flat.found(end + proviso.start(), end + proviso.end())
-            for end, proviso, before in provisos(agreement, flat, name, other)
+            flat.found(start + proviso.start(), start + proviso.end())
+            for start, _, proviso, before in provisos(agreement, flat, name, other)
             if proviso is not None and ANY_PARTY.search(before)
         ]
-        for end, proviso, _ in provisos(agreement, flat, name, party):
+        for start, end, proviso, _ in provisos(agreement, flat, name, party):
             if proviso is not None:
-                yield flat.found(end + proviso.start(), end + proviso.end())
+                yield flat.found(start + proviso.start(), start + proviso.end())
             elif for_any_party:
                 yield from for_any_party
             else:
@@ -272,6 +289,12 @@ ROUNDING_TOGETHER = (
         rf"(?:the\s+)?{_amount_named('Return Amount')}\s+{ROUNDED}\s+(?P<return>up|down)"
         rf"{RESPECTIVELY}\s+{MULTIPLE}\s+(?P<v>{AMOUNT})"
     ),
+    # Both the same way: "... will be rounded down to the nearest ...".
+    compiled(
+        rf"{_amount_named('Delivery Amount')}\s+and\s+(?:the\s+)?"
+        rf"{_amount_named('Return Amount')}\s+{ROUNDED}\s+(?P<both>up|down)\s+"
+        rf"{MULTIPLE}\s+(?P<v>{AMOUNT})"
+    ),
 )
 
 
@@ -291,7 +314,8 @@ def rounding(which: str, group: str) -> Find:
             for match in pattern.finditer(flat.text)
         ]
         for match in together:
-            yield trimmed(flat, *match.span(together_group))
+            named = together_group if together_group in match.groupdict() else "both"
+            yield trimmed(flat, *match.span(named))
         if not together:
             for match in alone.finditer(flat.text):
                 yield trimmed(flat, *match.span(group))
@@ -382,18 +406,91 @@ ROLE_A = rf"\([^()]{{0,40}}?\b{words('Party A')}\b[^()]{{0,40}}?\)"
 ROLE_B = rf"\([^()]{{0,40}}?\b{words('Party B')}\b[^()]{{0,40}}?\)"
 # "X and Y ("Party A") ("Party B")", as a PDF's two columns come out, or
 # "X ("Party A") and Y ("Party B")".
+# All on one line: a PDF's two columns come out as "X and Y (A) (B)".
+ONE_LINE = "[ \t\u00a0]+"
 NAMES_THEN_ROLES = compiled(
-    rf"(?:^|\n)(?:[^\n]*?\bbetween\s+)?(?P<party_a>{NAME})\s+and\s+"
-    rf"(?P<party_b>{NAME})\s+{ROLE_A}\s+{ROLE_B}"
+    rf"(?:^|\n)(?:[^\n]*?\bbetween{ONE_LINE})?(?P<party_a>{NAME}){ONE_LINE}and{ONE_LINE}"
+    rf"(?P<party_b>{NAME}){ONE_LINE}{ROLE_A.replace('[^()]', '[^()\n]')}{ONE_LINE}"
+    rf"{ROLE_B.replace('[^()]', '[^()\n]')}"
 )
+# Brackets between a name and its role that are not the role: (the "Trustee").
+NOT_THE_ROLE = r"(?:\((?![^()]*Party\s+[AB])[^()]*\)\s*)?"
 NAME_THEN_ROLE = compiled(
-    rf"\bbetween\s+(?P<party_a>{NAME_BEFORE_ROLE})\s*{ROLE_A},?\s+and\s+"
-    rf"(?P<party_b>{NAME_BEFORE_ROLE})\s*{ROLE_B}"
+    rf"\bbetween\s+(?P<party_a>{NAME_BEFORE_ROLE})\s*{NOT_THE_ROLE}{ROLE_A},?\s+and\s+"
+    rf"(?P<party_b>{NAME_BEFORE_ROLE})\s*{NOT_THE_ROLE}{ROLE_B}"
 )
 LEADERS = re.compile(r"\.{3}")
 
+# A heading that puts each name and each role on a line of its own.
+LABEL = {
+    role: re.compile(rf"\(?\s*{QUOTED}?{words(role)}{UNQUOTED}?\s*\)?[,;.]?", re.I)
+    for role in PARTIES.values()
+}
+JOINER = re.compile(r"[.\u2026_\s]*(?:and|between)[.\u2026_\s]*", re.I)
+OPENS_THE_LIST = re.compile(r"(?:.*\s)?between:?", re.I | re.S)
+ASIDE = re.compile(r"\(.*\)", re.S)
+NAME_LENGTH = 200
+
+
+def _is_name(text: str) -> bool:
+    """A line that can be a party's name: not a role, a joining word, an
+    aside in brackets, or a fill-in line."""
+    plain = not any(label.fullmatch(text) for label in LABEL.values())
+    plain = plain and not JOINER.fullmatch(text) and not OPENS_THE_LIST.fullmatch(text)
+    return (
+        plain
+        and not ASIDE.fullmatch(text)
+        and not LEADERS.search(text)
+        and (2 <= len(text.strip()) <= NAME_LENGTH)
+    )
+
+
+def names_on_their_own_lines(flat: Flat) -> dict[str, int]:
+    """Each party's name where the heading sets names and roles on lines of
+    their own. Two layouts are read, and nothing else:
+
+        between / NAME / (role) / and / NAME / (role)        one after another
+        between / NAME / and / NAME / (role) / (role)        in two columns
+
+    A name counts only when the line before it shows where it starts: the
+    word that opens the list, the "and" between the two, or the other party's
+    role. So a name that runs over two lines is not read."""
+    lines = [text for _, text in flat.passages]
+    at = {
+        role: next((i for i, line in enumerate(lines) if label.fullmatch(line)), None)
+        for role, label in LABEL.items()
+    }
+    a, b = at["Party A"], at["Party B"]
+    if a is None or b is None or a >= b:
+        return {}
+
+    def opened(i: int) -> bool:
+        return i >= 0 and OPENS_THE_LIST.fullmatch(lines[i]) is not None
+
+    def joined(i: int) -> bool:
+        return i >= 0 and JOINER.fullmatch(lines[i]) is not None
+
+    found: dict[str, int] = {}
+    if b == a + 1:
+        # Two columns: the two names are the last two lines before the roles.
+        before = [i for i in range(a) if not ASIDE.fullmatch(lines[i])]
+        candidates = [i for i in before if not joined(i)][-2:]
+        if len(candidates) == 2 and all(_is_name(lines[i]) for i in candidates):
+            first, second = candidates
+            between = [i for i in before if first < i < second]
+            if opened(first - 1) and all(joined(i) for i in between):
+                found = {"Party A": first, "Party B": second}
+        return found
+    if _is_name(lines[a - 1]) and (opened(a - 2) or joined(a - 2)):
+        found["Party A"] = a - 1
+    if _is_name(lines[b - 1]) and (joined(b - 2) or b - 2 == a):
+        found["Party B"] = b - 1
+    return found
+
 
 def party_name(party: str) -> Find:
+    role = PARTIES[party]
+
     def find(agreement: Agreement) -> Iterator[Found | None]:
         flat = heading_of(agreement)
         for pattern in (NAME_THEN_ROLE, NAMES_THEN_ROLES):
@@ -403,6 +500,12 @@ def party_name(party: str) -> Find:
                     yield trimmed(flat, *match.span(party))
             if matches:
                 return
+        line = names_on_their_own_lines(flat).get(role)
+        if line is not None:
+            index, text = flat.passages[line]
+            stripped = text.strip()
+            start = text.index(stripped)
+            yield Found(index, start, start + len(stripped))
 
     return find
 

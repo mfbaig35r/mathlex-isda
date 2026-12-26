@@ -256,3 +256,156 @@ def test_a_proviso_about_a_party_does_not_cross_to_another_term():
     assert (
         finding(report, "threshold.party_a.zero_on_event").result is Result.NOT_STATED
     )
+
+
+def heading(*lines: str) -> read.Agreement:
+    """The invented annex with its line of names replaced by these lines."""
+    text = annex_text()
+    start = text.index("between Harbor Bank")
+    end = text.index("(Agreements Subject to")
+    return text_agreement(text[:start] + "\n\n".join(lines) + "\n\n" + text[end:])
+
+
+A, B = "Harbor Bank, N.A.", "Quarry Fund LP"
+ROLE_A, ROLE_B = "(\u201cParty A\u201d)", "(\u201cParty B\u201d)"
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        ["between", A, ROLE_A + ",", "and", B, ROLE_B],
+        ["dated as of June 10, 2024 between", A, ROLE_A, "and", B, ROLE_B],
+        ["between", A, "and", B, ROLE_A, ROLE_B],
+        ["between", A, B, "(formerly: Stone Fund LP)", "Party A", "Party B"],
+        ["between", A.upper(), ROLE_A, B.upper(), ROLE_B],
+    ],
+)
+def test_names_and_roles_on_lines_of_their_own(lines):
+    report = run(heading(*lines))
+    assert finding(report, "party_a").result is Result.MATCH
+    assert finding(report, "party_b").result is Result.MATCH
+    wrong = run(heading(*lines), party_a="Harbor Bank", party_b="Quarry Fund LLP")
+    assert finding(wrong, "party_a").result is Result.MISMATCH
+    assert finding(wrong, "party_b").result is Result.MISMATCH
+
+
+def test_a_name_that_runs_over_two_lines_is_not_read():
+    report = run(heading("between", "HARBOR BANK,", "N.A.", ROLE_A, B, ROLE_B))
+    assert finding(report, "party_a").result is Result.NOT_FOUND
+    assert finding(report, "party_b").result is Result.MATCH
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        [A, "between", B, "............ and ............", ROLE_A, ROLE_B],
+        ["between", A, "of the first part", "and", B, ROLE_A, ROLE_B],
+        ["between", A, "and", B, ROLE_B, ROLE_A],
+    ],
+)
+def test_a_heading_laid_out_another_way_is_not_guessed_at(lines):
+    report = run(heading(*lines))
+    assert finding(report, "party_a").result is Result.NOT_FOUND
+    assert finding(report, "party_b").result is Result.NOT_FOUND
+
+
+def test_brackets_that_are_not_the_role_and_words_that_open_the_role():
+    line = (
+        f"between {A} (hereinafter referred to as \u201cParty A\u201d or \u201cPledgor\u201d) and "
+        f"{B}, not in its individual capacity but solely as trustee (the \u201cTrustee\u201d) "
+        "(hereinafter referred to as \u201cParty B\u201d or \u201cSecured Party\u201d)."
+    )
+    text = annex_text().replace(
+        "with respect to Party A: $5,000,000", "for Pledgor: $5,000,000"
+    )
+    start, end = text.index("between Harbor Bank"), text.index("(Agreements Subject to")
+    report = run(text_agreement(text[:start] + line + "\n\n" + text[end:]))
+    assert finding(report, "party_a").result is Result.MATCH
+    capacity = finding(report, "party_b")
+    assert (capacity.result, capacity.note) == (
+        Result.MISMATCH,
+        "differs: check the name",
+    )
+    assert finding(report, "threshold.party_a").result is Result.MATCH
+
+
+def test_words_between_a_partys_name_and_its_value():
+    for filler in (
+        "and any Valuation Date",
+        "on any date of determination",
+        "at any time",
+    ):
+        agreement = text_agreement(
+            annex_text().replace(
+                "means with respect to Party B: Infinity",
+                f"means, with respect to Party B {filler}, infinity.",
+            )
+        )
+        assert results(run(agreement)) == ALL_MATCH
+
+
+def test_an_amount_with_a_condition_is_quoted_as_words_and_sets_the_flag():
+    agreement = annex(
+        threshold_a="zero if a Ratings Event has occurred and is continuing; otherwise, infinity."
+    )
+    for value in ("0", "infinity"):
+        report = run(
+            agreement,
+            threshold__party_a=value,
+            threshold__party_a__zero_on_event="true",
+        )
+        amount = finding(report, "threshold.party_a")
+        assert (amount.result, amount.quotes[0].text) == (
+            Result.NOT_READ,
+            "zero if a Ratings Event has occurred and is continuing",
+        )
+        assert finding(report, "threshold.party_a.zero_on_event").result is Result.MATCH
+
+
+def test_both_amounts_rounded_the_same_way():
+    agreement = annex(
+        rounding="The Delivery Amount and the Return Amount will be rounded down to the "
+        "nearest integral multiple of $10,000."
+    )
+    report = run(agreement, rounding__delivery__direction="Down")
+    assert results(report) == ALL_MATCH
+    assert (
+        finding(run(agreement), "rounding.delivery.direction").result is Result.MISMATCH
+    )
+
+
+def body_only(text: str) -> read.Agreement:
+    return text_agreement(
+        "EXECUTION COPY\n\n" + text[text.index("Paragraph 13. Elections") :]
+    )
+
+
+def test_an_exhibit_that_begins_at_its_elections_is_known_by_its_words():
+    pledge = "\n(e) The Pledgor grants the Secured Party a security interest.\n"
+    assert forms.detect(body_only(annex_text() + pledge)) == CSA_1994
+    with pytest.raises(forms.UnknownFormError, match="which law"):
+        forms.detect(body_only(annex_text()))
+    variation = (
+        pledge
+        + "\n(f) Delivery Amount (VM), Return Amount (VM) and Posted Collateral (VM).\n"
+    )
+    assert forms.detect(body_only(annex_text() + variation)) == "csa-2016-vm-ny"
+    initial = pledge + "\n(f) Delivery Amount (IM) and Posted Collateral (IM).\n"
+    with pytest.raises(forms.UnknownFormError, match="initial margin"):
+        forms.detect(body_only(annex_text() + initial))
+    title_transfer = pledge + "\n(f) The Transferor transfers to the Transferee.\n"
+    with pytest.raises(forms.UnknownFormError):
+        forms.detect(body_only(annex_text() + title_transfer))
+
+
+def test_elections_far_into_a_document_do_not_make_it_an_annex():
+    cover = "\n\n".join(f"Clause {n} of a services agreement." for n in range(1, 12))
+    pledge = "\nThe Pledgor grants the Secured Party a security interest.\n"
+    text = (
+        cover
+        + "\n\n"
+        + annex_text()[annex_text().index("Paragraph 13. Elections") :]
+        + pledge
+    )
+    with pytest.raises(forms.UnknownFormError, match="does not name"):
+        forms.detect(text_agreement(text))
