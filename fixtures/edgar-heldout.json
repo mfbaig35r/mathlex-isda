@@ -12,7 +12,7 @@
       "described_as": "Wachovia, 2004",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1015610/000108935505000024/a8821_ex10-11.htm",
-      "sha256": null,
+      "sha256": "sha256:57d6376df00ee66c1b6302c9ab3f75d4e44371c14f8f57d3a14c59c27003bd95",
       "values": {},
       "notes": []
     },
@@ -21,7 +21,7 @@
       "described_as": "Swiss Re Financial Products, 2007",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1390485/000116231807000326/m0325exhibit414.htm",
-      "sha256": null,
+      "sha256": "sha256:ca0a4a4930a5ead7915755e42e410c007358c9a0a8595a3b24621a79c01d5c69",
       "values": {},
       "notes": []
     },
@@ -30,7 +30,7 @@
       "described_as": "Paragraph 13 exhibit, filed 2010",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1043325/000095012310023678/c97614exv10w12.htm",
-      "sha256": null,
+      "sha256": "sha256:ae1b16295713919c95294c4176bc6c3fc8e7704d768228bc2babadf9b7f21f3c",
       "values": {},
       "notes": []
     },
@@ -39,7 +39,7 @@
       "described_as": "2016 VM annex, filed 2017",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1095007/000119312517254027/d213831dex119.htm",
-      "sha256": null,
+      "sha256": "sha256:4b04bd90f564bd89d2aecd4c571e4a464d89c7093526b384861fcb529f3fffd2",
       "values": {},
       "notes": []
     },
@@ -48,7 +48,7 @@
       "described_as": "2016 VM annex, filed 2017",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1269190/000119312517254120/d215318dex119.htm",
-      "sha256": null,
+      "sha256": "sha256:9c77b0385402a293fe0cdce08163f2b6d554f95ae94f0f5168a5e9199c275a67",
       "values": {},
       "notes": []
     }
