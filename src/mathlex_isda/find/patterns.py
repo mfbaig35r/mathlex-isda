@@ -34,7 +34,7 @@ AMOUNT = (
 )
 # Words the kit cannot classify: quoted up to the end of the clause.
 PROSE = '[^\\n;.(\u201c"]{1,100}'
-TIME = r"(?:\d{1,2}(?:[:.]\d{2})?\s?(?:[ap]\.?m\.?)?|12(?::00)?\s+noon|noon)"
+TIME = r"(?:12(?::00)?\s+noon|noon|\d{1,2}(?:[:.]\d{2})?\s?(?:[ap]\.?m\.?)?)"
 CITY = r"[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}"
 DATE = (
     r"(?:[a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}"
@@ -60,7 +60,13 @@ NOTHING_SPECIFIED = re.compile(
 )
 PROVISO = re.compile(one_of(ZERO_PROVISOS), re.IGNORECASE)
 NEXT_STATEMENT = re.compile(r"\smeans\s|\s\((?:[A-Z]|[ivx]+)\)\s|\n\([a-z]\)\s")
+# A full form defines each term by pointing at the elections paragraph: "the
+# amount specified as such for that party in Paragraph 13". That is not a value.
+DEFERS = re.compile(
+    r"the\s+amount\s+specified|(?:has\s+)?the\s+meaning\s+specified", re.I
+)
 PROVISO_WINDOW = 500
+SAME_STATEMENT = 500
 
 
 def words(phrase: str) -> str:
@@ -117,13 +123,22 @@ def statements(
     respect = r"(?:with\s+respect\s+to|in\s+respect\s+of|for)"
     both = rf"(?:each\s+of\s+)?{names['Party A']}\s+and\s+{names['Party B']}"
     one = rf"{names[party]}(?!\s+and\s)(?:\s+at\s+any\s+time)?"
+    # Inside one statement: not past the next sub-paragraph or defined term.
+    within = rf"(?:(?!\s\([A-Z]\)|\smeans\b)[\s\S]){{0,{SAME_STATEMENT}}}?"
+    is_ = r"(?:(?:shall\s+be|is)\s+)?"
+    everyone = rf"(?:{both}|each\s+party|both\s+parties|either\s+party|a\s+party)"
     ways = (
-        rf"{label(name)}\s+{respect}\s+{one}:?,?\s*",
-        rf"{label(name)}\s+{respect}\s+(?:{both}|each\s+party|both\s+parties):?,?\s*",
-        rf"{label(name)}(?!\s+{respect})\s*",
+        rf"{label(name)}\s+{respect}\s+{one}:?,?\s*{is_}",
+        rf"{label(name)}\s+{respect}\s+{everyone}:?,?\s*{is_}",
+        rf"{label(name)}{within}\b{respect}\s+{one}:?,?\s*{is_}",
+        rf"{label(name)}(?!,?\s+{respect})\s*(?=\S)",
     )
     for way in ways:
-        found = list(compiled(rf"{way}(?P<v>{value})").finditer(flat.text))
+        found = [
+            match
+            for match in compiled(rf"{way}(?P<v>{value})").finditer(flat.text)
+            if not DEFERS.match(match.group("v"))
+        ]
         if found:
             return found
     return []
@@ -188,19 +203,29 @@ def zero_proviso(name: str, party: str) -> Find:
     return find
 
 
-ROUNDED = words("will be rounded")
-MULTIPLE = words("to the nearest integral multiple of")
+ROUNDED = r"(?:will|shall)\s+be\s+rounded"
+MULTIPLE = r"to\s+the\s+nearest\s+(?:integral\s+)?(?:multiple|amount)\s+of"
 RESPECTIVELY = r"(?:,?\s+respectively,?)?"
 
 
 def _amount_named(which: str) -> str:
-    return rf"{words(which)}(?:\s+\(VM\))?"
+    return rf"{words(which)}(?:\s+\(VM(?:/IA)?\))?"
 
 
-ROUNDING_TOGETHER = compiled(
-    rf"{_amount_named('Delivery Amount')}\s+and\s+(?:the\s+)?"
-    rf"{_amount_named('Return Amount')}\s+{ROUNDED}\s+(?P<delivery>up|down)\s+and\s+"
-    rf"(?P<return>up|down){RESPECTIVELY}\s+{MULTIPLE}\s+(?P<v>{AMOUNT})"
+# "The Delivery Amount and the Return Amount will be rounded up and down ...",
+# or "the Delivery Amount will be rounded up and the Return Amount will be
+# rounded down ...": one amount for both.
+ROUNDING_TOGETHER = (
+    compiled(
+        rf"{_amount_named('Delivery Amount')}\s+and\s+(?:the\s+)?"
+        rf"{_amount_named('Return Amount')}\s+{ROUNDED}\s+(?P<delivery>up|down)\s+and\s+"
+        rf"(?P<return>up|down){RESPECTIVELY}\s+{MULTIPLE}\s+(?P<v>{AMOUNT})"
+    ),
+    compiled(
+        rf"{_amount_named('Delivery Amount')}\s+{ROUNDED}\s+(?P<delivery>up|down)\s+and\s+"
+        rf"(?:the\s+)?{_amount_named('Return Amount')}\s+{ROUNDED}\s+(?P<return>up|down)"
+        rf"{RESPECTIVELY}\s+{MULTIPLE}\s+(?P<v>{AMOUNT})"
+    ),
 )
 
 
@@ -214,7 +239,11 @@ def rounding(which: str, group: str) -> Find:
 
     def find(agreement: Agreement) -> Iterator[Found | None]:
         flat = Flat(agreement)
-        together = list(ROUNDING_TOGETHER.finditer(flat.text))
+        together = [
+            match
+            for pattern in ROUNDING_TOGETHER
+            for match in pattern.finditer(flat.text)
+        ]
         for match in together:
             yield trimmed(flat, *match.span(together_group))
         if not together:
@@ -224,10 +253,16 @@ def rounding(which: str, group: str) -> Find:
     return find
 
 
+NEXT_TERM = re.compile(
+    '[\u201c"][A-Z][^\u201d"\\n]{1,60}[\u201d"]:?\\s+(?:means|has)\\b'
+)
+CLAUSE = 800
+
+
 def time(name: str, group: str) -> Find:
     """A time and its city. A form's default stands unless something is
     specified after it; what is specified is then the statement."""
-    stated = compiled(rf"(?P<time>{TIME}),?\s+(?P<city>{CITY})\s+time")
+    stated = compiled(rf"(?P<time>{TIME}),?\s+(?P<city>{CITY})(?:,\s+{CITY})?\s+time")
     after_label = compiled(rf"{label(name)}\s*")
     prose = compiled(PROSE)
 
@@ -236,8 +271,17 @@ def time(name: str, group: str) -> Find:
         for start in after_label.finditer(flat.text):
             match = stated.match(flat.text, start.end())
             if match is None:
+                # Not stated straight after the label: every time given before
+                # the next defined term, or the words the kit cannot read.
+                clause = NEXT_TERM.search(flat.text, start.end())
+                end = min(
+                    clause.start() if clause else len(flat.text), start.end() + CLAUSE
+                )
+                several = list(stated.finditer(flat.text, start.end(), end))
+                for each in several:
+                    yield trimmed(flat, *each.span(group))
                 unread = prose.match(flat.text, start.end())
-                if unread is not None:
+                if not several and unread is not None:
                     yield trimmed(flat, *unread.span())
                 continue
             specified = otherwise(flat, match.end())
@@ -322,7 +366,7 @@ def _finders() -> dict[str, Find]:
         r"CREDIT\s+SUPPORT\s+ANNEX(?:\s+FOR\s+VARIATION\s+MARGIN(?:\s+\(VM\))?)?"
         rf",?\s+dated\s+as\s+of\s+(?P<v>{DATE})"
     )
-    master = rf"Master\s+Agreement,?\s+dated\s+as\s+of\s+(?P<v>{DATE})"
+    master = rf"Master\s+Agreement,?\s+dated(?:\s+as\s+of)?\s+(?P<v>{DATE})"
     law = r"Subject\s+to\s+(?P<v>[A-Z][a-z]+(?:\s[A-Z][a-z]+)?\s+Law)"
     finders: dict[str, Find] = {
         "annex_date": heading(annex),

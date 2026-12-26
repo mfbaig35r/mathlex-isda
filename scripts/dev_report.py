@@ -98,10 +98,14 @@ def main() -> int:
             continue
         try:
             agreement = read.read(path)
-            detected = forms.detect(agreement)
-        except (read.UnreadableError, forms.UnknownFormError) as problem:
+        except read.UnreadableError as problem:
             sys.stdout.write(f"cannot check: {problem}\n")
             continue
+        try:
+            detected = forms.detect(agreement)
+        except forms.UnknownFormError as problem:
+            detected = annex["form"]
+            sys.stdout.write(f"form not detected ({problem}) Using the fixture's.\n")
         if detected != annex["form"]:
             sys.stdout.write(
                 f"form: detected {detected}, the fixture says {annex['form']}\n"

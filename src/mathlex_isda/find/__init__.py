@@ -8,6 +8,7 @@ A finder reports every candidate it sees and never chooses between them.
 
 from __future__ import annotations
 
+import re
 from bisect import bisect_right
 from dataclasses import dataclass
 from typing import Protocol
@@ -31,20 +32,32 @@ class Finder(Protocol):
     def find(self, term_id: str, agreement: Agreement) -> list[Found]: ...
 
 
+# A passage that is only a page number, as a filing puts between two pages.
+PAGE_NUMBER = re.compile(
+    r"\s*(?:-\s*)?(?:page\s+)?\d{1,3}(?:\s+of\s+\d{1,3})?(?:\s*-)?\s*", re.I
+)
+
+
 class Flat:
     """An agreement's passages as one text, one passage per line, so a pattern
-    can follow a sentence across a page break. A value must still sit inside
-    one passage, because a quote cannot cross passages."""
+    can follow a sentence across a page break. Page numbers are left out. A
+    value must still sit inside one passage, because a quote cannot cross
+    passages."""
 
     def __init__(self, agreement: Agreement, passages: int | None = None) -> None:
-        texts = [passage.text for passage in agreement.passages[:passages]]
-        self.text = "\n".join(texts)
+        kept = [
+            (index, passage.text)
+            for index, passage in enumerate(agreement.passages[:passages])
+            if not PAGE_NUMBER.fullmatch(passage.text)
+        ]
+        self.text = "\n".join(text for _, text in kept)
+        self._passages = [index for index, _ in kept]
+        self._lengths = [len(text) for _, text in kept]
         self.starts: list[int] = []
         position = 0
-        for passage in texts:
+        for length in self._lengths:
             self.starts.append(position)
-            position += len(passage) + 1
-        self._lengths = [len(passage) for passage in texts]
+            position += length + 1
 
     def found(self, start: int, end: int) -> Found | None:
         """The span as a place in one passage, or None when it crosses two."""
@@ -54,4 +67,4 @@ class Flat:
         offset = self.starts[index]
         if end - offset > self._lengths[index]:
             return None
-        return Found(index, start - offset, end - offset)
+        return Found(self._passages[index], start - offset, end - offset)

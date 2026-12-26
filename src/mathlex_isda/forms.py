@@ -20,14 +20,19 @@ VARIATION_MARGIN = re.compile(
     r"credit\s+support\s+annex\s+for\s+variation\s+margin", re.IGNORECASE
 )
 NEW_YORK = re.compile(r"new\s+york\s+law", re.IGNORECASE)
+# The New York annex creates a security interest and names its parties Pledgor
+# and Secured Party. The English one transfers title and names them Transferor
+# and Transferee. Used only when the heading does not name the law.
+PLEDGE = re.compile(r"\bPledgor\b[\s\S]*\bSecured\s+Party\b")
+TITLE_TRANSFER = re.compile(r"\bTransferor\b")
 # What the kit does not read, and how to say so.
 OTHER_FORMS = (
     (r"credit\s+support\s+deed", "a Credit Support Deed"),
-    (r"initial\s+margin|\(IM\)", "an initial margin document"),
-    (r"english\s+law", "an English law document"),
-    (r"japanese\s+law", "a Japanese law document"),
+    (r"(?:annex|deed)\s+for\s+initial\s+margin|\(IM\)", "an initial margin document"),
+    (r"subject\s+to\s+english\s+law", "an English law document"),
+    (r"subject\s+to\s+japanese\s+law", "a Japanese law document"),
     (r"collateral\s+transfer\s+agreement", "a collateral transfer agreement"),
-    (r"security\s+agreement", "a security agreement"),
+    (r"^\W*security\s+agreement", "a security agreement"),
 )
 READS = (
     "The kit reads the 1994 Credit Support Annex and the 2016 Credit Support "
@@ -43,14 +48,16 @@ def detect(agreement: Agreement) -> str:
     """The form the agreement's heading names."""
     heading = Flat(agreement, HEADING_PASSAGES).text
     for pattern, what in OTHER_FORMS:
-        if re.search(pattern, heading, re.IGNORECASE):
+        if re.search(pattern, heading, re.IGNORECASE | re.MULTILINE):
             raise UnknownFormError(f"this looks like {what}. {READS}")
     if not ANNEX.search(heading):
         raise UnknownFormError(
             f"the heading does not name a Credit Support Annex. {READS} "
             "If this is one of them, say which with --form."
         )
-    if not NEW_YORK.search(heading):
+    whole = Flat(agreement).text
+    pledge = PLEDGE.search(whole) and not TITLE_TRANSFER.search(whole)
+    if not NEW_YORK.search(heading) and not pledge:
         raise UnknownFormError(
             f"the heading does not say which law the annex is under. {READS} "
             "If this is one of them, say which with --form."

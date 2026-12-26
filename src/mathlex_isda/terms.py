@@ -151,7 +151,7 @@ ZERO_PROVISOS = {
     f"{verb} {does} zero": "true"
     for verb in ("shall", "will")
     for does in ("mean", "be", "equal", "be deemed to be")
-}
+} | {"is zero": "true"}
 # How many decimals a scaled amount may have and still be a whole amount.
 SCALES = {"thousand": (1_000, 3), "million": (1_000_000, 6), "billion": (10**9, 9)}
 
