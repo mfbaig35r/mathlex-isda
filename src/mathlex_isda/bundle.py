@@ -12,6 +12,7 @@ nothing. Dates are fixed so the same input always gives the same bytes.
 from __future__ import annotations
 
 import json
+import re
 import tempfile
 from dataclasses import dataclass, field
 from importlib import resources
@@ -22,14 +23,17 @@ from mathlex_kernel.core import canonical
 
 from mathlex_isda.find import Found
 from mathlex_isda.read import TEXT, Agreement
-from mathlex_isda.record import Record
-from mathlex_isda.terms import Json, Term
+from mathlex_isda.terms import KIND, Json
 
 PACKAGE = "finance.isda"
 DOCUMENT_ID = "record"
 AS_OF = "2026-01-01"
 AT = f"{AS_OF}T00:00:00Z"
 REHEARSAL = "rehearsal"
+# Every claim lists these, so a line break or a double space inside a value is
+# not a difference. The kernel applies them in this order.
+NORMALIZATIONS = ("line_breaks", "whitespace")
+SPACES = re.compile("[ \t\u00a0]+")
 
 
 class KernelRefusalError(Exception):
@@ -38,10 +42,13 @@ class KernelRefusalError(Exception):
 
 @dataclass(frozen=True)
 class Citation:
-    """A term the finder located once, in wording its conversion reads."""
+    """One claim: what the record holds, the words of the agreement quoted for
+    it, and the conversion between them."""
 
-    term: Term
+    claim_id: str
+    value: str
     found: Found
+    conversion: Json | None
 
 
 @dataclass
@@ -66,19 +73,35 @@ class Bundle:
             (folder / "blobs" / address.removeprefix("sha256:")).write_bytes(data)
 
 
-def render(record: Record) -> tuple[str, dict[str, tuple[int, int, int]]]:
-    """The record as plain text, one ``term: value`` per paragraph, and where
-    each value sits: paragraph, start, end."""
+def render(
+    record: dict[str, str], citations: list[Citation]
+) -> tuple[str, dict[str, tuple[int, int, int]]]:
+    """The record as plain text, one ``name: value`` per paragraph, and where
+    each value sits: paragraph, start, end. The record's terms come first, as
+    given. After them come the parts of a term that is checked in parts, such
+    as a date's year, month and day."""
+    lines = dict(record)
+    lines.update(
+        (citation.claim_id, citation.value)
+        for citation in citations
+        if citation.claim_id not in record
+    )
     places = {
-        term_id: (index, len(term_id) + 2, len(term_id) + 2 + len(value))
-        for index, (term_id, value) in enumerate(record.items())
+        name: (index, len(name) + 2, len(name) + 2 + len(value))
+        for index, (name, value) in enumerate(lines.items())
     }
-    text = "\n\n".join(f"{term_id}: {value}" for term_id, value in record.items())
+    text = "\n\n".join(f"{name}: {value}" for name, value in lines.items())
     return text + "\n", places
 
 
+def normalized(words: str) -> str:
+    """Words as the kernel compares them under the normalizations every claim
+    lists: line breaks become spaces, and runs of spaces become one."""
+    return SPACES.sub(" ", words.replace("\n", " ")).strip(" ")
+
+
 def build(
-    form: str, record: Record, citations: list[Citation], agreement: Agreement
+    form: str, record: dict[str, str], citations: list[Citation], agreement: Agreement
 ) -> Bundle:
     """The bundle for one check."""
     bundle = Bundle()
@@ -86,10 +109,8 @@ def build(
     library = _library(bundle)
     version = library["version"]
     source = bundle.add(agreement.data)
-    text, places = render(record)
-    claims = [
-        _claim(citation, record, places, agreement, source) for citation in citations
-    ]
+    text, places = render(record, citations)
+    claims = [_claim(citation, places, agreement, source) for citation in citations]
     intermediate = bundle.add_json(
         {
             "ir": "1",
@@ -169,13 +190,12 @@ def verdict(bundle: Bundle, keep: Path | None = None) -> dict[str, Json]:
 
 def _claim(
     citation: Citation,
-    record: Record,
     places: dict[str, tuple[int, int, int]],
     agreement: Agreement,
     source: str,
 ) -> dict[str, Json]:
-    term, found = citation.term, citation.found
-    paragraph, start, end = places[term.id]
+    found = citation.found
+    paragraph, start, end = places[citation.claim_id]
     passage = agreement.passages[found.passage]
     evidence: dict[str, Json] = {
         "source": source,
@@ -184,16 +204,17 @@ def _claim(
             "start": found.start,
             "end": found.end,
         },
-        "quote": passage.text[found.start : found.end],
+        "quote": normalized(passage.text[found.start : found.end]),
+        "normalize": list(NORMALIZATIONS),
     }
-    if term.conversion is not None:
-        evidence["derivation"] = term.conversion
+    if citation.conversion is not None:
+        evidence["derivation"] = citation.conversion
     return {
-        "id": term.id,
+        "id": citation.claim_id,
         "type": "value",
-        "kind": term.kind,
+        "kind": KIND,
         "at": {"path": ["body", "p", paragraph], "start": start, "end": end},
-        "value": term.value(record[term.id]),
+        "value": citation.value,
         "evidence": evidence,
     }
 

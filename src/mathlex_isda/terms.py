@@ -1,26 +1,41 @@
-"""The term list: each term's name, its kind, and how the agreement's words
-become the record's value.
+"""The term list: each term's name, what its record value looks like, and how
+the agreement's words become that value.
 
-A conversion is a derivation in the kernel's language. It runs inside the
-kernel on the words quoted from the agreement, so the kit never decides what a
-quote means.
+A term has **readings**. A reading is one way the agreement may word the term:
+a pattern the found words must match in full, and for each part of the value a
+**conversion**, written in the kernel's derivation language. The conversion
+runs inside the kernel on the words quoted from the agreement, so the kit never
+decides what a quote means.
+
+Every list of wordings is closed and lives here, once. The pattern that accepts
+a wording and the conversion that reads it are built from the same list. Words
+no reading accepts are reported as Not read, never sent to the kernel
+(docs/REQUIREMENTS.md, section 3, rule 7). Each lookup still ends in a value no
+record can hold, so if the two ever disagreed the result would be a Mismatch,
+never a false Match.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 
 type Json = dict[str, Json] | list[Json] | str | int | bool | None
 
 QUOTE: Json = {"quote": True}
-AMOUNT = "finance.isda.amount"
+KIND = "finance.isda.value"
+NO_READING = "no reading"
 
-FORMS = ("csa-1994-ny", "csa-2016-vm-ny")
+CSA_1994 = "csa-1994-ny"
+CSA_2016_VM = "csa-2016-vm-ny"
+FORMS = (CSA_1994, CSA_2016_VM)
 
-# The wordings core.integer reads as a whole amount: digits, grouped in threes
-# or not at all, with no cents or zero cents.
-WHOLE_AMOUNT = re.compile(r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.0+)?")
+PARTIES = {"party_a": "Party A", "party_b": "Party B"}
+FLAGS = re.IGNORECASE | re.ASCII
+# A space inside a wording. The patterns are ASCII, where \\s leaves out the
+# no-break space that agreements use freely.
+SP = "[\\s\u00a0]"
 
 
 def operation(name: str, *arguments: Json, **options: Json) -> Json:
@@ -31,28 +46,357 @@ def operation(name: str, *arguments: Json, **options: Json) -> Json:
     return call
 
 
+def text(value: str) -> Json:
+    return {"text": value}
+
+
+def lookup(table: dict[str, str]) -> Json:
+    """The quote, lower-cased, looked up in a closed table. The kernel has no
+    lookup operation, so this is nested ``core.if``, ending in a value that
+    cannot match."""
+    lowered = operation("lower", QUOTE)
+    expression = text(NO_READING)
+    for wording, value in reversed(table.items()):
+        expression = operation(
+            "if", operation("eq", lowered, text(wording)), text(value), expression
+        )
+    return expression
+
+
+def one_of(table: dict[str, str]) -> str:
+    """A pattern matching exactly the wordings of a table, spaces loosened."""
+    longest_first = sorted(table, key=len, reverse=True)
+    return "|".join(re.escape(w).replace(r"\ ", SP + "+") for w in longest_first)
+
+
+# --------------------------------------------------------------------------
+# The closed lists
+# --------------------------------------------------------------------------
+
+MONTHS = {
+    name: str(number)
+    for number, names in enumerate(
+        (
+            ("january", "jan", "jan."),
+            ("february", "feb", "feb."),
+            ("march", "mar", "mar."),
+            ("april", "apr", "apr."),
+            ("may",),
+            ("june", "jun", "jun."),
+            ("july", "jul", "jul."),
+            ("august", "aug", "aug."),
+            ("september", "sep", "sep.", "sept", "sept."),
+            ("october", "oct", "oct."),
+            ("november", "nov", "nov."),
+            ("december", "dec", "dec."),
+        ),
+        start=1,
+    )
+    for name in names
+}
+MERIDIEMS = {
+    "a.m.": "am",
+    "a.m": "am",
+    "am.": "am",
+    "am": "am",
+    "p.m.": "pm",
+    "p.m": "pm",
+    "pm.": "pm",
+    "pm": "pm",
+}
+NOONS = {"12 noon": "12:00", "12:00 noon": "12:00", "noon": "12:00"}
+CURRENCIES = {
+    "united states dollars": "USD",
+    "united states dollar": "USD",
+    "u.s. dollars": "USD",
+    "us dollars": "USD",
+    "usd": "USD",
+    "euro": "EUR",
+    "euros": "EUR",
+    "eur": "EUR",
+    "pounds sterling": "GBP",
+    "sterling": "GBP",
+    "great british pounds": "GBP",
+    "gbp": "GBP",
+    "japanese yen": "JPY",
+    "yen": "JPY",
+    "jpy": "JPY",
+    "swiss francs": "CHF",
+    "chf": "CHF",
+    "canadian dollars": "CAD",
+    "cad": "CAD",
+    "australian dollars": "AUD",
+    "aud": "AUD",
+}
+# Business centre codes as the Common Domain Model writes them.
+CITIES = {
+    "new york": "USNY",
+    "new york city": "USNY",
+    "chicago": "USCH",
+    "london": "GBLO",
+    "tokyo": "JPTO",
+    "paris": "FRPA",
+    "frankfurt": "DEFR",
+    "zurich": "CHZU",
+    "hong kong": "HKHK",
+    "singapore": "SGSI",
+    "sydney": "AUSY",
+    "toronto": "CATO",
+}
+LAWS = {"new york law": "USNY", "english law": "GBEN"}
+DIRECTIONS = {"up": "Up", "down": "Down"}
+ZEROS = {"zero": "0", "nil": "0"}
+INFINITIES = {"infinity": "infinity", "infinite": "infinity", "unlimited": "infinity"}
+ZERO_PROVISOS = {
+    f"{verb} {does} zero": "true"
+    for verb in ("shall", "will")
+    for does in ("mean", "be", "equal", "be deemed to be")
+}
+# How many decimals a scaled amount may have and still be a whole amount.
+SCALES = {"thousand": (1_000, 3), "million": (1_000_000, 6), "billion": (10**9, 9)}
+
+# The kit reads United States dollar amounts only. Another currency before an
+# amount has no reading, so that amount is Not read.
+DOLLARS = rf"(?:USD|U\.S\.{SP}?\$|US{SP}?\$|\$){SP}?"
+BLANK = "[.\u2026_\\s\u00a0]*"
+
+
+# --------------------------------------------------------------------------
+# Readings
+# --------------------------------------------------------------------------
+
+
+def same(value: str) -> str:
+    return value
+
+
+@dataclass(frozen=True)
+class Part:
+    """One claim of a reading: the words to quote, how the kernel converts
+    them, and what the record holds for it."""
+
+    name: str
+    group: str
+    conversion: Json | None
+    of_record: Callable[[str], str] = same
+
+    def claim_id(self, term_id: str) -> str:
+        return f"{term_id}.{self.name}" if self.name else term_id
+
+
+@dataclass(frozen=True)
+class Reading:
+    """One way an agreement may word a term. With no parts, the wording is a
+    blank: the agreement refers to the term but sets no value."""
+
+    wording: re.Pattern[str]
+    parts: tuple[Part, ...]
+
+    def spans(self, words: str) -> dict[str, tuple[int, int]] | None:
+        """Where each part's words sit, if this reading accepts the words."""
+        match = self.wording.fullmatch(words)
+        if match is None:
+            return None
+        return {part.group: match.span(part.group) for part in self.parts}
+
+
+def reading(pattern: str, *parts: Part) -> Reading:
+    return Reading(re.compile(pattern, FLAGS), parts)
+
+
+def whole() -> Json:
+    """A whole number: "100,000" and "100,000.00" are both 100000."""
+    return operation("integer", QUOTE)
+
+
+def scaled(factor: int) -> Json:
+    """ "3 million" and "3.5 million": the number times its scale, whole."""
+    number = operation("number", QUOTE)
+    return operation("integer", operation("mul", number, {"number": str(factor)}))
+
+
+AMOUNT_READINGS = (
+    reading(
+        rf"(?:{DOLLARS})?(?P<q>(?:\d{{1,3}}(?:,\d{{3}})+|\d+)(?:\.0+)?)",
+        Part("", "q", whole()),
+    ),
+    *(
+        reading(
+            rf"(?:{DOLLARS})?(?P<q>(?:\d{{1,3}}(?:,\d{{3}})+|\d+)(?:\.\d{{1,{places}}})?){SP}?{word}",
+            Part("", "q", scaled(factor)),
+        )
+        for word, (factor, places) in SCALES.items()
+    ),
+    reading(rf"(?:{DOLLARS})?(?P<q>{one_of(ZEROS)})", Part("", "q", lookup(ZEROS))),
+)
+INFINITY_READING = reading(
+    rf"(?P<q>{one_of(INFINITIES)})", Part("", "q", lookup(INFINITIES))
+)
+BLANK_AMOUNT = reading(rf"(?:{DOLLARS})?{BLANK}")
+BLANK_WORDS = reading(BLANK)
+
+
+def _clock(record: str) -> tuple[int, int]:
+    hour, minute = record.split(":")[:2]
+    return int(hour), int(minute)
+
+
+TIME_READINGS = (
+    reading(
+        rf"(?P<hour>0?[1-9]|1[0-2])[:.](?P<minute>[0-5]\d){SP}?"
+        rf"(?P<meridiem>{one_of(MERIDIEMS)})",
+        Part("hour", "hour", whole(), lambda r: str(_clock(r)[0] % 12 or 12)),
+        Part("minute", "minute", whole(), lambda r: str(_clock(r)[1])),
+        Part(
+            "meridiem",
+            "meridiem",
+            lookup(MERIDIEMS),
+            lambda r: "am" if _clock(r)[0] < 12 else "pm",
+        ),
+    ),
+    # Without a.m. or p.m., only hours that cannot be misread: 13 to 23, and
+    # 00 to 09 written with two digits.
+    reading(
+        r"(?P<hour>0\d|1[3-9]|2[0-3]):(?P<minute>[0-5]\d)",
+        Part("hour24", "hour", whole(), lambda r: str(_clock(r)[0])),
+        Part("minute", "minute", whole(), lambda r: str(_clock(r)[1])),
+    ),
+    reading(rf"(?P<q>{one_of(NOONS)})", Part("", "q", lookup(NOONS))),
+    BLANK_WORDS,
+)
+
+_MONTH = rf"(?P<month>{one_of(MONTHS)})"
+_DAY = r"(?P<day>0?[1-9]|[12]\d|3[01])(?:st|nd|rd|th)?"
+_YEAR = r"(?P<year>\d{4})"
+_DATE_PARTS = (
+    Part("year", "year", None, lambda r: r[0:4]),
+    Part("month", "month", lookup(MONTHS), lambda r: str(int(r[5:7]))),
+    Part("day", "day", whole(), lambda r: str(int(r[8:10]))),
+)
+DATE_READINGS = (
+    reading(rf"{_MONTH}{SP}+{_DAY},?{SP}+{_YEAR}", *_DATE_PARTS),
+    reading(rf"{_DAY}(?:{SP}+day{SP}+of)?{SP}+{_MONTH},?{SP}+{_YEAR}", *_DATE_PARTS),
+    BLANK_WORDS,
+)
+
+
+def looked_up(table: dict[str, str]) -> tuple[Reading, ...]:
+    return (
+        reading(rf"(?P<q>{one_of(table)})", Part("", "q", lookup(table))),
+        BLANK_WORDS,
+    )
+
+
+NAME_READINGS = (reading(r"(?s:(?P<q>\S(?:.*\S)?))", Part("", "q", None)),)
+# A proviso that the amount falls to zero. With no proviso the words are empty,
+# and the agreement states nothing.
+FLAG_READINGS = (
+    reading(rf"(?P<q>{one_of(ZERO_PROVISOS)})", Part("", "q", lookup(ZERO_PROVISOS))),
+    BLANK_WORDS,
+)
+
+
+# --------------------------------------------------------------------------
+# Terms
+# --------------------------------------------------------------------------
+
+
 @dataclass(frozen=True)
 class Term:
     """One term the kit checks."""
 
     id: str
-    kind: str
-    conversion: Json | None
+    readings: tuple[Reading, ...]
+    shape: re.Pattern[str]
+    looks_like: str
+    forms: tuple[str, ...] = FORMS
 
-    def value(self, shown: str) -> Json:
-        """The record's value as a claim carries it."""
-        return int(shown) if self.kind == AMOUNT else shown
-
-    def reads(self, quote: str) -> bool:
-        """Whether the conversion covers this wording. Where it does not, the
-        kit writes no claim and reports Not read (section 3, rule 7)."""
-        return self.kind != AMOUNT or WHOLE_AMOUNT.fullmatch(quote) is not None
+    def claim_ids(self) -> list[str]:
+        ids = {
+            part.claim_id(self.id) for option in self.readings for part in option.parts
+        }
+        return sorted(ids)
 
 
-# Whole amounts go through core.integer: it reads "100,000" and "100,000.00" as
-# 100000. core.number would keep the decimals and fail against a whole record
-# value (docs/REQUIREMENTS.md, section 8).
-TERMS: dict[str, Term] = {
-    term.id: term
-    for term in (Term("mta.party_a", AMOUNT, operation("integer", QUOTE)),)
-}
+def _term(
+    term_id: str,
+    readings: tuple[Reading, ...],
+    shape: str,
+    looks_like: str,
+    forms: tuple[str, ...] = FORMS,
+) -> Term:
+    return Term(term_id, readings, re.compile(shape), looks_like, forms)
+
+
+AMOUNT_SHAPE = (r"0|[1-9]\d*", "a whole amount, such as 250000")
+THRESHOLD_SHAPE = (
+    r"0|[1-9]\d*|infinity|ratings_table|other",
+    "a whole amount, infinity, ratings_table or other",
+)
+TIME_SHAPE = (r"(?:[01]\d|2[0-3]):[0-5]\d", "a time, such as 13:00")
+DATE_SHAPE = (r"\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])", "a date: YYYY-MM-DD")
+CODE_SHAPE = (r"[A-Z]{4}", "a four-letter code, such as USNY")
+FLAG_SHAPE = (r"true|false", "true or false")
+NAME_SHAPE = (r"[^\x00-\x1f\x7f]*[^\x00-\x20\x7f][^\x00-\x1f\x7f]*", "a name")
+
+
+def _terms() -> list[Term]:
+    terms = [
+        _term("annex_date", DATE_READINGS, *DATE_SHAPE),
+        _term("master_date", DATE_READINGS, *DATE_SHAPE),
+        _term("governing_law", looked_up(LAWS), *CODE_SHAPE),
+        _term("base_currency", looked_up(CURRENCIES), r"[A-Z]{3}", "a currency code"),
+        _term(
+            "rounding.delivery.amount", (*AMOUNT_READINGS, BLANK_AMOUNT), *AMOUNT_SHAPE
+        ),
+        _term(
+            "rounding.delivery.direction",
+            looked_up(DIRECTIONS),
+            r"Up|Down",
+            "Up or Down",
+        ),
+        _term(
+            "rounding.return.amount", (*AMOUNT_READINGS, BLANK_AMOUNT), *AMOUNT_SHAPE
+        ),
+        _term(
+            "rounding.return.direction", looked_up(DIRECTIONS), r"Up|Down", "Up or Down"
+        ),
+        _term("resolution_time", TIME_READINGS, *TIME_SHAPE),
+        _term("resolution_time.city", looked_up(CITIES), *CODE_SHAPE),
+    ]
+    for party in PARTIES:
+        terms += [
+            _term(party, NAME_READINGS, *NAME_SHAPE),
+            _term(
+                f"threshold.{party}",
+                (*AMOUNT_READINGS, INFINITY_READING, BLANK_AMOUNT),
+                *THRESHOLD_SHAPE,
+                forms=(CSA_1994,),
+            ),
+            _term(
+                f"threshold.{party}.zero_on_event",
+                FLAG_READINGS,
+                *FLAG_SHAPE,
+                forms=(CSA_1994,),
+            ),
+            _term(f"mta.{party}", (*AMOUNT_READINGS, BLANK_AMOUNT), *AMOUNT_SHAPE),
+            _term(f"mta.{party}.zero_on_event", FLAG_READINGS, *FLAG_SHAPE),
+            _term(f"notification_time.{party}", TIME_READINGS, *TIME_SHAPE),
+            _term(f"notification_time.{party}.city", looked_up(CITIES), *CODE_SHAPE),
+        ]
+    return terms
+
+
+TERMS: dict[str, Term] = {term.id: term for term in _terms()}
+
+
+def definition(form: str) -> dict[str, Json]:
+    """A form's document type as the rule package defines it: every claim a
+    record of that form may carry."""
+    claims = {
+        claim_id: {"kind": KIND}
+        for term in TERMS.values()
+        if form in term.forms
+        for claim_id in term.claim_ids()
+    }
+    return {"claims": dict(sorted(claims.items())), "rules": []}

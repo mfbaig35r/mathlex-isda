@@ -6,6 +6,7 @@ say why a term never reached the kernel.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -13,6 +14,14 @@ NOTICE = (
     "This is a rehearsal. It checks that a record matches the agreement for the "
     "terms listed, and warrants nothing."
 )
+EXPLAINED = {
+    "Match": "the agreement states this value",
+    "Mismatch": "the agreement states a different value",
+    "Not found": "the kit could not locate the term in the agreement",
+    "Not read": "the kit located the term but does not read its wording",
+    "Ambiguous": "the agreement states the term in more than one place",
+    "Not stated": "the agreement refers to the term but sets no value",
+}
 
 
 class Result(StrEnum):
@@ -48,6 +57,7 @@ class Finding:
     record_value: str
     quotes: tuple[Quote, ...] = ()
     from_pdf_text: bool = False
+    note: str = ""
 
 
 @dataclass(frozen=True)
@@ -56,11 +66,21 @@ class Report:
 
     form: str
     findings: tuple[Finding, ...]
-    verdict: str | None = None
+    problems: tuple[str, ...] = ()
+    bundle: str | None = None
 
     @property
     def all_match(self) -> bool:
-        return all(finding.result is Result.MATCH for finding in self.findings)
+        """Nothing to review: every term matches and the record has no problem."""
+        matched = all(finding.result is Result.MATCH for finding in self.findings)
+        return matched and not self.problems
+
+    def counts(self) -> dict[str, int]:
+        return {
+            result.value: count
+            for result in Result
+            if (count := sum(f.result is result for f in self.findings))
+        }
 
 
 def render(report: Report) -> str:
@@ -70,22 +90,58 @@ def render(report: Report) -> str:
         lines.append(_headline(finding))
         lines.extend(
             f'    agreement: "{quote.text}" ({quote.location})'
+            if quote.text
+            else f"    agreement: nothing stated ({quote.location})"
             for quote in finding.quotes
         )
-    counts = ", ".join(
-        f"{count} {result.value}"
-        for result in Result
-        if (count := sum(f.result is result for f in report.findings))
-    )
+    if report.problems:
+        lines += ["", "About the record:"]
+        lines.extend(f"  - {problem}" for problem in report.problems)
     total = len(report.findings)
     noun = "term" if total == 1 else "terms"
-    lines += ["", f"{total} {noun} in the record: {counts or 'none'}."]
+    counts = ", ".join(f"{count} {name}" for name, count in report.counts().items())
+    lines += ["", f"{total} {noun} checked: {counts or 'none'}."]
+    lines.extend(
+        f"  {name}: {EXPLAINED[name]}." for name in report.counts() if name != "Match"
+    )
     lines.append(NOTICE)
     return "\n".join(lines) + "\n"
+
+
+def as_json(report: Report) -> str:
+    """The same content as data."""
+    data = {
+        "form": report.form,
+        "notice": NOTICE,
+        "bundle": report.bundle,
+        "counts": report.counts(),
+        "problems": list(report.problems),
+        "findings": [
+            {
+                "term": finding.term,
+                "result": finding.result.value,
+                "record": finding.record_value,
+                "from_pdf_text": finding.from_pdf_text,
+                "note": finding.note,
+                "agreement": [
+                    {
+                        "quote": quote.text,
+                        "path": list(quote.path),
+                        "start": quote.start,
+                        "end": quote.end,
+                    }
+                    for quote in finding.quotes
+                ],
+            }
+            for finding in report.findings
+        ],
+    }
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 
 def _headline(finding: Finding) -> str:
     result = finding.result.value
     if finding.result is Result.MATCH and finding.from_pdf_text:
         result = "Match, from PDF text"
-    return f"{finding.term}: {result}. Record: {finding.record_value}"
+    note = f" ({finding.note})" if finding.note else ""
+    return f"{finding.term}: {result}{note}. Record: {finding.record_value}"

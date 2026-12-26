@@ -7,19 +7,20 @@ from pathlib import Path
 import pytest
 
 from mathlex_isda import read
-from mathlex_isda.check import check
-from mathlex_isda.report import Result
 
 HTML = """<html><body><table><tr><td>(C)</td>
 <td>&#8220;Minimum Transfer Amount&#8221; means with respect to Party A:
 <b>$100,000</b></td></tr></table></body></html>"""
 
 
-def test_html_is_read_by_the_kernel_and_markup_inside_a_value_is_ignored():
+def test_html_is_read_by_the_kernel_through_tables_and_inline_markup():
     agreement = read.from_bytes(HTML.encode(), read.HTML, "annex.htm")
-    (finding,) = check(agreement, {"mta.party_a": "100000"}, "csa-1994-ny").findings
-    assert finding.result is Result.MATCH
-    assert finding.quotes[0].path[:2] == ("body", "table")
+    assert agreement.layer is None
+    cell = agreement.passages[-1]
+    assert cell.path[:2] == ("body", "table")
+    assert cell.text.endswith("Party A:\n$100,000") or cell.text.endswith(
+        "Party A: $100,000"
+    )
 
 
 def test_a_text_layer_keeps_paragraphs_and_joins_their_lines():

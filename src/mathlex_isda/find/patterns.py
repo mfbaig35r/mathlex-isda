@@ -1,39 +1,329 @@
 """The default finder: fixed patterns over the agreement's own words.
 
-Each pattern's one group is the value to quote. For an amount the group stops
-at the digits, because that is what the kernel's conversion reads.
+A pattern locates the words that state a term and nothing more. Whether those
+words can be read, and what they mean, is for the term's readings and then the
+kernel. So a pattern is generous about what follows a label: words it cannot
+classify are still returned, and are reported as Not read.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Callable, Iterator
 
-from mathlex_isda.find import Found
+from mathlex_isda.find import Flat, Found
 from mathlex_isda.read import Agreement
+from mathlex_isda.terms import PARTIES, ZERO_PROVISOS, one_of
 
-# Digits with grouping commas, not ending on a comma, and cents when shown. A
-# scale word after the digits ("3 million") is another wording: no match here.
-AMOUNT = r"(\d(?:[\d,]*\d)?(?:\.\d+)?)(?![\d,.]*\d| ?(?i:thousand|million|billion))"
-CURRENCY = r"(?:USD ?|U\.S\.\$ ?|\$ ?)?"
-QUOTE_MARK = '[\u201d"]'
+# The heading is searched for names, dates and the form: the first passages.
+HEADING_PASSAGES = 25
 
-PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
-    "mta.party_a": (
-        re.compile(
-            rf"Minimum Transfer Amount{QUOTE_MARK} means,? with respect to "
-            rf"Party A:? ?{CURRENCY}{AMOUNT}"
-        ),
-    ),
-}
+OPEN = "[\u201c\"\u2018']?"
+CLOSE = "[\u201d\"\u2019']?"
+MONEY = r"(?:USD|EUR|GBP|JPY|CHF|U\.S\.\s?\$|US\s?\$|\$|\u20ac|\u00a3)\s?"
+BLANK = r"[.\u2026_]{3,}[.\u2026_ ]*"
+# A number, with any scale words. Not one that runs into a page footer, which a
+# PDF's text can put straight after a line that ends in a currency.
+NUMBER = (
+    r"\d(?:[\d,]*\d)?(?:\.\d+)?(?![\d,]*\d)(?!\s+ISDA\s?\u00ae)"
+    r"(?:\s(?:thousand|million|billion))*"
+)
+AMOUNT = (
+    rf"(?:{MONEY})?(?:{NUMBER}|zero|nil|{BLANK})|{MONEY}(?=\s|$)"
+    r"|infinity|infinite|unlimited"
+)
+# Words the kit cannot classify: quoted up to the end of the clause.
+PROSE = '[^\\n;.(\u201c"]{1,100}'
+TIME = r"(?:\d{1,2}(?:[:.]\d{2})?\s?(?:[ap]\.?m\.?)?|12(?::00)?\s+noon|noon)"
+CITY = r"[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}"
+DATE = (
+    r"(?:[a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}"
+    r"|\d{1,2}(?:st|nd|rd|th)?(?:\s+day\s+of)?\s+[a-z]+\.?,?\s+\d{4}"
+    rf"|{BLANK})"
+)
+NAME = '(?:(?!\\s+and\\s)[^\\n()\u201c\u201d"\u2026_])+?'
+# Between "between" and the role, a name may run over a line break.
+NAME_BEFORE_ROLE = '[^()\u201c\u201d"\u2026_]{2,150}?'
+CURRENCY_WORDS = r"[A-Z][A-Za-z.]*(?:\s+[A-Z][A-Za-z.]*){0,3}"
+
+# What ends the clause a value sits in: the next lettered or numbered
+# sub-paragraph, the next defined term, or the end of the passage.
+NEXT_CLAUSE = '\\s*(?:\\((?:[a-z]|[ivx]+|[A-Z])\\)\\s|[\u201c"]|\\n|$)'
+OTHERWISE = re.compile(
+    '[^\\n\u201c"(]{0,120}?unless\\s+otherwise\\s+specified\\s+here:?[ \\t\u00a0]*'
+    rf"(?P<o>.*?)(?={NEXT_CLAUSE})",
+    re.IGNORECASE,
+)
+NOTHING_SPECIFIED = re.compile(
+    rf"(?:{BLANK}|[.\s]*|not\s+specified|none(?:\s+specified)?|n/a|not\s+applicable)\.?",
+    re.IGNORECASE,
+)
+PROVISO = re.compile(one_of(ZERO_PROVISOS), re.IGNORECASE)
+NEXT_STATEMENT = re.compile(r"\smeans\s|\s\((?:[A-Z]|[ivx]+)\)\s|\n\([a-z]\)\s")
+PROVISO_WINDOW = 500
+
+
+def words(phrase: str) -> str:
+    """A phrase as a pattern, with any whitespace between its words."""
+    return r"\s+".join(re.escape(word) for word in phrase.split())
+
+
+def compiled(pattern: str) -> re.Pattern[str]:
+    return re.compile(pattern, re.IGNORECASE)
+
+
+def label(name: str) -> str:
+    """A defined term followed by "means", as an elections paragraph writes it."""
+    return rf"{OPEN}{words(name)}{CLOSE}:?\s+(?:shall\s+mean|means):?,?"
+
+
+# --------------------------------------------------------------------------
+# Statements: a label and the words after it
+# --------------------------------------------------------------------------
+
+
+def statements(flat: Flat, name: str, party: str, value: str) -> list[re.Match[str]]:
+    """Where a per-party term is stated: for this party alone, for both at
+    once, or for neither by name. The first way that is used wins."""
+    respect = r"(?:with\s+respect\s+to|in\s+respect\s+of|for)"
+    both = rf"(?:each\s+of\s+)?{words('Party A')}\s+and\s+{words('Party B')}"
+    ways = (
+        rf"{label(name)}\s+{respect}\s+{words(party)}(?!\s+and\s)(?:\s+at\s+any\s+time)?:?,?\s*",
+        rf"{label(name)}\s+{respect}\s+(?:{both}|each\s+party|both\s+parties):?,?\s*",
+        rf"{label(name)}(?!\s+{respect})\s*",
+    )
+    for way in ways:
+        found = list(compiled(rf"{way}(?P<v>{value})").finditer(flat.text))
+        if found:
+            return found
+    return []
+
+
+def amount_statements(flat: Flat, name: str, party: str) -> list[re.Match[str]]:
+    return statements(flat, name, party, rf"{AMOUNT}|{PROSE}")
+
+
+def otherwise(flat: Flat, end: int) -> tuple[int, int] | None:
+    """A form states a default "unless otherwise specified here". The span of
+    what is specified there, or None when nothing is."""
+    match = OTHERWISE.match(flat.text, end)
+    if match is None or NOTHING_SPECIFIED.fullmatch(match.group("o")):
+        return None
+    return match.span("o")
+
+
+def trimmed(flat: Flat, start: int, end: int) -> Found | None:
+    """The span without the spaces around it, as a place in one passage."""
+    text = flat.text[start:end]
+    start += len(text) - len(text.lstrip())
+    end -= len(text) - len(text.rstrip())
+    return flat.found(start, max(start, end))
+
+
+# --------------------------------------------------------------------------
+# One finder per kind of term
+# --------------------------------------------------------------------------
+
+type Find = Callable[[Agreement], Iterator[Found | None]]
+
+
+def amount(name: str, party: str) -> Find:
+    def find(agreement: Agreement) -> Iterator[Found | None]:
+        flat = Flat(agreement)
+        for match in amount_statements(flat, name, party):
+            yield trimmed(flat, *match.span("v"))
+
+    return find
+
+
+def zero_proviso(name: str, party: str) -> Find:
+    """A proviso, after this party's amount and before the next statement,
+    that the amount falls to zero. Where there is none, the empty place after
+    the amount: the agreement states nothing."""
+
+    def find(agreement: Agreement) -> Iterator[Found | None]:
+        flat = Flat(agreement)
+        for match in amount_statements(flat, name, party):
+            end = match.end("v")
+            window = flat.text[end : end + PROVISO_WINDOW]
+            stop = NEXT_STATEMENT.search(window)
+            proviso = PROVISO.search(window[: stop.start()] if stop else window)
+            if proviso is None:
+                yield flat.found(end, end)
+            else:
+                yield flat.found(end + proviso.start(), end + proviso.end())
+
+    return find
+
+
+ROUNDED = words("will be rounded")
+MULTIPLE = words("to the nearest integral multiple of")
+RESPECTIVELY = r"(?:,?\s+respectively,?)?"
+
+
+def _amount_named(which: str) -> str:
+    return rf"{words(which)}(?:\s+\(VM\))?"
+
+
+ROUNDING_TOGETHER = compiled(
+    rf"{_amount_named('Delivery Amount')}\s+and\s+(?:the\s+)?"
+    rf"{_amount_named('Return Amount')}\s+{ROUNDED}\s+(?P<delivery>up|down)\s+and\s+"
+    rf"(?P<return>up|down){RESPECTIVELY}\s+{MULTIPLE}\s+(?P<v>{AMOUNT})"
+)
+
+
+def rounding(which: str, group: str) -> Find:
+    """Rounding is stated for both amounts in one sentence, or in one each."""
+    alone = compiled(
+        rf"{_amount_named(which)}\s+{ROUNDED}\s+(?P<direction>up|down)\s+"
+        rf"{MULTIPLE}\s+(?P<v>{AMOUNT})"
+    )
+    together_group = {"direction": which.split(maxsplit=1)[0].lower(), "v": "v"}[group]
+
+    def find(agreement: Agreement) -> Iterator[Found | None]:
+        flat = Flat(agreement)
+        together = list(ROUNDING_TOGETHER.finditer(flat.text))
+        for match in together:
+            yield trimmed(flat, *match.span(together_group))
+        if not together:
+            for match in alone.finditer(flat.text):
+                yield trimmed(flat, *match.span(group))
+
+    return find
+
+
+def time(name: str, group: str) -> Find:
+    """A time and its city. A form's default stands unless something is
+    specified after it; what is specified is then the statement."""
+    stated = compiled(rf"(?P<time>{TIME}),?\s+(?P<city>{CITY})\s+time")
+    after_label = compiled(rf"{label(name)}\s*")
+    prose = compiled(PROSE)
+
+    def find(agreement: Agreement) -> Iterator[Found | None]:
+        flat = Flat(agreement)
+        for start in after_label.finditer(flat.text):
+            match = stated.match(flat.text, start.end())
+            if match is None:
+                unread = prose.match(flat.text, start.end())
+                if unread is not None:
+                    yield trimmed(flat, *unread.span())
+                continue
+            specified = otherwise(flat, match.end())
+            if specified is None:
+                yield trimmed(flat, *match.span(group))
+                continue
+            instead = stated.match(flat.text, specified[0])
+            if instead is None:
+                yield trimmed(flat, *specified)
+            else:
+                yield trimmed(flat, *instead.span(group))
+
+    return find
+
+
+BASE_CURRENCY = compiled(rf"{label('Base Currency')}\s*")
+CURRENCY = re.compile(CURRENCY_WORDS)
+ABBREVIATION = re.compile(r"\b[A-Z]\.[A-Z]\.$")
+
+
+def base_currency(agreement: Agreement) -> Iterator[Found | None]:
+    flat = Flat(agreement)
+    for start in BASE_CURRENCY.finditer(flat.text):
+        match = CURRENCY.match(flat.text, start.end())
+        if match is None:
+            continue
+        specified = otherwise(flat, match.end())
+        if specified is not None:
+            yield trimmed(flat, *specified)
+            continue
+        begin, end = match.span()
+        stated = flat.text[begin:end]
+        if stated.endswith(".") and not ABBREVIATION.search(stated):
+            end -= 1
+        yield trimmed(flat, begin, end)
+
+
+def heading(pattern: str, group: str = "v") -> Find:
+    """A pattern over the heading of the agreement."""
+    looked_for = compiled(pattern)
+
+    def find(agreement: Agreement) -> Iterator[Found | None]:
+        flat = Flat(agreement, HEADING_PASSAGES)
+        for match in looked_for.finditer(flat.text):
+            yield trimmed(flat, *match.span(group))
+
+    return find
+
+
+ROLE_A = rf"\({OPEN}{words('Party A')}{CLOSE}\)"
+ROLE_B = rf"\({OPEN}{words('Party B')}{CLOSE}\)"
+# "X and Y ("Party A") ("Party B")", as a PDF's two columns come out, or
+# "X ("Party A") and Y ("Party B")".
+NAMES_THEN_ROLES = compiled(
+    rf"(?:^|\n)(?:[^\n]*?\bbetween\s+)?(?P<party_a>{NAME})\s+and\s+"
+    rf"(?P<party_b>{NAME})\s+{ROLE_A}\s+{ROLE_B}"
+)
+NAME_THEN_ROLE = compiled(
+    rf"\bbetween\s+(?P<party_a>{NAME_BEFORE_ROLE})\s*{ROLE_A},?\s+and\s+"
+    rf"(?P<party_b>{NAME_BEFORE_ROLE})\s*{ROLE_B}"
+)
+LEADERS = re.compile(r"\.{3}")
+
+
+def party_name(party: str) -> Find:
+    def find(agreement: Agreement) -> Iterator[Found | None]:
+        flat = Flat(agreement, HEADING_PASSAGES)
+        for pattern in (NAME_THEN_ROLE, NAMES_THEN_ROLES):
+            matches = list(pattern.finditer(flat.text))
+            for match in matches:
+                if not LEADERS.search(match.group("party_a") + match.group("party_b")):
+                    yield trimmed(flat, *match.span(party))
+            if matches:
+                return
+
+    return find
+
+
+def _finders() -> dict[str, Find]:
+    annex = (
+        r"CREDIT\s+SUPPORT\s+ANNEX(?:\s+FOR\s+VARIATION\s+MARGIN(?:\s+\(VM\))?)?"
+        rf",?\s+dated\s+as\s+of\s+(?P<v>{DATE})"
+    )
+    master = rf"Master\s+Agreement,?\s+dated\s+as\s+of\s+(?P<v>{DATE})"
+    law = r"Subject\s+to\s+(?P<v>[A-Z][a-z]+(?:\s[A-Z][a-z]+)?\s+Law)"
+    finders: dict[str, Find] = {
+        "annex_date": heading(annex),
+        "master_date": heading(master),
+        "governing_law": heading(law),
+        "base_currency": base_currency,
+        "rounding.delivery.amount": rounding("Delivery Amount", "v"),
+        "rounding.delivery.direction": rounding("Delivery Amount", "direction"),
+        "rounding.return.amount": rounding("Return Amount", "v"),
+        "rounding.return.direction": rounding("Return Amount", "direction"),
+        "resolution_time": time("Resolution Time", "time"),
+        "resolution_time.city": time("Resolution Time", "city"),
+    }
+    for party, role in PARTIES.items():
+        finders[party] = party_name(party)
+        for term, name in (
+            ("threshold", "Threshold"),
+            ("mta", "Minimum Transfer Amount"),
+        ):
+            finders[f"{term}.{party}"] = amount(name, role)
+            finders[f"{term}.{party}.zero_on_event"] = zero_proviso(name, role)
+        finders[f"notification_time.{party}"] = time("Notification Time", "time")
+        finders[f"notification_time.{party}.city"] = time("Notification Time", "city")
+    return finders
+
+
+FINDERS = _finders()
 
 
 class PatternFinder:
     """Finds terms with the patterns above."""
 
     def find(self, term_id: str, agreement: Agreement) -> list[Found]:
-        return [
-            Found(index, *match.span(1))
-            for index, passage in enumerate(agreement.passages)
-            for pattern in PATTERNS.get(term_id, ())
-            for match in pattern.finditer(passage.text)
-        ]
+        if term_id not in FINDERS:
+            return []
+        candidates = [found for found in FINDERS[term_id](agreement) if found]
+        return list(dict.fromkeys(candidates))

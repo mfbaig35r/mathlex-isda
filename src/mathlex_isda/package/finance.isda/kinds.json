@@ -1,5 +1,5 @@
 {
-  "finance.isda.amount": {
-    "type": "number"
+  "finance.isda.value": {
+    "type": "text"
   }
 }

@@ -2,12 +2,14 @@
 
 The order matters. The finder runs first and is given term names only, never
 the record's values. A term goes to the kernel only when the finder located it
-exactly once, in wording its conversion reads. The kernel alone decides whether
-it matches.
+exactly once, in wording one of its readings accepts. The kernel alone decides
+whether it matches.
 """
 
 from __future__ import annotations
 
+import re
+from dataclasses import dataclass
 from pathlib import Path
 
 from mathlex_isda import bundle
@@ -16,15 +18,28 @@ from mathlex_isda.find.patterns import PatternFinder
 from mathlex_isda.read import Agreement
 from mathlex_isda.record import Record
 from mathlex_isda.report import Finding, Quote, Report, Result
-from mathlex_isda.terms import TERMS, Json
+from mathlex_isda.terms import TERMS, Json, Term
 
 MISMATCH_CODE = "core.claim.value"
 TEXT_LAYER = "text_layer"
+# Space the kernel's normalizations do not fold. Words holding any are not read.
+ODD_SPACE = re.compile(r"[^\S \t\n\u00a0]")
+NAMES = ("party_a", "party_b")
 
 
 class UnexpectedVerdictError(Exception):
     """The kernel found a fault that is not a mismatch between the record and
     the agreement. This is a fault in the kit, never a result to report."""
+
+
+@dataclass(frozen=True)
+class Located:
+    """A term before the kernel sees it: where it was found, and either the
+    claims to make or the reason there are none."""
+
+    found: tuple[Found, ...]
+    citations: tuple[bundle.Citation, ...] = ()
+    result: Result | None = None
 
 
 def check(
@@ -35,29 +50,29 @@ def check(
     keep: Path | None = None,
 ) -> Report:
     """Check every term of the record against the agreement."""
-    located = locate(agreement, list(record), finder or PatternFinder())
-    early = {
-        term_id: _before_kernel(term_id, found, agreement)
-        for term_id, found in located.items()
-    }
-    citations = [
-        bundle.Citation(TERMS[term_id], located[term_id][0])
-        for term_id, result in early.items()
-        if result is None
+    asked = {t: v for t, v in record.values.items() if form in TERMS[t].forms}
+    problems = [
+        *record.problems,
+        *(
+            f"{term_id}: not a term of this form; it was not checked"
+            for term_id in record.values
+            if term_id not in asked
+        ),
     ]
-    verdict = bundle.verdict(bundle.build(form, record, citations, agreement), keep)
+    places = locate(agreement, list(asked), finder or PatternFinder())
+    located = {
+        term_id: _prepare(TERMS[term_id], asked[term_id], places[term_id], agreement)
+        for term_id in asked
+    }
+    citations = [c for term in located.values() for c in term.citations]
+    built = bundle.build(form, asked, citations, agreement)
+    verdict = bundle.verdict(built, keep)
     decided = _decided(verdict)
     findings = tuple(
-        Finding(
-            term=term_id,
-            result=early[term_id] or decided[term_id][0],
-            record_value=value,
-            quotes=tuple(_quote(found, agreement) for found in located[term_id]),
-            from_pdf_text=early[term_id] is None and decided[term_id][1],
-        )
-        for term_id, value in record.items()
+        _finding(term_id, asked[term_id], located[term_id], decided, agreement)
+        for term_id in asked
     )
-    return Report(form, findings, str(verdict["bundle"]))
+    return Report(form, findings, tuple(problems), str(verdict["bundle"]))
 
 
 def locate(
@@ -67,17 +82,61 @@ def locate(
     return {term_id: finder.find(term_id, agreement) for term_id in term_ids}
 
 
-def _before_kernel(
-    term_id: str, found: list[Found], agreement: Agreement
-) -> Result | None:
-    """The result of a term that cannot go to the kernel, or None if it can."""
+def _prepare(
+    term: Term, value: str, found: list[Found], agreement: Agreement
+) -> Located:
+    """Decide whether a term can go to the kernel, from where it was found and
+    how the agreement words it. The record's value is used only to fill in the
+    claims; it never changes which words are quoted."""
+    places = tuple(found)
     if not found:
-        return Result.NOT_FOUND
+        return Located(places, result=Result.NOT_FOUND)
     if len(found) > 1:
-        return Result.AMBIGUOUS
-    if not TERMS[term_id].reads(_quote(found[0], agreement).text):
-        return Result.NOT_READ
-    return None
+        return Located(places, result=Result.AMBIGUOUS)
+    place = found[0]
+    words = _quote(place, agreement).text
+    if ODD_SPACE.search(words):
+        return Located(places, result=Result.NOT_READ)
+    for reading in term.readings:
+        spans = reading.spans(words)
+        if spans is None:
+            continue
+        if not reading.parts:
+            return Located(places, result=Result.NOT_STATED)
+        citations = tuple(
+            bundle.Citation(
+                part.claim_id(term.id),
+                part.of_record(value),
+                Found(
+                    place.passage,
+                    place.start + spans[part.group][0],
+                    place.start + spans[part.group][1],
+                ),
+                part.conversion,
+            )
+            for part in reading.parts
+        )
+        return Located(places, citations)
+    return Located(places, result=Result.NOT_READ)
+
+
+def _finding(
+    term_id: str,
+    value: str,
+    located: Located,
+    decided: dict[str, tuple[Result, bool]],
+    agreement: Agreement,
+) -> Finding:
+    quotes = tuple(_quote(found, agreement) for found in located.found)
+    if located.result is not None:
+        return Finding(term_id, located.result, value, quotes)
+    parts = [decided[citation.claim_id] for citation in located.citations]
+    mismatch = any(result is Result.MISMATCH for result, _ in parts)
+    result = Result.MISMATCH if mismatch else Result.MATCH
+    note = ""
+    if mismatch and term_id in NAMES and _same_but_for_an_ending(value, quotes[0].text):
+        note = "differs: check the name"
+    return Finding(term_id, result, value, quotes, any(p[1] for p in parts), note)
 
 
 def _decided(verdict: dict[str, Json]) -> dict[str, tuple[Result, bool]]:
@@ -104,3 +163,11 @@ def _quote(found: Found, agreement: Agreement) -> Quote:
     passage = agreement.passages[found.passage]
     text = passage.text[found.start : found.end]
     return Quote(text, passage.path, found.start, found.end)
+
+
+def _same_but_for_an_ending(one: str, other: str) -> bool:
+    """Two names where one only adds to the end of the other, or that differ
+    only in case and punctuation: "Zenith Capital Holdings" and "Zenith Capital
+    Holdings Ltd."."""
+    a, b = (re.sub(r"[^a-z0-9]+", " ", name.lower()).strip() for name in (one, other))
+    return bool(a and b) and (a.startswith(b) or b.startswith(a))
