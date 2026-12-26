@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 
 from mathlex_isda.find import Flat
-from mathlex_isda.find.patterns import HEADING_PASSAGES
+from mathlex_isda.find import heading as heading_of
 from mathlex_isda.read import Agreement
 from mathlex_isda.terms import CSA_1994, CSA_2016_VM
 
@@ -46,7 +46,7 @@ class UnknownFormError(Exception):
 
 def detect(agreement: Agreement) -> str:
     """The form the agreement's heading names."""
-    heading = Flat(agreement, HEADING_PASSAGES).text
+    heading = heading_of(agreement).text
     for pattern, what in OTHER_FORMS:
         if re.search(pattern, heading, re.IGNORECASE | re.MULTILINE):
             raise UnknownFormError(f"this looks like {what}. {READS}")

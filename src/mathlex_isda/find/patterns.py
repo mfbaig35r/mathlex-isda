@@ -12,11 +12,9 @@ import re
 from collections.abc import Callable, Iterator
 
 from mathlex_isda.find import Flat, Found
+from mathlex_isda.find import heading as heading_of
 from mathlex_isda.read import Agreement
 from mathlex_isda.terms import PARTIES, ZERO_PROVISOS, one_of
-
-# The heading is searched for names, dates and the form: the first passages.
-HEADING_PASSAGES = 25
 
 OPEN = "[\u201c\"\u2018']?"
 CLOSE = "[\u201d\"\u2019']?"
@@ -94,24 +92,47 @@ ALIAS = r"(?P<alias>[A-Z][A-Za-z]*(?:\s[A-Z][A-Za-z]*){0,2})"
 OR = r"\s*(?:,|/|;|\bor\b|\band\b)\s*(?:the\s+)?"
 
 
-def called(agreement: Agreement) -> dict[str, str]:
-    """A pattern for each party's names: "Party A", and any other name the
-    heading gives it in the same brackets, such as ("Party A" or the "Bank")."""
-    heading = Flat(agreement, HEADING_PASSAGES).text
-    names = {}
+# A role given to one party alone, as an amended Paragraph 1(b) does: "all
+# references in this Annex to the "Secured Party" ... will be to Party A
+# exclusively". Only these roles, and only in these words.
+ROLES = ("Secured Party", "Pledgor")
+SOLE_ROLE = re.compile(
+    rf"references\s+in\s+this\s+Annex\s+to\s+the\s+{QUOTED}"
+    rf"(?P<alias>{'|'.join(words(role) for role in ROLES)})\s*{UNQUOTED}"
+    r"(?:(?!either\s+party|references\s+in\s+this\s+Annex\s+to)[^;]){0,400}?"
+    r"(?:will|shall)\s+be\s+to\s+(?P<party>Party\s+[AB])\s+(?:exclusively|only)\b",
+    re.IGNORECASE,
+)
+
+
+def aliases(agreement: Agreement) -> dict[str, set[str]]:
+    """Other names the agreement gives each party. In the heading, a name in
+    the same brackets as the role, such as ("Party A" or the "Bank"). In the
+    text, a role given to one party alone. A name given to both is no name."""
+    heading = heading_of(agreement).text
+    found: dict[str, set[str]] = {}
     for role in PARTIES.values():
         formal = rf"{QUOTED}?{words(role)}{UNQUOTED}?"
         other = rf"{QUOTED}{ALIAS}{UNQUOTED}"
         orders = (rf"{formal}{OR}{other}", rf"{other}{OR}{formal}")
-        aliases = {
+        found[role] = {
             match.group("alias")
             for order in orders
             for match in re.finditer(rf"\(\s*(?:the\s+)?{order}\s*\)", heading)
-        }
-        aliases -= set(PARTIES.values())
-        known = [words(role), *(words(alias) for alias in sorted(aliases))]
-        names[role] = rf"(?:the\s+)?(?:{'|'.join(known)})"
-    return names
+        } - set(PARTIES.values())
+    for match in SOLE_ROLE.finditer(Flat(agreement).text):
+        role = " ".join(match.group("party").split()).title()
+        found[role].add(" ".join(match.group("alias").split()))
+    shared = found["Party A"] & found["Party B"]
+    return {role: names - shared for role, names in found.items()}
+
+
+def called(agreement: Agreement) -> dict[str, str]:
+    """A pattern for each party's names: "Party A" and its other names."""
+    return {
+        role: rf"(?:the\s+)?(?:{'|'.join(words(n) for n in [role, *sorted(names)])})"
+        for role, names in aliases(agreement).items()
+    }
 
 
 def statements(
@@ -324,7 +345,7 @@ def heading(pattern: str, group: str = "v") -> Find:
     looked_for = compiled(pattern)
 
     def find(agreement: Agreement) -> Iterator[Found | None]:
-        flat = Flat(agreement, HEADING_PASSAGES)
+        flat = heading_of(agreement)
         for match in looked_for.finditer(flat.text):
             yield trimmed(flat, *match.span(group))
 
@@ -349,7 +370,7 @@ LEADERS = re.compile(r"\.{3}")
 
 def party_name(party: str) -> Find:
     def find(agreement: Agreement) -> Iterator[Found | None]:
-        flat = Flat(agreement, HEADING_PASSAGES)
+        flat = heading_of(agreement)
         for pattern in (NAME_THEN_ROLE, NAMES_THEN_ROLES):
             matches = list(pattern.finditer(flat.text))
             for match in matches:

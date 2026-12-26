@@ -44,11 +44,13 @@ class Flat:
     value must still sit inside one passage, because a quote cannot cross
     passages."""
 
-    def __init__(self, agreement: Agreement, passages: int | None = None) -> None:
+    def __init__(
+        self, agreement: Agreement, start: int = 0, stop: int | None = None
+    ) -> None:
         kept = [
             (index, passage.text)
-            for index, passage in enumerate(agreement.passages[:passages])
-            if not PAGE_NUMBER.fullmatch(passage.text)
+            for index, passage in enumerate(agreement.passages[:stop])
+            if index >= start and not PAGE_NUMBER.fullmatch(passage.text)
         ]
         self.text = "\n".join(text for _, text in kept)
         self._passages = [index for index, _ in kept]
@@ -68,3 +70,26 @@ class Flat:
         if end - offset > self._lengths[index]:
             return None
         return Found(self._passages[index], start - offset, end - offset)
+
+
+# The title of an annex, as the line that opens its heading.
+TITLE = re.compile(
+    r"\s*(?:(?:19|20)\d\d\s+)?(?:ISDA\s+)?credit\s+support\s+annex\b", re.I
+)
+TITLE_LENGTH = 120
+BEFORE_TITLE, AFTER_TITLE = 8, 25
+
+
+def heading(agreement: Agreement) -> Flat:
+    """The heading of the annex: the lines around its title, where the form,
+    the parties and the dates are named. An annex may sit inside another
+    document, so the heading is found by the title, not taken from the top."""
+    title = next(
+        (
+            index
+            for index, passage in enumerate(agreement.passages)
+            if len(passage.text) <= TITLE_LENGTH and TITLE.match(passage.text)
+        ),
+        0,
+    )
+    return Flat(agreement, max(0, title - BEFORE_TITLE), title + AFTER_TITLE)

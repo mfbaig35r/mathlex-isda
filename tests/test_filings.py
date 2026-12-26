@@ -32,19 +32,10 @@ ANNEXES = {annex["id"]: annex for annex in FIXTURE["annexes"]}
 
 NAMES_NOT_FOUND = {"party_a": "Not found", "party_b": "Not found"}
 EXPECTED: dict[str, dict[str, str]] = {
-    # Amounts are stated for "Secured Party" and "Pledgor"; a paragraph of
-    # prose says which party is which, and the kit does not follow it.
-    "wells-hawaii-2025": dict.fromkeys(
-        (
-            "threshold.party_a",
-            "threshold.party_b",
-            "mta.party_a",
-            "mta.party_b",
-            "mta.party_a.zero_on_event",
-            "mta.party_b.zero_on_event",
-        ),
-        "Not found",
-    ),
+    # Amounts are stated for "Secured Party" and "Pledgor", which an amended
+    # Paragraph 1(b) gives to Party A and Party B alone. The proviso covers
+    # "a party" and follows the Pledgor's amount, so the kit ties it to Party B.
+    "wells-hawaii-2025": {"mta.party_a.zero_on_event": "Not stated"},
     # Names and date sit in a fill-in layout. The proviso covers "a party" and
     # follows Party B's amount, so the kit ties it to Party B only.
     "wells-montana-2023": {
@@ -68,12 +59,10 @@ EXPECTED: dict[str, dict[str, str]] = {
     # The names are followed by "Party A" and "Party B" without brackets.
     "edf-summer-2018": NAMES_NOT_FOUND,
     "jpm-winton-2017": {},
-    # The annex sits inside an amendment agreement, and the parties are
-    # "Bank" and "Counterparty".
+    # The parties are "Bank" and "Counterparty", and nothing in the annex's
+    # heading says which is Party A.
     "merrill-gold-2017": {
         **NAMES_NOT_FOUND,
-        "annex_date": "Not found",
-        "master_date": "Not found",
         "mta.party_a": "Not found",
         "mta.party_b": "Not found",
     },
@@ -81,7 +70,6 @@ EXPECTED: dict[str, dict[str, str]] = {
     # behalf of each of its series ... severally but not jointly".
     "cfsecured-corgi-2025": {"party_b": "Mismatch"},
 }
-FORM_NOT_DETECTED = {"merrill-gold-2017"}
 
 pytestmark = pytest.mark.skipif(
     not all((FILINGS / f"{name}.htm").exists() for name in ANNEXES),
@@ -97,10 +85,7 @@ def stated(name: str) -> Record:
 @cache
 def loaded(name: str) -> tuple[read.Agreement, str]:
     agreement = read.read(FILINGS / f"{name}.htm")
-    try:
-        return agreement, forms.detect(agreement)
-    except forms.UnknownFormError:
-        return agreement, ANNEXES[name]["form"]
+    return agreement, forms.detect(agreement)
 
 
 @cache
@@ -125,12 +110,8 @@ def test_the_file_is_the_one_the_fixture_was_read_from(name):
 
 @pytest.mark.parametrize("name", ANNEXES)
 def test_the_form_is_detected(name):
-    agreement = read.read(FILINGS / f"{name}.htm")
-    if name in FORM_NOT_DETECTED:
-        with pytest.raises(forms.UnknownFormError):
-            forms.detect(agreement)
-    else:
-        assert forms.detect(agreement) == ANNEXES[name]["form"]
+    """Including the annex that sits inside an amendment agreement."""
+    assert loaded(name)[1] == ANNEXES[name]["form"]
 
 
 @pytest.mark.parametrize("name", ANNEXES)

@@ -140,3 +140,79 @@ def test_a_mention_of_initial_margin_in_the_text_does_not_refuse_the_annex():
         "This Annex does not cover initial margin.\n\nParagraph 13. Elections",
     )
     assert forms.detect(text_agreement(text)) == CSA_1994
+
+
+SOLE_ROLES = (
+    "\u201c(b) Secured Party and Pledgor. Notwithstanding anything in this Annex to the "
+    "contrary, (i) all references in this Annex to the \u201cSecured Party\u201d, and all "
+    "references in Paragraph 9 to \u201cother party\u201d, will be to Party A exclusively, and "
+    "(ii) all references in this Annex to the \u201cPledgor\u201d, and the reference in "
+    "Paragraph 11 to \u201ca party\u201d, will be to Party B exclusively.\u201d\n\n"
+)
+
+
+def by_role(text: str) -> str:
+    return text.replace("with respect to Party A:", "for Secured Party:").replace(
+        "with respect to Party B:", "with respect to Pledgor:"
+    )
+
+
+def test_a_role_given_to_one_party_alone_names_that_party():
+    text = by_role(annex_text()).replace(
+        "Paragraph 13. Elections", SOLE_ROLES + "Paragraph 13. Elections"
+    )
+    agreement = text_agreement(text)
+    assert results(run(agreement)) == ALL_MATCH
+    swapped = run(
+        agreement, threshold__party_a="infinity", threshold__party_b="5000000"
+    )
+    assert finding(swapped, "threshold.party_a").result is Result.MISMATCH
+    assert finding(swapped, "threshold.party_b").result is Result.MISMATCH
+
+
+def test_a_role_is_not_a_name_unless_the_agreement_says_so():
+    """In the printed form either party may be the Secured Party."""
+    plain = text_agreement(by_role(annex_text()))
+    either = (
+        "(b) Secured Party and Pledgor. All references in this Annex to the \u201cSecured "
+        "Party\u201d will be to either party when acting in that capacity.\n\n"
+    )
+    stated = text_agreement(
+        by_role(annex_text()).replace("Paragraph 13.", either + "Paragraph 13.")
+    )
+    for agreement in (plain, stated):
+        report = run(agreement)
+        assert finding(report, "threshold.party_a").result is Result.NOT_FOUND
+        # Party B's amount is not located; only its proviso is, and that is
+        # not an amount. Either way the term is a miss, never a reading.
+        assert finding(report, "mta.party_b").result is Result.NOT_READ
+
+
+def test_a_role_given_to_both_parties_names_neither():
+    both = SOLE_ROLES.replace("Party B exclusively", "Party A exclusively").replace(
+        "\u201cPledgor\u201d", "\u201cSecured Party\u201d"
+    ) + SOLE_ROLES.replace("Party A exclusively", "Party B exclusively")
+    text = by_role(annex_text()).replace(
+        "Paragraph 13. Elections", both + "Paragraph 13. Elections"
+    )
+    assert (
+        finding(run(text_agreement(text)), "threshold.party_a").result
+        is Result.NOT_FOUND
+    )
+
+
+def test_an_annex_inside_another_document_is_read_from_its_own_title():
+    cover = "\n\n".join(
+        [
+            "Amendment Agreement",
+            "Dated: 1 March, 2025",
+            "Between: the parties named below.",
+        ]
+        + [
+            f"({n}) The parties agree to clause {n} of this amendment."
+            for n in range(1, 40)
+        ]
+    )
+    agreement = text_agreement(cover + "\n\n" + annex_text())
+    assert forms.detect(agreement) == CSA_1994
+    assert results(run(agreement)) == ALL_MATCH
