@@ -1,0 +1,8 @@
+{
+  "claims": {
+    "mta.party_a": {
+      "kind": "finance.isda.amount"
+    }
+  },
+  "rules": []
+}

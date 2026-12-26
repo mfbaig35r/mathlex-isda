@@ -1,0 +1,26 @@
+{
+  "package": "funds.capital-call",
+  "version": "0.1.0",
+  "imports": [
+    {
+      "package": "core",
+      "version": "2.0.0"
+    }
+  ],
+  "types": [
+    {
+      "name": "funds.capital-call.notice",
+      "definition": "notice.json"
+    },
+    {
+      "name": "funds.capital-call.approval",
+      "definition": "approval.json"
+    }
+  ],
+  "sets": [
+    {
+      "name": "funds.capital-call.call-set",
+      "definition": "call-set.json"
+    }
+  ]
+}

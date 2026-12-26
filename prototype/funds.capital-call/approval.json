@@ -1,0 +1,72 @@
+{
+  "claims": {
+    "notice_date": {
+      "kind": "core.date",
+      "required": true
+    },
+    "due_date": {
+      "kind": "core.date",
+      "required": true
+    },
+    "approved_count": {
+      "kind": "core.integer",
+      "required": true
+    },
+    "approved_number_sum": {
+      "kind": "core.integer",
+      "required": true
+    },
+    "approved_commitments": {
+      "kind": "core.money.usd",
+      "required": true
+    },
+    "approved_participating": {
+      "kind": "core.money.usd",
+      "required": true
+    },
+    "approved_investments": {
+      "kind": "core.money.usd",
+      "required": true
+    },
+    "approved_fees": {
+      "kind": "core.money.usd",
+      "required": true
+    },
+    "approved_expenses": {
+      "kind": "core.money.usd",
+      "required": true
+    },
+    "approved_total": {
+      "kind": "core.money.usd",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "funds.capital-call.approval-adds-up",
+      "holds": {
+        "op": "core.eq",
+        "args": [
+          {
+            "op": "core.add",
+            "args": [
+              {
+                "claim": "approved_investments"
+              },
+              {
+                "claim": "approved_fees"
+              },
+              {
+                "claim": "approved_expenses"
+              }
+            ]
+          },
+          {
+            "claim": "approved_total"
+          }
+        ]
+      },
+      "explain": "The approved parts add up to the approved total."
+    }
+  ]
+}

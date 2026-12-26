@@ -1,0 +1,16 @@
+{
+  "package": "finance.isda",
+  "version": "0.1.0",
+  "imports": [],
+  "kinds": "kinds.json",
+  "types": [
+    {
+      "name": "finance.isda.csa-1994-ny",
+      "definition": "csa-1994-ny.json"
+    },
+    {
+      "name": "finance.isda.csa-2016-vm-ny",
+      "definition": "csa-2016-vm-ny.json"
+    }
+  ]
+}

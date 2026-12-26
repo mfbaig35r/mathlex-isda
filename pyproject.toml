@@ -1,0 +1,68 @@
+[project]
+name = "mathlex-isda"
+version = "0.1.0"
+description = "Checks that a data record matches an ISDA Credit Support Annex, using the Mathlex kernel."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+authors = [{ name = "Fahad Baig" }]
+# The kernel is the only runtime dependency, pinned to one commit. It is not on
+# PyPI. Keep this commit in step with docs/REQUIREMENTS.md, sections 2 and 7.
+dependencies = [
+  "mathlex-kernel @ git+https://github.com/mfbaig35r/mathlex@d1eee6936f51eb2a3fe62aa5e44e3020f9c417f1#subdirectory=kernel",
+]
+
+[project.scripts]
+isda-check = "mathlex_isda.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mathlex_isda"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+src = ["src"]
+extend-exclude = [".venv", "prototype", ".samples"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W",    # pycodestyle
+  "F",         # pyflakes
+  "I",         # isort
+  "UP",        # pyupgrade
+  "B",         # bugbear
+  "N",         # pep8-naming
+  "S",         # bandit
+  "C4",        # comprehensions
+  "SIM",       # simplify
+  "PT",        # pytest style
+  "RUF",       # ruff's own
+  "PLC", "PLE", "PLW",  # pylint: convention, error, warning
+  "ERA",       # no commented-out code
+]
+ignore = [
+  "E501",      # line length is ruff format's job
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is the point of a test
+# These call git and pdftotext with a fixed argv, never a shell.
+"scripts/fetch_samples.py" = ["S603", "S607"]
+"src/mathlex_isda/read.py" = ["S603", "S607"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mathlex_isda"]
