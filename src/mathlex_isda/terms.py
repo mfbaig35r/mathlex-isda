@@ -179,6 +179,8 @@ class Part:
     group: str
     conversion: Json | None
     of_record: Callable[[str], str] = same
+    # Compare without regard to capitals, as for a name set in capitals.
+    fold_case: bool = False
 
     def claim_id(self, term_id: str) -> str:
         return f"{term_id}.{self.name}" if self.name else term_id
@@ -310,7 +312,9 @@ def looked_up(table: dict[str, str]) -> tuple[Reading, ...]:
     )
 
 
-NAME_READINGS = (reading(r"(?s:(?P<q>\S(?:.*\S)?))", Part("", "q", None)),)
+NAME_READINGS = (
+    reading(r"(?s:(?P<q>\S(?:.*\S)?))", Part("", "q", None, fold_case=True)),
+)
 # A proviso that the amount falls to zero. With no proviso the words are empty,
 # and the agreement states nothing.
 FLAG_READINGS = (

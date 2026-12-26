@@ -104,7 +104,7 @@ As built, every term is one value, so some rows above are several terms. The nam
 
 | Term | Value |
 | --- | --- |
-| `party_a`, `party_b` | The name, exactly as the agreement gives it |
+| `party_a`, `party_b` | The name as the agreement gives it; capitals may differ |
 | `annex_date`, `master_date` | `YYYY-MM-DD` |
 | `governing_law` | `USNY` |
 | `base_currency` | A currency code, such as `USD` |
@@ -295,7 +295,7 @@ Use the default if there is no answer.
 | Question | Default |
 | --- | --- |
 | Repository name and owner? | `mathlex-isda`, private until step 6 |
-| Must party names match exactly? | Yes; show a near match as "differs: check the name" |
+| Must party names match exactly? | Yes, except for capitals: a name that differs only in capitals is a Match, noted "capitals differ" (decided 2026-12-26). Show any other near match as "differs: check the name" |
 | Who hand-checks the expected values? | The owner; the build stops at step 4 until done |
 | Fix the list-options bug in the kernel first? | No; use the workaround and file the issue |
 | Is the model finder wanted in version 1? | No |

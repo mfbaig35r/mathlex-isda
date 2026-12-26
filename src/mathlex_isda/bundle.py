@@ -49,6 +49,7 @@ class Citation:
     value: str
     found: Found
     conversion: Json | None
+    fold_case: bool = False
 
 
 @dataclass
@@ -205,7 +206,7 @@ def _claim(
             "end": found.end,
         },
         "quote": normalized(passage.text[found.start : found.end]),
-        "normalize": list(NORMALIZATIONS),
+        "normalize": [*NORMALIZATIONS, *(["case_fold"] if citation.fold_case else [])],
     }
     if citation.conversion is not None:
         evidence["derivation"] = citation.conversion

@@ -113,6 +113,7 @@ def _prepare(
                     place.start + spans[part.group][1],
                 ),
                 part.conversion,
+                part.fold_case,
             )
             for part in reading.parts
         )
@@ -134,8 +135,12 @@ def _finding(
     mismatch = any(result is Result.MISMATCH for result, _ in parts)
     result = Result.MISMATCH if mismatch else Result.MATCH
     note = ""
-    if mismatch and term_id in NAMES and _same_but_for_an_ending(value, quotes[0].text):
-        note = "differs: check the name"
+    if term_id in NAMES:
+        shown = bundle.normalized(quotes[0].text)
+        if mismatch and _same_but_for_an_ending(value, shown):
+            note = "differs: check the name"
+        elif not mismatch and shown != bundle.normalized(value):
+            note = "capitals differ"
     return Finding(term_id, result, value, quotes, any(p[1] for p in parts), note)
 
 

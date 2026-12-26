@@ -195,3 +195,20 @@ def test_a_kernel_fault_that_is_not_a_mismatch_is_never_a_result():
     document = {"failures": [], "certificates": [certificate]}
     with pytest.raises(UnexpectedVerdictError, match=r"core\.claim\.quote"):
         checking._decided({"failures": [], "documents": [document]})
+
+
+def test_a_name_that_differs_only_in_capitals_is_a_match_and_says_so():
+    report = run(annex(party_a="HARBOR BANK, N.A."))
+    found = finding(report, "party_a")
+    assert (found.result, found.note) == (Result.MATCH, "capitals differ")
+    assert finding(report, "party_b").note == ""
+    wrong = finding(run(annex(party_a="HARBOR BANC, N.A.")), "party_a")
+    assert (wrong.result, wrong.note) == (Result.MISMATCH, "")
+    ending = finding(run(annex(party_a="HARBOR BANK")), "party_a")
+    assert (ending.result, ending.note) == (Result.MISMATCH, "differs: check the name")
+
+
+def test_capitals_still_matter_for_every_other_term():
+    report = run(annex(), governing_law="usny", rounding__delivery__direction="up")
+    assert finding(report, "governing_law").result is Result.MISMATCH
+    assert finding(report, "rounding.delivery.direction").result is Result.MISMATCH
