@@ -124,20 +124,27 @@ notification_time.party_a.city,USNY
   documents, Schedules and confirmations are not read.
 - A record drafted by `isda-extract` is not evidence. A check against a draft
   says so and never reports a clean result.
-- Not yet tested on real filings. See the status below.
+- Tested on eight real filings so far, all used while building. See the
+  status below.
 
 ## Status
 
-Built: every term on nine public samples, with both known differences between
+Built: every term on nine public samples, with the known differences between
 those samples' PDFs and records found; planted errors and reworded agreements
 as tests; batch mode; record drafting.
 
+On eight real annexes from SEC filings, against expected values a person has
+confirmed (`fixtures/edgar-dev.json`): 148 terms, of which 130 match, 13 are
+not found, 4 are ambiguous (one annex gives two notification times) and 1
+differs (one annex names a party with its capacity). No value is read wrongly,
+and a planted error is caught on every term that matched. The kit's patterns
+were written with these eight annexes in view, so this is not an independent
+measure.
+
 Not done:
 
-- **Real agreements.** The development set of SEC filings
-  (`fixtures/edgar-dev.json`) has not been run. Its expected values are a
-  draft that a person must check first.
-- **The held-out test** of docs/REQUIREMENTS.md, section 8, has not been run.
+- **The held-out test** of docs/REQUIREMENTS.md, section 8, on annexes the
+  kit has never seen. Its numbers will be published here, good or bad.
 - **Windows and Linux.** The tests have run on macOS only.
 
 ## Development

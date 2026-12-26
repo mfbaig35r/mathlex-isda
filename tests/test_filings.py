@@ -5,8 +5,7 @@ these tests are skipped where they are absent. Everything not listed in
 EXPECTED is a Match. Each listed result is a known miss of the kit, or a real
 difference, with its reason.
 
-Read the fixture's status before relying on these: the expected values count
-as test evidence only once a person has confirmed them.
+The fixture's status line says who checked the expected values, and when.
 """
 
 from __future__ import annotations

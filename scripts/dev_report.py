@@ -4,9 +4,8 @@
     python scripts/dev_report.py
 
 Reads fixtures/edgar-dev.json and the files scripts/fetch_edgar.py fetched,
-and prints each annex's report. Until the fixture's status says a person has
-checked its values, so nothing printed here is a test
-result: a Mismatch may be an error in the draft.
+and prints each annex's report. The fixture's status line, printed first,
+says who checked its values.
 
 These are public filings about real companies. A finding here says the
 expected value and the filing differ. It is never an error in a live contract.

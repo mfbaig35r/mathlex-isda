@@ -170,7 +170,7 @@ These are ISDA's copyright. **Link to them; do not copy form text or files into 
 
 ### Real agreements from SEC filings
 
-Development set, all HTML. Draft expected values are in `fixtures/edgar-dev.json` and **must be checked by hand first**.
+Development set, all HTML. Expected values are in `fixtures/edgar-dev.json`. They were drafted and reviewed by two AI models and confirmed by the owner on 2026-12-26; the file's status line says so.
 
 | Agreement | Form | What it tests |
 | --- | --- | --- |
