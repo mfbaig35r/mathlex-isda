@@ -48,13 +48,16 @@ mathlex-isda/
     record.py      CDM JSON or CSV -> plain record
     find/          finders: patterns.py (default), model.py (optional)
     terms.py       the term list: names, kinds, conversions
+    forms.py       which form an agreement is on, from its heading
     bundle.py      record + found terms -> Mathlex bundle and verdict
     check.py       one check: finder first, then the kernel, then the report
+    extract.py     agreement -> draft record, marked unreviewed
     report.py      findings -> readable report and JSON
-    cli.py
+    cli.py         isda-check, isda-extract
     package/finance.isda/   package.json, one definition per form, version 0.1.0
   tests/  fixtures/  docs/
-  scripts/         fetch_samples.py, gate.sh (every CI check, on a clean copy)
+  scripts/         fetch_samples.py, fetch_edgar.py, dev_report.py, build_package.py,
+                   gate.sh (every CI check, on a clean copy)
   prototype/       the two starting scripts, kept for reference
 ```
 
@@ -96,6 +99,30 @@ CDM paths start at `agreementTerms.agreement.creditSupportAgreementElections` un
 | `rounding.delivery`, `.return` | `creditSupportObligations.rounding` | Amount and direction |
 | `notification_time` | `calculationAndTiming.notificationTime.partyElections[]` | Time and city |
 | `resolution_time` | `disputeResolution.resolutionTime` | Time and city |
+
+As built, every term is one value, so some rows above are several terms. The names a record uses:
+
+| Term | Value |
+| --- | --- |
+| `party_a`, `party_b` | The name, exactly as the agreement gives it |
+| `annex_date`, `master_date` | `YYYY-MM-DD` |
+| `governing_law` | `USNY` |
+| `base_currency` | A currency code, such as `USD` |
+| `threshold.party_a`, `threshold.party_b` | A whole amount, `infinity`, `ratings_table` or `other`. 1994 form only |
+| `mta.party_a`, `mta.party_b` | A whole amount |
+| `threshold.party_a.zero_on_event`, `mta.party_a.zero_on_event`, and the same for Party B | `true` or `false` |
+| `rounding.delivery.amount`, `rounding.return.amount` | A whole amount |
+| `rounding.delivery.direction`, `rounding.return.direction` | `Up` or `Down` |
+| `notification_time.party_a`, `notification_time.party_b`, `resolution_time` | `HH:MM`, 24-hour |
+| `notification_time.party_a.city`, `notification_time.party_b.city`, `resolution_time.city` | A business centre code, such as `USNY` |
+
+Limits of the term list as built, each a miss and never a wrong reading:
+
+- **United States dollar amounts only.** An amount written in another currency is Not read. The currency of an amount is not itself a term.
+- **Whole amounts only.** An amount with cents, in the record or the agreement, is not checked.
+- **A ratings table is Not read.** The words are quoted for a person.
+- **`zero_on_event` is checked only when a proviso is found.** With no proviso after the party's amount the result is Not stated, whatever the record says, because the kernel cannot be shown an absence.
+- **No rules across terms yet.** The document types define claims and no rules.
 
 Rules for reading them:
 

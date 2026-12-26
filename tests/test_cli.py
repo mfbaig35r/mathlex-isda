@@ -75,3 +75,36 @@ def test_form_overrides_a_heading_that_does_not_say(tmp_path: Path, capsys):
     capsys.readouterr()
     assert main([*files(tmp_path, text), "--form", "csa-1994-ny"]) == 1
     assert "governing_law: Not found" in capsys.readouterr().out
+
+
+def test_batch_checks_every_pair_and_summarises(tmp_path: Path, capsys):
+    for name, changed in (("good", {}), ("wrong", {"mta__party_a": "300000"})):
+        folder = tmp_path / "deals" / name
+        folder.mkdir(parents=True)
+        files(folder, **changed)
+    (tmp_path / "deals" / "wrong" / "annex.txt").rename(
+        tmp_path / "deals" / "wrong" / "record.txt"
+    )
+    (tmp_path / "deals" / "good" / "annex.txt").rename(
+        tmp_path / "deals" / "good" / "record.txt"
+    )
+    other = tmp_path / "deals" / "english"
+    other.mkdir()
+    (other / "record.csv").write_text("term,value\nmta.party_a,5\n")
+    (other / "record.txt").write_text(annex_text(law="English Law"), encoding="utf-8")
+    (tmp_path / "deals" / "lonely.csv").write_text("term,value\n")
+    assert main(["--batch", str(tmp_path / "deals")]) == 1
+    out = capsys.readouterr().out
+    assert "good/record: csa-1994-ny: 21 Match\n" in out
+    assert "wrong/record: csa-1994-ny: 20 Match, 1 Mismatch\n" in out
+    assert (
+        "english/record: could not run: record.txt: this looks like an English law"
+        in out
+    )
+    assert "3 pairs: 1 all match, 1 to review, 1 could not run." in out
+    assert "lonely" not in out
+
+
+def test_batch_on_a_folder_with_no_pairs_exits_2(tmp_path: Path, capsys):
+    assert main(["--batch", str(tmp_path)]) == 2
+    assert "holds no record with an agreement" in capsys.readouterr().err

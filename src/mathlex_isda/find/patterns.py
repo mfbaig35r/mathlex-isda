@@ -82,13 +82,43 @@ def label(name: str) -> str:
 # --------------------------------------------------------------------------
 
 
-def statements(flat: Flat, name: str, party: str, value: str) -> list[re.Match[str]]:
+QUOTED = "[\u201c\"\u2018']"
+UNQUOTED = "[\u201d\"\u2019']"
+ALIAS = r"(?P<alias>[A-Z][A-Za-z]*(?:\s[A-Z][A-Za-z]*){0,2})"
+OR = r"\s*(?:,|/|;|\bor\b|\band\b)\s*(?:the\s+)?"
+
+
+def called(agreement: Agreement) -> dict[str, str]:
+    """A pattern for each party's names: "Party A", and any other name the
+    heading gives it in the same brackets, such as ("Party A" or the "Bank")."""
+    heading = Flat(agreement, HEADING_PASSAGES).text
+    names = {}
+    for role in PARTIES.values():
+        formal = rf"{QUOTED}?{words(role)}{UNQUOTED}?"
+        other = rf"{QUOTED}{ALIAS}{UNQUOTED}"
+        orders = (rf"{formal}{OR}{other}", rf"{other}{OR}{formal}")
+        aliases = {
+            match.group("alias")
+            for order in orders
+            for match in re.finditer(rf"\(\s*(?:the\s+)?{order}\s*\)", heading)
+        }
+        aliases -= set(PARTIES.values())
+        known = [words(role), *(words(alias) for alias in sorted(aliases))]
+        names[role] = rf"(?:the\s+)?(?:{'|'.join(known)})"
+    return names
+
+
+def statements(
+    agreement: Agreement, flat: Flat, name: str, party: str, value: str
+) -> list[re.Match[str]]:
     """Where a per-party term is stated: for this party alone, for both at
     once, or for neither by name. The first way that is used wins."""
+    names = called(agreement)
     respect = r"(?:with\s+respect\s+to|in\s+respect\s+of|for)"
-    both = rf"(?:each\s+of\s+)?{words('Party A')}\s+and\s+{words('Party B')}"
+    both = rf"(?:each\s+of\s+)?{names['Party A']}\s+and\s+{names['Party B']}"
+    one = rf"{names[party]}(?!\s+and\s)(?:\s+at\s+any\s+time)?"
     ways = (
-        rf"{label(name)}\s+{respect}\s+{words(party)}(?!\s+and\s)(?:\s+at\s+any\s+time)?:?,?\s*",
+        rf"{label(name)}\s+{respect}\s+{one}:?,?\s*",
         rf"{label(name)}\s+{respect}\s+(?:{both}|each\s+party|both\s+parties):?,?\s*",
         rf"{label(name)}(?!\s+{respect})\s*",
     )
@@ -99,8 +129,10 @@ def statements(flat: Flat, name: str, party: str, value: str) -> list[re.Match[s
     return []
 
 
-def amount_statements(flat: Flat, name: str, party: str) -> list[re.Match[str]]:
-    return statements(flat, name, party, rf"{AMOUNT}|{PROSE}")
+def amount_statements(
+    agreement: Agreement, flat: Flat, name: str, party: str
+) -> list[re.Match[str]]:
+    return statements(agreement, flat, name, party, rf"{AMOUNT}|{PROSE}")
 
 
 def otherwise(flat: Flat, end: int) -> tuple[int, int] | None:
@@ -130,7 +162,7 @@ type Find = Callable[[Agreement], Iterator[Found | None]]
 def amount(name: str, party: str) -> Find:
     def find(agreement: Agreement) -> Iterator[Found | None]:
         flat = Flat(agreement)
-        for match in amount_statements(flat, name, party):
+        for match in amount_statements(agreement, flat, name, party):
             yield trimmed(flat, *match.span("v"))
 
     return find
@@ -143,7 +175,7 @@ def zero_proviso(name: str, party: str) -> Find:
 
     def find(agreement: Agreement) -> Iterator[Found | None]:
         flat = Flat(agreement)
-        for match in amount_statements(flat, name, party):
+        for match in amount_statements(agreement, flat, name, party):
             end = match.end("v")
             window = flat.text[end : end + PROVISO_WINDOW]
             stop = NEXT_STATEMENT.search(window)
@@ -255,8 +287,9 @@ def heading(pattern: str, group: str = "v") -> Find:
     return find
 
 
-ROLE_A = rf"\({OPEN}{words('Party A')}{CLOSE}\)"
-ROLE_B = rf"\({OPEN}{words('Party B')}{CLOSE}\)"
+# A party's role in brackets, with or without another name beside it.
+ROLE_A = rf"\([^()]{{0,40}}?\b{words('Party A')}\b[^()]{{0,40}}?\)"
+ROLE_B = rf"\([^()]{{0,40}}?\b{words('Party B')}\b[^()]{{0,40}}?\)"
 # "X and Y ("Party A") ("Party B")", as a PDF's two columns come out, or
 # "X ("Party A") and Y ("Party B")".
 NAMES_THEN_ROLES = compiled(

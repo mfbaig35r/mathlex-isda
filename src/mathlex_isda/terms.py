@@ -191,6 +191,12 @@ class Reading:
 
     wording: re.Pattern[str]
     parts: tuple[Part, ...]
+    whole: Callable[[dict[str, str]], str] | None = None
+
+    def value(self, parts: dict[str, str]) -> str:
+        """A record value put together from the values of this reading's
+        parts, by name: the reverse of each part's ``of_record``."""
+        return self.whole(parts) if self.whole else parts[""]
 
     def spans(self, words: str) -> dict[str, tuple[int, int]] | None:
         """Where each part's words sit, if this reading accepts the words."""
@@ -200,8 +206,10 @@ class Reading:
         return {part.group: match.span(part.group) for part in self.parts}
 
 
-def reading(pattern: str, *parts: Part) -> Reading:
-    return Reading(re.compile(pattern, FLAGS), parts)
+def reading(
+    pattern: str, *parts: Part, whole: Callable[[dict[str, str]], str] | None = None
+) -> Reading:
+    return Reading(re.compile(pattern, FLAGS), parts, whole)
 
 
 def whole() -> Json:
@@ -253,6 +261,10 @@ TIME_READINGS = (
             lookup(MERIDIEMS),
             lambda r: "am" if _clock(r)[0] < 12 else "pm",
         ),
+        whole=lambda p: (
+            f"{int(p['hour']) % 12 + (12 if p['meridiem'] == 'pm' else 0):02}"
+            f":{int(p['minute']):02}"
+        ),
     ),
     # Without a.m. or p.m., only hours that cannot be misread: 13 to 23, and
     # 00 to 09 written with two digits.
@@ -260,6 +272,7 @@ TIME_READINGS = (
         r"(?P<hour>0\d|1[3-9]|2[0-3]):(?P<minute>[0-5]\d)",
         Part("hour24", "hour", whole(), lambda r: str(_clock(r)[0])),
         Part("minute", "minute", whole(), lambda r: str(_clock(r)[1])),
+        whole=lambda p: f"{int(p['hour24']):02}:{int(p['minute']):02}",
     ),
     reading(rf"(?P<q>{one_of(NOONS)})", Part("", "q", lookup(NOONS))),
     BLANK_WORDS,
@@ -273,9 +286,19 @@ _DATE_PARTS = (
     Part("month", "month", lookup(MONTHS), lambda r: str(int(r[5:7]))),
     Part("day", "day", whole(), lambda r: str(int(r[8:10]))),
 )
+
+
+def _iso(parts: dict[str, str]) -> str:
+    return f"{parts['year']}-{int(parts['month']):02}-{int(parts['day']):02}"
+
+
 DATE_READINGS = (
-    reading(rf"{_MONTH}{SP}+{_DAY},?{SP}+{_YEAR}", *_DATE_PARTS),
-    reading(rf"{_DAY}(?:{SP}+day{SP}+of)?{SP}+{_MONTH},?{SP}+{_YEAR}", *_DATE_PARTS),
+    reading(rf"{_MONTH}{SP}+{_DAY},?{SP}+{_YEAR}", *_DATE_PARTS, whole=_iso),
+    reading(
+        rf"{_DAY}(?:{SP}+day{SP}+of)?{SP}+{_MONTH},?{SP}+{_YEAR}",
+        *_DATE_PARTS,
+        whole=_iso,
+    ),
     BLANK_WORDS,
 )
 

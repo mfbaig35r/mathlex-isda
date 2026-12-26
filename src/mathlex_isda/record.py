@@ -18,6 +18,8 @@ from pathlib import Path
 from mathlex_isda.terms import PARTIES, TERMS
 
 ELECTIONS = ("agreementTerms", "agreement", "creditSupportAgreementElections")
+# The row a drafted record carries to say it has not been reviewed.
+STATUS = "_status"
 # The record names parties by role. Array order is not reliable.
 ROLES = {"Party1": "party_a", "Party2": "party_b"}
 
@@ -58,14 +60,21 @@ def from_csv(text: str) -> Record:
     if rows.fieldnames is None or {"term", "value"} - set(rows.fieldnames):
         raise RecordError("a CSV record needs the columns term and value")
     stated: list[tuple[str, object]] = []
+    problems: list[str] = []
     for row in rows:
         term_id = (row["term"] or "").strip()
+        if term_id == STATUS:
+            problems.append(
+                f"the record is an {row['value']}. A record drawn from an agreement "
+                "proves nothing about that agreement until a person has reviewed it"
+            )
+            continue
         if term_id not in TERMS:
             raise RecordError(
                 f"the record names a term the kit does not know: {term_id!r}"
             )
         stated.append((term_id, row["value"] or ""))
-    return _checked(stated, [])
+    return _checked(stated, problems)
 
 
 def from_cdm(data: object) -> Record:

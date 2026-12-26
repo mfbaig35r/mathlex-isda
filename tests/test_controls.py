@@ -261,3 +261,29 @@ def test_n11_something_specified_that_the_kit_cannot_read_is_not_read():
 def test_rounding_in_one_sentence_or_two(sentence):
     control("rounding.return.direction", "Up", rounding=sentence)
     control("rounding.delivery.amount", "50000", rounding=sentence)
+
+
+def test_n7_parties_called_by_other_names():
+    text = (
+        annex_text()
+        .replace(
+            "(\u201cParty A\u201d)", "(\u201cParty A\u201d or the \u201cBank\u201d)"
+        )
+        .replace(
+            "(\u201cParty B\u201d)",
+            "(the \u201cCounterparty\u201d or \u201cParty B\u201d)",
+        )
+        .replace("with respect to Party A:", "with respect to the Bank:")
+        .replace("with respect to Party B:", "with respect to Counterparty:")
+    )
+    agreement = read.from_bytes(text.encode(), read.TEXT, "annex.txt")
+    assert results(run(agreement)) == ALL_MATCH
+    swapped = run(agreement, mta__party_a="100000", mta__party_b="250000")
+    assert finding(swapped, "mta.party_a").result is Result.MISMATCH
+    assert finding(swapped, "mta.party_b").result is Result.MISMATCH
+
+
+def test_n7_a_name_the_heading_does_not_give_is_not_guessed():
+    text = annex_text().replace("with respect to Party A:", "with respect to the Bank:")
+    agreement = read.from_bytes(text.encode(), read.TEXT, "annex.txt")
+    assert finding(run(agreement), "threshold.party_a").result is Result.NOT_FOUND
