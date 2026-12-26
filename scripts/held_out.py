@@ -1,23 +1,25 @@
-"""The held-out test: run once, at the end, and publish the numbers.
+"""A held-out test: run once, at the end, and publish the numbers.
 
-    python scripts/fetch_edgar.py --held-out
-    python scripts/held_out.py
+    python scripts/fetch_edgar.py --set heldout-2
+    python scripts/held_out.py heldout-2
 
-Runs the kit on the held-out annexes against fixtures/edgar-heldout.json and
-writes the result to fixtures/edgar-heldout-result.json. It refuses to run
-until a person has recorded the expected values, and it refuses to run twice:
-a second run after changing the kit would no longer be a held-out test.
+Runs the kit on a held-out set against fixtures/edgar-<set>.json and writes
+the result to fixtures/edgar-<set>-result.json. It refuses to run until a
+person has recorded the expected values, and it refuses to run twice: a
+second run after changing the kit would no longer be a held-out test.
 
 Targets (docs/REQUIREMENTS.md, section 8): at most 1% wrong readings, and at
 least 80% of terms found and read. A wrong reading is a Mismatch against the
 recorded value. Each one must be looked at by a person: it is either a fault
 in the kit or a fault in the recorded value, and the result says which only
-after that.
+after that. The share read is given twice: over every annex, and over the
+annexes whose form the kit recognised.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -27,9 +29,6 @@ from mathlex_isda.record import RecordError, from_csv
 from mathlex_isda.terms import FORMS
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = ROOT / "fixtures" / "edgar-heldout.json"
-FILINGS = ROOT / ".samples" / "edgar-heldout"
-RESULT = ROOT / "fixtures" / "edgar-heldout-result.json"
 READ = ("Match", "Mismatch")
 
 
@@ -96,6 +95,7 @@ def summary(annexes: list[dict]) -> dict:
         "found_and_read_percent": round(100 * read_ / total, 1) if total else 0.0,
         "mismatches_to_review": wrong,
         "mismatch_percent": round(100 * wrong / total, 1) if total else 0.0,
+        "recognised": _share([a for a in annexes if a["detected"] == a["form"]]),
         "forms_right": sum(
             a["detected"] == a["form"] for a in annexes if a["form"] != "other"
         ),
@@ -105,12 +105,27 @@ def summary(annexes: list[dict]) -> dict:
     }
 
 
+def _share(annexes: list[dict]) -> dict:
+    """Terms read over the annexes whose form the kit recognised."""
+    results = [r for annex in annexes for r in annex["results"].values()]
+    read_ = sum(result in READ for result in results)
+    percent = round(100 * read_ / len(results), 1) if results else 0.0
+    return {"terms": len(results), "found_and_read": read_, "percent": percent}
+
+
 def main() -> int:
-    fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    if len(sys.argv) != 2 or not re.fullmatch(r"heldout(-\d+)?", sys.argv[1]):
+        sys.stderr.write("usage: held_out.py heldout-N\n")
+        return 2
+    name = sys.argv[1]
+    fixture_path = ROOT / "fixtures" / f"edgar-{name}.json"
+    filings = ROOT / ".samples" / f"edgar-{name}"
+    result_path = ROOT / "fixtures" / f"edgar-{name}-result.json"
     try:
-        ready(fixture, FILINGS, RESULT)
-        annexes = [one(annex, FILINGS) for annex in fixture["annexes"]]
-    except (NotReadyError, RecordError, read.UnreadableError) as problem:
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        ready(fixture, filings, result_path)
+        annexes = [one(annex, filings) for annex in fixture["annexes"]]
+    except (NotReadyError, RecordError, read.UnreadableError, OSError) as problem:
         sys.stderr.write(f"Cannot run the held-out test: {problem}\n")
         return 2
     result = {
@@ -119,9 +134,9 @@ def main() -> int:
         "annexes": annexes,
     }
     text = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
-    RESULT.write_text(text, encoding="utf-8", newline="\n")
+    result_path.write_text(text, encoding="utf-8", newline="\n")
     sys.stdout.write(json.dumps(result["summary"], indent=2) + "\n")
-    sys.stdout.write(f"Written to {RESULT.name}. This test does not run again.\n")
+    sys.stdout.write(f"Written to {result_path.name}. This test does not run again.\n")
     return 0
 
 

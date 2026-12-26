@@ -1,0 +1,147 @@
+"""Choose a held-out set by rule, from search results alone.
+
+    python scripts/select_heldout.py heldout-2
+
+Asks the SEC's full-text search for exhibits that contain both "Elections and
+Variables" and "Credit Support Annex", and chooses among them by the rule
+below. It reads only what the search returns about each exhibit: its filing,
+its filer, its date and its file name. It never fetches or opens an exhibit,
+so nobody building the kit sees the set.
+
+The rule, so that the choice owes nothing to what the kit can read:
+
+1. Exhibits only (EX-...), .htm files only.
+2. Nothing from a filer that already has an annex in any fixture, or that is
+   named in docs/REQUIREMENTS.md.
+3. One exhibit for each filer: the first in the order below.
+4. Order: by the SHA-256 of the search's id for the exhibit. This is fixed
+   and has nothing to do with the exhibit's content.
+5. A quota for each period, because filings bunch in 2006 to 2008: QUOTAS.
+   Take the first of each period, in that order, up to its quota.
+
+Running it again gives the same set unless the SEC's index has changed. It
+refuses to overwrite a fixture that exists.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SEARCH = "https://efts.sec.gov/LATEST/search-index"
+QUERY = '"Elections and Variables" "Credit Support Annex"'
+DATES = ("2001-01-01", "2026-12-01")
+QUOTAS = {(2001, 2005): 4, (2006, 2008): 6, (2009, 2016): 4, (2017, 2026): 6}
+USER_AGENT = "mathlex-isda/0.1.0"
+PAGE, PAUSE = 100, 1.0
+ARCHIVE = "https://www.sec.gov/Archives/edgar/data/"
+FILING = re.compile(r"/Archives/edgar/data/(\d+)/")
+
+
+def search(start: int) -> dict:
+    query = urllib.parse.urlencode(
+        {
+            "q": QUERY,
+            "dateRange": "custom",
+            "startdt": DATES[0],
+            "enddt": DATES[1],
+            "from": start,
+        },
+        quote_via=urllib.parse.quote,
+    )
+    request = urllib.request.Request(  # noqa: S310
+        f"{SEARCH}?{query}", headers={"User-Agent": USER_AGENT}
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
+        return json.load(response)["hits"]
+
+
+def all_hits() -> list[dict]:
+    first = search(0)
+    hits = list(first["hits"])
+    for start in range(PAGE, first["total"]["value"], PAGE):
+        time.sleep(PAUSE)
+        hits += search(start)["hits"]
+    return hits
+
+
+def known_filers() -> set[str]:
+    """Filers already used: in a fixture, or named in the requirements."""
+    texts = [
+        path.read_text(encoding="utf-8") for path in (ROOT / "fixtures").glob("*.json")
+    ]
+    texts.append((ROOT / "docs" / "REQUIREMENTS.md").read_text(encoding="utf-8"))
+    return {cik.lstrip("0") for text in texts for cik in FILING.findall(text)}
+
+
+def choose(hits: list[dict], known: set[str]) -> list[dict]:
+    ordered = sorted(
+        hits, key=lambda hit: hashlib.sha256(hit["_id"].encode()).hexdigest()
+    )
+    taken: dict[tuple[int, int], list[dict]] = {period: [] for period in QUOTAS}
+    seen = set(known)
+    for hit in ordered:
+        source = hit["_source"]
+        accession, _, name = hit["_id"].partition(":")
+        filers = {cik.lstrip("0") for cik in source["ciks"]}
+        year = int(source["file_date"][:4])
+        period = next((p for p in QUOTAS if p[0] <= year <= p[1]), None)
+        if (
+            period is None
+            or len(taken[period]) >= QUOTAS[period]
+            or not source["file_type"].startswith("EX-")
+            or not name.lower().endswith(".htm")
+            or filers & seen
+        ):
+            continue
+        seen |= filers
+        cik = source["ciks"][0].lstrip("0")
+        taken[period].append(
+            {
+                "id": f"{year}-{cik}",
+                "described_as": f"{source['file_type']}, filed {source['file_date']}",
+                "form": None,
+                "url": f"{ARCHIVE}{cik}/{accession.replace('-', '')}/{name}",
+                "sha256": None,
+                "values": {},
+                "notes": [],
+            }
+        )
+    return [annex for period in QUOTAS for annex in taken[period]]
+
+
+def main() -> int:
+    if len(sys.argv) != 2 or not re.fullmatch(r"heldout-\d+", sys.argv[1]):
+        sys.stderr.write("usage: select_heldout.py heldout-N\n")
+        return 2
+    target = ROOT / "fixtures" / f"edgar-{sys.argv[1]}.json"
+    if target.exists():
+        sys.stderr.write(f"{target.name} exists; a held-out set is chosen once\n")
+        return 2
+    hits = all_hits()
+    annexes = choose(hits, known_filers())
+    fixture = {
+        "status": "NOT RECORDED. No expected value has been recorded yet. The kit must "
+        "not be run on these annexes until a person has recorded every value and "
+        "changed this line to begin with RECORDED, saying who recorded them and when.",
+        "chosen_by": f"scripts/select_heldout.py from {len(hits)} search results for "
+        f"{QUERY}, filed {DATES[0]} to {DATES[1]}. The rule is in that script.",
+        "annexes": annexes,
+    }
+    text = json.dumps(fixture, indent=2, ensure_ascii=False) + "\n"
+    target.write_text(text, encoding="utf-8", newline="\n")
+    sys.stdout.write(f"{len(annexes)} annexes chosen from {len(hits)} results\n")
+    for annex in annexes:
+        sys.stdout.write(f"  {annex['id']:20}{annex['described_as']}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

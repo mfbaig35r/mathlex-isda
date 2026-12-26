@@ -56,8 +56,8 @@ mathlex-isda/
     cli.py         isda-check, isda-extract
     package/finance.isda/   package.json, one definition per form, version 0.1.0
   tests/  fixtures/  docs/
-  scripts/         fetch_samples.py, fetch_edgar.py, dev_report.py, held_out.py,
-                   build_package.py,
+  scripts/         fetch_samples.py, fetch_edgar.py, dev_report.py, build_package.py,
+                   select_heldout.py, heldout_prompt.py, held_out.py,
                    gate.sh (every CI check, on a clean copy)
   prototype/       the two starting scripts, kept for reference
 ```
@@ -290,7 +290,8 @@ Stop after each step, show the results and wait for approval.
 4. **Real agreements.** Fetch script, hand-check `edgar-dev.json` with a person, then the development set, planted errors and negative controls.
 5. **Report and command line.** F1 to F6, README, quickstart.
 6. **Held-out test.** Run once, publish the numbers in the README, good or bad. The owner records the expected values in `fixtures/edgar-heldout.json` and fetches the files with `scripts/fetch_edgar.py --held-out`; then `scripts/held_out.py` runs the test. It refuses to run before the values are recorded, and refuses to run twice. **Run on 2026-12-26: 0 of 85 terms read wrongly (target at most 1%, met); 59 of 85 found and read, 69% (target at least 80%, missed).** The result is `fixtures/edgar-heldout-result.json`.
-7. **Optional.** F7 to F10, in the order users ask.
+7. **A second held-out test** (added 2026-12-26). The first set had five annexes, so one document moved the result by 16 points, and it is now spent. `scripts/select_heldout.py` chose 20 more by a fixed rule from search results alone (`fixtures/edgar-heldout-2.json`). The finder is improved on the 13 annexes already seen, and then measured once on the 20. The share of terms read is reported two ways, agreed beforehand: over every annex, and over the annexes whose form the kit recognised.
+8. **Optional.** F7 to F10, in the order users ask.
 
 ## 10. Questions for the owner
 

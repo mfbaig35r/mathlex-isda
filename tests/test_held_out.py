@@ -130,3 +130,31 @@ def test_the_summary_counts_what_was_read_and_what_differs():
     assert summary["found_and_read_percent"] == 50.0
     assert summary["mismatch_percent"] == 25.0
     assert (summary["forms_right"], summary["refused_rightly"]) == (1, 1)
+    assert summary["recognised"] == {"terms": 2, "found_and_read": 2, "percent": 100.0}
+
+
+SECOND = json.loads(
+    (ROOT / "fixtures" / "edgar-heldout-2.json").read_text(encoding="utf-8")
+)
+FILER = re.compile(r"/Archives/edgar/data/(\d+)/")
+
+
+def test_the_second_held_out_set_shares_no_filer_with_any_other_set():
+    filers = [FILER.search(annex["url"]).group(1) for annex in SECOND["annexes"]]
+    assert len(filers) == len(set(filers)) == 20
+    seen = "".join(
+        annex["url"] for annex in HELD_OUT["annexes"] + DEVELOPMENT["annexes"]
+    )
+    seen += (ROOT / "docs" / "REQUIREMENTS.md").read_text(encoding="utf-8")
+    assert not set(filers) & set(FILER.findall(seen))
+
+
+def test_no_code_or_test_names_an_address_of_the_second_set():
+    paths = [
+        *ROOT.glob("src/**/*.py"),
+        *ROOT.glob("scripts/*.py"),
+        *ROOT.glob("tests/*.py"),
+    ]
+    for annex in SECOND["annexes"]:
+        tail = annex["url"].rsplit("/", 1)[1]
+        assert not [p.name for p in paths if tail in p.read_text(encoding="utf-8")]

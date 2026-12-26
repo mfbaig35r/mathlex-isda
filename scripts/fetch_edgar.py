@@ -1,20 +1,21 @@
 """Fetch annexes from SEC filings into .samples/.
 
-    python scripts/fetch_edgar.py              the development annexes
-    python scripts/fetch_edgar.py --held-out   the held-out annexes
+    python scripts/fetch_edgar.py                    the development annexes
+    python scripts/fetch_edgar.py --set heldout-2    a held-out set
 
-The development list is fixtures/edgar-dev.json. The filings are public but
-are never committed here: they hold form text. Each file's hash is printed,
-checked against the fixture when the fixture records one, and written into
-the fixture when it does not.
+Each set is a fixture, fixtures/edgar-<set>.json, and its files go to
+.samples/edgar-<set>/ (the development set's to .samples/edgar/). The filings
+are public but are never committed here: they hold form text. Each file's
+hash is printed, checked against the fixture when the fixture records one,
+and written into the fixture when it does not.
 
 The SEC asks automated clients to say who they are and to go slowly. Set
 MATHLEX_ISDA_USER_AGENT to a name and contact of your own, as the SEC asks
 (https://www.sec.gov/os/accessing-edgar-data). Requests are a second apart.
 
-The held-out annexes (fixtures/edgar-heldout.json) are for the one final test
-of docs/REQUIREMENTS.md, section 8. They are fetched only when asked for by
-name, and nobody building the kit may open them before that test.
+A held-out set is for one final test (docs/REQUIREMENTS.md, section 8). It is
+fetched only when asked for by name, and nobody building the kit may open its
+files before that test has run.
 """
 
 from __future__ import annotations
@@ -30,13 +31,15 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SETS = {
-    False: (ROOT / "fixtures" / "edgar-dev.json", ROOT / ".samples" / "edgar"),
-    True: (
-        ROOT / "fixtures" / "edgar-heldout.json",
-        ROOT / ".samples" / "edgar-heldout",
-    ),
-}
+DEVELOPMENT = "dev"
+
+
+def paths(name: str) -> tuple[Path, Path]:
+    """A set's fixture and the folder its files go to."""
+    folder = "edgar" if name == DEVELOPMENT else f"edgar-{name}"
+    return ROOT / "fixtures" / f"edgar-{name}.json", ROOT / ".samples" / folder
+
+
 USER_AGENT = os.environ.get("MATHLEX_ISDA_USER_AGENT") or "mathlex-isda/0.1.0"
 ALLOWED = "https://www.sec.gov/Archives/edgar/data/"
 PAUSE = 1.0
@@ -53,11 +56,14 @@ def fetch(url: str) -> bytes:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "--held-out",
-        action="store_true",
-        help="fetch the held-out annexes, for the one final test",
+        "--set",
+        default=DEVELOPMENT,
+        help="which set to fetch: dev (the default), heldout, heldout-2",
     )
-    fixture_path, target = SETS[parser.parse_args().held_out]
+    fixture_path, target = paths(parser.parse_args().set)
+    if not fixture_path.exists():
+        sys.stderr.write(f"no such set: {fixture_path.name} does not exist\n")
+        return 2
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     target.mkdir(parents=True, exist_ok=True)
     failed = recorded = 0
