@@ -289,7 +289,7 @@ Stop after each step, show the results and wait for approval.
 3. **All terms on the nine samples.** Meet the first acceptance row.
 4. **Real agreements.** Fetch script, hand-check `edgar-dev.json` with a person, then the development set, planted errors and negative controls.
 5. **Report and command line.** F1 to F6, README, quickstart.
-6. **Held-out test.** Run once, publish the numbers in the README, good or bad. The owner records the expected values in `fixtures/edgar-heldout.json` and fetches the files with `scripts/fetch_edgar.py --held-out`; then `scripts/held_out.py` runs the test. It refuses to run before the values are recorded, and refuses to run twice.
+6. **Held-out test.** Run once, publish the numbers in the README, good or bad. The owner records the expected values in `fixtures/edgar-heldout.json` and fetches the files with `scripts/fetch_edgar.py --held-out`; then `scripts/held_out.py` runs the test. It refuses to run before the values are recorded, and refuses to run twice. **Run on 2026-12-26: 0 of 85 terms read wrongly (target at most 1%, met); 59 of 85 found and read, 69% (target at least 80%, missed).** The result is `fixtures/edgar-heldout-result.json`.
 7. **Optional.** F7 to F10, in the order users ask.
 
 ## 10. Questions for the owner

@@ -67,8 +67,24 @@ def test_no_code_or_test_names_a_held_out_address():
 
 
 def test_the_test_refuses_until_the_answers_are_recorded(tmp_path: Path):
-    with pytest.raises(held_out.NotReadyError, match="not recorded"):
-        held_out.ready(HELD_OUT, fetched(tmp_path), tmp_path / "result.json")
+    for status in ("NOT RECORDED. Nothing yet.", "DRAFTED, NOT CONFIRMED."):
+        fixture = {**recorded(), "status": status}
+        with pytest.raises(held_out.NotReadyError, match="not recorded"):
+            held_out.ready(fixture, fetched(tmp_path), tmp_path / "result.json")
+
+
+def test_the_real_test_has_run_once_and_its_result_is_kept():
+    """The recorded values, the result and the published numbers agree."""
+    result = json.loads((ROOT / "fixtures" / "edgar-heldout-result.json").read_text())
+    assert HELD_OUT["status"].startswith("RECORDED")
+    assert result["fixture_status"] == HELD_OUT["status"]
+    recorded_terms = sum(len(annex["values"]) for annex in HELD_OUT["annexes"])
+    summary = result["summary"]
+    assert summary["terms"] == recorded_terms == 85
+    assert (summary["found_and_read"], summary["mismatches_to_review"]) == (59, 0)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "0 of 85 (0%)" in readme
+    assert "59 of 85 (69%)" in readme
 
 
 def test_the_test_refuses_an_annex_with_no_form_or_no_values(tmp_path: Path):

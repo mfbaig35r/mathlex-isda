@@ -124,8 +124,8 @@ notification_time.party_a.city,USNY
   documents, Schedules and confirmations are not read.
 - A record drafted by `isda-extract` is not evidence. A check against a draft
   says so and never reports a clean result.
-- Tested on eight real filings so far, all used while building. See the
-  status below.
+- It misses terms: on unseen filings it read 69% of them. It reported no
+  wrong value. See the status below.
 
 ## Status
 
@@ -133,19 +133,41 @@ Built: every term on nine public samples, with the known differences between
 those samples' PDFs and records found; planted errors and reworded agreements
 as tests; batch mode; record drafting.
 
-On eight real annexes from SEC filings, against expected values a person has
+### The held-out test
+
+Run once, on 2026-12-26, on five annexes from SEC filings that nobody building
+the kit had opened. The expected values were recorded by a person first. The
+kit's code was frozen before the values were loaded.
+
+| Measure | Target | Result |
+| --- | --- | --- |
+| Wrong readings | at most 1% of terms | **0 of 85 (0%)**: met |
+| Terms found and read | at least 80% | **59 of 85 (69%)**: missed |
+
+Of the 26 terms the kit did not read, 22 were not found, 2 were not stated,
+1 was not read and 1 was ambiguous. More than half of them, 14, are one annex:
+a filing that begins at Paragraph 13 with no heading, so the kit could not
+tell its form and refused it. On the other four annexes the kit read 59 of 71
+terms (83%).
+
+So the kit did what it is built to do first, which is never report a wrong
+value, and it found fewer terms than the target. The full result, term by
+term, is in `fixtures/edgar-heldout-result.json`.
+
+### The development filings
+
+On eight other annexes from SEC filings, against expected values a person
 confirmed (`fixtures/edgar-dev.json`): 148 terms, of which 130 match, 13 are
 not found, 4 are ambiguous (one annex gives two notification times) and 1
-differs (one annex names a party with its capacity). No value is read wrongly,
-and a planted error is caught on every term that matched. The kit's patterns
-were written with these eight annexes in view, so this is not an independent
-measure.
+differs (one annex names a party with its capacity). No value is read wrongly.
+The kit's patterns were written with these eight in view, so this is not an
+independent measure.
 
-Not done:
+### Not done
 
-- **The held-out test** of docs/REQUIREMENTS.md, section 8, on annexes the
-  kit has never seen. Its numbers will be published here, good or bad.
 - **Windows and Linux.** The tests have run on macOS only.
+- **A second held-out set.** The five annexes above have now been seen, so any
+  change made in answer to them needs fresh annexes to be measured on.
 
 ## Development
 
