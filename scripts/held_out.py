@@ -1,0 +1,129 @@
+"""The held-out test: run once, at the end, and publish the numbers.
+
+    python scripts/fetch_edgar.py --held-out
+    python scripts/held_out.py
+
+Runs the kit on the held-out annexes against fixtures/edgar-heldout.json and
+writes the result to fixtures/edgar-heldout-result.json. It refuses to run
+until a person has recorded the expected values, and it refuses to run twice:
+a second run after changing the kit would no longer be a held-out test.
+
+Targets (docs/REQUIREMENTS.md, section 8): at most 1% wrong readings, and at
+least 80% of terms found and read. A wrong reading is a Mismatch against the
+recorded value. Each one must be looked at by a person: it is either a fault
+in the kit or a fault in the recorded value, and the result says which only
+after that.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from mathlex_isda import forms, read
+from mathlex_isda.check import check
+from mathlex_isda.record import RecordError, from_csv
+from mathlex_isda.terms import FORMS
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "fixtures" / "edgar-heldout.json"
+FILINGS = ROOT / ".samples" / "edgar-heldout"
+RESULT = ROOT / "fixtures" / "edgar-heldout-result.json"
+READ = ("Match", "Mismatch")
+
+
+class NotReadyError(Exception):
+    """The test cannot run yet, or must not run again."""
+
+
+def ready(fixture: dict, filings: Path, result: Path) -> None:
+    """Refuse unless the answers are recorded, the files are the recorded
+    ones, and the test has not been run."""
+    if result.exists():
+        raise NotReadyError(
+            f"the held-out test has been run: {result.name} exists. It runs once."
+        )
+    if not fixture["status"].startswith("RECORDED"):
+        raise NotReadyError(
+            "the expected values are not recorded: the fixture's status must begin "
+            "with RECORDED and say who recorded them and when"
+        )
+    for annex in fixture["annexes"]:
+        name = annex["id"]
+        if annex["form"] not in (*FORMS, "other"):
+            raise NotReadyError(
+                f"{name}: form must be one of {', '.join(FORMS)} or other"
+            )
+        if annex["form"] != "other" and not annex["values"]:
+            raise NotReadyError(f"{name}: no expected values are recorded")
+        if not (filings / f"{name}.htm").exists():
+            raise NotReadyError(
+                f"{name}: not fetched: run scripts/fetch_edgar.py --held-out"
+            )
+
+
+def one(annex: dict, filings: Path) -> dict:
+    """One annex's result: each term's outcome, or why it could not be checked."""
+    lines = ["term,value", *(f'{t},"{v}"' for t, v in annex["values"].items())]
+    stated = from_csv("\n".join(lines) + "\n")
+    agreement = read.read(filings / f"{annex['id']}.htm")
+    try:
+        detected: str | None = forms.detect(agreement)
+    except forms.UnknownFormError:
+        detected = None
+    outcome = {"id": annex["id"], "form": annex["form"], "detected": detected}
+    if annex["form"] == "other" or detected != annex["form"]:
+        # Refused, or read as the wrong form: every recorded term is a miss.
+        return outcome | {"results": dict.fromkeys(stated.values, "Not found")}
+    report = check(agreement, stated, detected)
+    return outcome | {
+        "results": {f.term: f.result.value for f in report.findings},
+        "problems": list(report.problems),
+    }
+
+
+def summary(annexes: list[dict]) -> dict:
+    results = [r for annex in annexes for r in annex["results"].values()]
+    total = len(results)
+    counts = {name: results.count(name) for name in sorted(set(results))}
+    read_ = sum(counts.get(name, 0) for name in READ)
+    wrong = counts.get("Mismatch", 0)
+    return {
+        "terms": total,
+        "counts": counts,
+        "found_and_read": read_,
+        "found_and_read_percent": round(100 * read_ / total, 1) if total else 0.0,
+        "mismatches_to_review": wrong,
+        "mismatch_percent": round(100 * wrong / total, 1) if total else 0.0,
+        "forms_right": sum(
+            a["detected"] == a["form"] for a in annexes if a["form"] != "other"
+        ),
+        "refused_rightly": sum(
+            a["detected"] is None for a in annexes if a["form"] == "other"
+        ),
+    }
+
+
+def main() -> int:
+    fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    try:
+        ready(fixture, FILINGS, RESULT)
+        annexes = [one(annex, FILINGS) for annex in fixture["annexes"]]
+    except (NotReadyError, RecordError, read.UnreadableError) as problem:
+        sys.stderr.write(f"Cannot run the held-out test: {problem}\n")
+        return 2
+    result = {
+        "fixture_status": fixture["status"],
+        "summary": summary(annexes),
+        "annexes": annexes,
+    }
+    text = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+    RESULT.write_text(text, encoding="utf-8", newline="\n")
+    sys.stdout.write(json.dumps(result["summary"], indent=2) + "\n")
+    sys.stdout.write(f"Written to {RESULT.name}. This test does not run again.\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

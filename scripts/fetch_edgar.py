@@ -1,21 +1,25 @@
-"""Fetch the development annexes from SEC filings into .samples/edgar/.
+"""Fetch annexes from SEC filings into .samples/.
 
-    python scripts/fetch_edgar.py
+    python scripts/fetch_edgar.py              the development annexes
+    python scripts/fetch_edgar.py --held-out   the held-out annexes
 
-The list is fixtures/edgar-dev.json. The filings are public but are never
-committed here: they hold form text. Each file's hash is printed, and checked
-against the fixture when the fixture records one.
+The development list is fixtures/edgar-dev.json. The filings are public but
+are never committed here: they hold form text. Each file's hash is printed,
+checked against the fixture when the fixture records one, and written into
+the fixture when it does not.
 
 The SEC asks automated clients to say who they are and to go slowly. Set
 MATHLEX_ISDA_USER_AGENT to a name and contact of your own, as the SEC asks
 (https://www.sec.gov/os/accessing-edgar-data). Requests are a second apart.
 
-The held-out annexes of docs/REQUIREMENTS.md, section 6, are not in the list
-and this script must never fetch them.
+The held-out annexes (fixtures/edgar-heldout.json) are for the one final test
+of docs/REQUIREMENTS.md, section 8. They are fetched only when asked for by
+name, and nobody building the kit may open them before that test.
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -26,8 +30,13 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = ROOT / "fixtures" / "edgar-dev.json"
-TARGET = ROOT / ".samples" / "edgar"
+SETS = {
+    False: (ROOT / "fixtures" / "edgar-dev.json", ROOT / ".samples" / "edgar"),
+    True: (
+        ROOT / "fixtures" / "edgar-heldout.json",
+        ROOT / ".samples" / "edgar-heldout",
+    ),
+}
 USER_AGENT = os.environ.get("MATHLEX_ISDA_USER_AGENT") or "mathlex-isda/0.1.0"
 ALLOWED = "https://www.sec.gov/Archives/edgar/data/"
 PAUSE = 1.0
@@ -42,10 +51,18 @@ def fetch(url: str) -> bytes:
 
 
 def main() -> int:
-    TARGET.mkdir(parents=True, exist_ok=True)
-    failed = 0
-    for annex in json.loads(FIXTURE.read_text(encoding="utf-8"))["annexes"]:
-        path = TARGET / f"{annex['id']}.htm"
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--held-out",
+        action="store_true",
+        help="fetch the held-out annexes, for the one final test",
+    )
+    fixture_path, target = SETS[parser.parse_args().held_out]
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    target.mkdir(parents=True, exist_ok=True)
+    failed = recorded = 0
+    for annex in fixture["annexes"]:
+        path = target / f"{annex['id']}.htm"
         if not path.exists():
             try:
                 path.write_bytes(fetch(annex["url"]))
@@ -55,10 +72,18 @@ def main() -> int:
                 continue
             time.sleep(PAUSE)
         digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
-        wanted = annex.get("sha256")
-        state = "ok" if wanted in (None, digest) else f"CHANGED (fixture has {wanted})"
+        if annex.get("sha256") is None:
+            annex["sha256"] = digest
+            recorded += 1
+        state = (
+            "ok" if annex["sha256"] == digest else f"CHANGED (was {annex['sha256']})"
+        )
         failed += state != "ok"
         sys.stdout.write(f"{state:8}{annex['id']:28}{digest}\n")
+    if recorded:
+        text = json.dumps(fixture, indent=2, ensure_ascii=False) + "\n"
+        fixture_path.write_text(text, encoding="utf-8", newline="\n")
+        sys.stdout.write(f"recorded {recorded} hashes in {fixture_path.name}\n")
     return 1 if failed else 0
 
 

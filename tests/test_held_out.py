@@ -1,0 +1,116 @@
+"""The held-out set stays held out: its guards, and its separation from the
+development set. Nothing here opens a held-out filing."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+HELD_OUT = json.loads(
+    (ROOT / "fixtures" / "edgar-heldout.json").read_text(encoding="utf-8")
+)
+DEVELOPMENT = json.loads(
+    (ROOT / "fixtures" / "edgar-dev.json").read_text(encoding="utf-8")
+)
+
+
+def script(name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+held_out = script("held_out")
+
+
+def recorded() -> dict:
+    """A filled-in fixture, invented for the guards."""
+    annexes = [
+        {**annex, "form": "csa-1994-ny", "values": {"mta.party_a": "1"}}
+        for annex in HELD_OUT["annexes"]
+    ]
+    return {"status": "RECORDED by a person on a date.", "annexes": annexes}
+
+
+def fetched(folder: Path) -> Path:
+    for annex in HELD_OUT["annexes"]:
+        (folder / f"{annex['id']}.htm").write_text("<p>x</p>")
+    return folder
+
+
+def test_the_held_out_list_is_the_requirements_list_and_shares_nothing_with_development():
+    requirements = (ROOT / "docs" / "REQUIREMENTS.md").read_text(encoding="utf-8")
+    section = requirements.split("Held-out set.")[1].split("For later versions")[0]
+    listed = set(re.findall(r"\((https://www\.sec\.gov/[^)]+)\)", section))
+    held = {annex["url"] for annex in HELD_OUT["annexes"]}
+    assert held == listed
+    assert len(held) == 5
+    assert not held & {annex["url"] for annex in DEVELOPMENT["annexes"]}
+
+
+def test_no_code_or_test_names_a_held_out_address():
+    """The addresses live in the fixture and the requirements, nowhere else."""
+    paths = [
+        *ROOT.glob("src/**/*.py"),
+        *ROOT.glob("scripts/*.py"),
+        *ROOT.glob("tests/*.py"),
+    ]
+    for annex in HELD_OUT["annexes"]:
+        tail = annex["url"].rsplit("/", 1)[1]
+        assert not [p.name for p in paths if tail in p.read_text(encoding="utf-8")]
+
+
+def test_the_test_refuses_until_the_answers_are_recorded(tmp_path: Path):
+    with pytest.raises(held_out.NotReadyError, match="not recorded"):
+        held_out.ready(HELD_OUT, fetched(tmp_path), tmp_path / "result.json")
+
+
+def test_the_test_refuses_an_annex_with_no_form_or_no_values(tmp_path: Path):
+    fixture = recorded()
+    fixture["annexes"][0]["form"] = None
+    with pytest.raises(held_out.NotReadyError, match="form must be one of"):
+        held_out.ready(fixture, fetched(tmp_path), tmp_path / "result.json")
+    fixture = recorded()
+    fixture["annexes"][1]["values"] = {}
+    with pytest.raises(held_out.NotReadyError, match="no expected values"):
+        held_out.ready(fixture, fetched(tmp_path), tmp_path / "result.json")
+
+
+def test_the_test_refuses_files_that_are_not_fetched(tmp_path: Path):
+    with pytest.raises(held_out.NotReadyError, match="--held-out"):
+        held_out.ready(recorded(), tmp_path, tmp_path / "result.json")
+
+
+def test_the_test_refuses_to_run_twice(tmp_path: Path):
+    result = tmp_path / "result.json"
+    held_out.ready(recorded(), fetched(tmp_path), result)
+    result.write_text("{}")
+    with pytest.raises(held_out.NotReadyError, match="It runs once"):
+        held_out.ready(recorded(), tmp_path, result)
+
+
+def test_the_summary_counts_what_was_read_and_what_differs():
+    annexes = [
+        {
+            "form": "csa-1994-ny",
+            "detected": "csa-1994-ny",
+            "results": {"a": "Match", "b": "Mismatch"},
+        },
+        {
+            "form": "csa-1994-ny",
+            "detected": None,
+            "results": {"a": "Not found", "b": "Not found"},
+        },
+        {"form": "other", "detected": None, "results": {}},
+    ]
+    summary = held_out.summary(annexes)
+    assert summary["terms"] == 4
+    assert summary["found_and_read_percent"] == 50.0
+    assert summary["mismatch_percent"] == 25.0
+    assert (summary["forms_right"], summary["refused_rightly"]) == (1, 1)

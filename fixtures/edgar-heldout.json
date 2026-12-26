@@ -1,0 +1,56 @@
+{
+  "status": "NOT RECORDED. No expected value has been recorded yet. The kit must not be run on these annexes until a person has recorded every value and changed this line to begin with RECORDED, saying who recorded them and when.",
+  "how_to_fill": [
+    "For each annex set form to csa-1994-ny or csa-2016-vm-ny, or to other if it is neither.",
+    "Under values, give every term the agreement states, by the names in docs/REQUIREMENTS.md section 4: for example \"mta.party_a\": \"250000\", \"master_date\": \"2017-07-12\", \"notification_time.party_a\": \"10:00\", \"notification_time.party_a.city\": \"USNY\".",
+    "Leave out a term the agreement does not state. Put conditions and exceptions under notes.",
+    "Do not run isda-check or isda-extract on these files to fill this in: the answers must come from reading the filings."
+  ],
+  "annexes": [
+    {
+      "id": "wachovia-2004",
+      "described_as": "Wachovia, 2004",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1015610/000108935505000024/a8821_ex10-11.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "swissre-2007",
+      "described_as": "Swiss Re Financial Products, 2007",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1390485/000116231807000326/m0325exhibit414.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "paragraph13-2010",
+      "described_as": "Paragraph 13 exhibit, filed 2010",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1043325/000095012310023678/c97614exv10w12.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "vm-annex-2017-a",
+      "described_as": "2016 VM annex, filed 2017",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1095007/000119312517254027/d213831dex119.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "vm-annex-2017-b",
+      "described_as": "2016 VM annex, filed 2017",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1269190/000119312517254120/d215318dex119.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    }
+  ]
+}
