@@ -48,13 +48,16 @@ def ready(fixture: dict, filings: Path, result: Path) -> None:
             "the expected values are not recorded: the fixture's status must begin "
             "with RECORDED and say who recorded them and when"
         )
+    names_only = "measures" in fixture
     for annex in fixture["annexes"]:
         name = annex["id"]
         if annex["form"] not in (*FORMS, "other"):
             raise NotReadyError(
                 f"{name}: form must be one of {', '.join(FORMS)} or other"
             )
-        if annex["form"] != "other" and not annex["values"]:
+        # A set that measures names only may have an annex whose heading
+        # names no party: its form is still tested.
+        if annex["form"] != "other" and not annex["values"] and not names_only:
             raise NotReadyError(f"{name}: no expected values are recorded")
         if not (filings / f"{name}.htm").exists():
             raise NotReadyError(

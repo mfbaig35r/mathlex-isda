@@ -159,6 +159,12 @@ def test_the_test_refuses_an_annex_with_no_form_or_no_values(tmp_path: Path):
         held_out.ready(fixture, fetched(tmp_path), tmp_path / "result.json")
 
 
+def test_a_names_only_set_may_have_an_annex_that_names_no_party(tmp_path: Path):
+    fixture = {**recorded(), "measures": "Party names only."}
+    fixture["annexes"][1]["values"] = {}
+    held_out.ready(fixture, fetched(tmp_path), tmp_path / "result.json")
+
+
 def test_the_test_refuses_files_that_are_not_fetched(tmp_path: Path):
     with pytest.raises(held_out.NotReadyError, match="--held-out"):
         held_out.ready(recorded(), tmp_path, tmp_path / "result.json")
