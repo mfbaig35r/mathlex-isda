@@ -20,7 +20,7 @@ You need Python 3.13, [uv](https://docs.astral.sh/uv/), git and, for PDFs,
 `apt install poppler-utils`).
 
 ```
-git clone <this repository> && cd mathlex-isda
+git clone https://github.com/mfbaig35r/mathlex-isda && cd mathlex-isda
 uv sync
 uv run python scripts/fetch_samples.py
 ```
