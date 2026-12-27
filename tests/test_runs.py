@@ -66,6 +66,12 @@ def test_a_check_is_saved_and_the_same_files_give_the_same_run(workspace, files)
     assert first["terms_checked"] == len(RECORD)
     assert first["counts"] == {"Match": len(RECORD)}
     assert first["to_review"] == []
+    assert sorted(first["not_in_record"]) == [
+        "mta.party_a.zero_on_event",
+        "threshold.party_a.zero_on_event",
+        "threshold.party_b.currency",
+        "threshold.party_b.zero_on_event",
+    ]
     assert first["kit"] == KIT
     assert first["notice"] == NOTICE
     assert first["agreement"]["address"].startswith("sha256:")
@@ -443,6 +449,10 @@ def test_the_demonstration_on_public_sample_02(samples, tmp_path):
     assert date["record_value"] == "2024-06-10"
     assert date["places"][0]["document_text"] == "January 30 2023"
     assert "read from PDF text" in date["limits"][0]
+    assert "not a page" in date["locations"]
+    # The record gives no date for the master agreement. The run says so.
+    assert checked["not_in_record"] == ["master_date"]
+    assert workspace.findings(checked["run"])["not_in_record"] == ["master_date"]
     unresolved = workspace.findings(checked["run"], unresolved=True)
     assert [f["finding"] for f in unresolved["findings"]] == [
         "mta.party_a.zero_on_event",

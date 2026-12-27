@@ -64,7 +64,8 @@ right: it covers only the terms the record states.
 Start with check_agreement. It saves a run and returns its id. Ask get_findings and
 get_evidence about that run: they answer from what was saved and do not read the files
 again. When a person asks what was not established, show every finding that is not a Match,
-with its result and its meaning, and every record problem. A Mismatch and an unresolved term
+with its result and its meaning, every record problem, and every term in not_in_record: the
+record did not state those, so they were not checked. A Mismatch and an unresolved term
 can sit in the same run: show both.
 
 Files are named by path under the folders this server was started with. Anything labelled
@@ -102,8 +103,9 @@ def make_server(roots: Sequence[Path], store: Path) -> MCPServer:
         annotations=SAVES,
         description="Check a record (Common Domain Model JSON, or CSV) against an agreement (HTML, Word, "
         "text or PDF) and save the run. Returns the run id, the form, the content address of each file, "
-        "how many terms were checked, counts by result, the findings to review by id, problems with the "
-        "record, and the rehearsal notice. Give `form` only when the agreement's heading does not name "
+        "how many terms were checked, counts by result, the findings to review by id, the terms of the form "
+        "the record does not state (`not_in_record`: these were not checked), problems with the record, "
+        "and the rehearsal notice. Give `form` only when the agreement's heading does not name "
         "it. `record` may be a path or a draft id from extract_record. The same two files give the same "
         "run. A record that states no term the kit checks cannot be checked. The answer holds no "
         "agreement text; get_findings and get_evidence return excerpts, which reach your provider.",

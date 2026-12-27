@@ -49,6 +49,10 @@ CONTEXT = 300
 PAGE = 40
 MOST_PAIRS = 200
 FORMATS = {"text": "report.txt", "json": "run.json"}
+LOCATIONS = (
+    "A location counts paragraphs and characters of the text the kit read. "
+    '"body p 2" is the third paragraph, counting from 0, not a page.'
+)
 DRAFT_NOTICE = (
     "This draft is unreviewed. It was read from the agreement, so it proves "
     "nothing about the agreement: a person must check every value. A check "
@@ -161,6 +165,7 @@ class Workspace:
             "page": page,
             "pages": pages,
             "findings": [_brief(f) for f in chosen[(page - 1) * PAGE : page * PAGE]],
+            "not_in_record": document["not_in_record"],
             "record_problems": document["record"]["problems"],
             "notice": NOTICE,
         }
@@ -194,6 +199,7 @@ class Workspace:
             "agreement": document["agreement"],
             "record": {k: v for k, v in document["record"].items() if k != "problems"},
             "places": places,
+            "locations": LOCATIONS,
             "limits": _limits(found),
             "notice": NOTICE,
         }
@@ -363,6 +369,7 @@ class Workspace:
             "to_review": [
                 f["finding"] for f in findings if f["result"] != Result.MATCH.value
             ],
+            "not_in_record": document["not_in_record"],
             "record_problems": document["record"]["problems"],
             "bundle": document["bundle"],
             "saved_in": str(self.store / "runs" / document["run"]),
@@ -502,6 +509,13 @@ def _document(
         "bundle": found.bundle,
         "counts": found.counts(),
         "all_match": found.all_match,
+        # Terms the kit checks on this form that the record does not state.
+        # They were not checked, and a run must not hide that.
+        "not_in_record": [
+            term.id
+            for term in TERMS.values()
+            if found.form in term.forms and term.id not in checked.stated.values
+        ],
         "findings": findings,
     }
 
