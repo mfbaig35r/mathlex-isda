@@ -398,14 +398,88 @@ def test_an_exhibit_that_begins_at_its_elections_is_known_by_its_words():
         forms.detect(body_only(annex_text() + title_transfer))
 
 
-def test_elections_far_into_a_document_do_not_make_it_an_annex():
-    cover = "\n\n".join(f"Clause {n} of a services agreement." for n in range(1, 12))
-    pledge = "\nThe Pledgor grants the Secured Party a security interest.\n"
-    text = (
-        cover
-        + "\n\n"
-        + annex_text()[annex_text().index("Paragraph 13. Elections") :]
-        + pledge
+def inside(cover_lines: int, annex: str) -> read.Agreement:
+    cover = "\n\n".join(
+        f"Clause {n} of a pooling agreement." for n in range(1, cover_lines)
     )
+    return text_agreement(cover + "\n\nEXHIBIT H\n\n" + annex)
+
+
+PLEDGE = "\n(n) The Pledgor grants the Secured Party a security interest.\n"
+
+
+def test_an_annex_inside_a_larger_document_is_found_by_its_own_lines():
+    agreement = inside(300, annex_text() + PLEDGE)
+    assert forms.detect(agreement) == CSA_1994
+    assert results(run(agreement)) == ALL_MATCH
+
+
+def test_an_annex_with_no_title_is_found_by_the_line_that_opens_its_elections():
+    untitled = (
+        annex_text()
+        .replace("CREDIT SUPPORT ANNEX", "ANNEX A")
+        .replace("(Agreements Subject to New York Law Only)", "(Bilateral Form)")
+    )
+    agreement = inside(300, untitled + PLEDGE)
+    assert forms.detect(agreement) == CSA_1994
+    report = run(agreement)
+    assert finding(report, "mta.party_a").result is Result.MATCH
+    assert finding(report, "party_a").result is Result.MATCH
+    with pytest.raises(forms.UnknownFormError, match="which law"):
+        forms.detect(inside(300, untitled))
+
+
+def test_words_before_the_annex_in_a_larger_document_are_not_the_annex():
+    stray = (
+        "\u201cMinimum Transfer Amount\u201d means with respect to Party A: $999,999"
+    )
+    cover = "\n\n".join([stray, *(f"Clause {n}." for n in range(1, 60))])
+    agreement = text_agreement(cover + "\n\n" + annex_text())
+    found = finding(run(agreement), "mta.party_a")
+    assert (found.result, len(found.quotes)) == (Result.MATCH, 1)
+
+
+def test_a_document_with_no_annex_in_it_is_still_refused():
+    cover = "\n\n".join(f"Clause {n} of a services agreement." for n in range(1, 40))
     with pytest.raises(forms.UnknownFormError, match="does not name"):
-        forms.detect(text_agreement(text))
+        forms.detect(text_agreement(cover + PLEDGE))
+
+
+def test_a_title_repeated_before_the_elections_is_a_second_heading():
+    second = (
+        "CREDIT SUPPORT ANNEX\n\nElections and Variables\n\ndated as of June 12, 2024\n\n"
+        "between\n\nHARBOR BANK, N.A.\n\n(\u201cParty A\u201d)\n\nand\n\nQUARRY FUND LP\n\n"
+        "(\u201cParty B\u201d)\n\nParagraph 13. Elections and Variables"
+    )
+    text = annex_text(annex_date="").replace(
+        "Paragraph 13. Elections and Variables", second
+    )
+    report = run(text_agreement(text))
+    assert results(report) == ALL_MATCH
+    assert len(finding(report, "party_a").quotes) == 2
+    assert finding(report, "annex_date").quotes[0].text == "June 12, 2024"
+    wrong = run(text_agreement(text), party_a="Harbor Bank")
+    assert finding(wrong, "party_a").result is Result.AMBIGUOUS
+
+
+def test_the_annexs_date_after_the_title_of_its_elections():
+    title = (
+        "Elections and Variables\n\nto the 1994 ISDA Credit Support Annex\n\ndated as of\n\n"
+        "June 12, 2024\n\nbetween"
+    )
+    text = annex_text(annex_date="").replace("between Harbor", title + " Harbor", 1)
+    untitled = text.replace(
+        "CREDIT SUPPORT ANNEX to the Schedule to the", "Schedule to the"
+    )
+    report = run(text_agreement(untitled + PLEDGE))
+    assert finding(report, "annex_date").result is Result.MATCH
+    assert finding(report, "master_date").result is Result.MATCH
+
+
+def test_a_ruled_line_is_never_a_name():
+    rule = "_" * 40
+    report = run(
+        heading("between", A, "and", "QUARRY", "FUND LP", rule, ROLE_A, rule, ROLE_B)
+    )
+    assert finding(report, "party_a").result is Result.NOT_FOUND
+    assert finding(report, "party_b").result is Result.NOT_FOUND

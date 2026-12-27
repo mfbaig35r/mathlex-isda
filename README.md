@@ -177,18 +177,23 @@ examples. The full results, term by term, are in
 
 ### The filings the kit has seen
 
-Before the second test the finder was improved with 13 annexes in view: the
-five of the first test and eight others (`fixtures/edgar-dev.json`). On those
-it reads 219 of 233 terms. That figure says little, as the second test shows:
-the kit's patterns were written with those 13 in view.
+After each test its annexes join the development set, and the kit is improved
+with them in view (`fixtures/edgar-dev.json`: 33 exhibits, expected values
+confirmed by a person). On the 30 that are one of the two forms: 483 terms, of
+which 410 match, 42 are not found, 11 are not read, 10 are not stated, 7 are
+ambiguous and 3 differ (each a party the filing names with its capacity, such
+as a trustee). No value is read wrongly.
+
+This figure is not a measure, as the second test showed: the kit read 94% of
+the terms it had seen and 47% of those it had not.
 
 ### Not done
 
-- **Recognising an annex inside a larger document.** After the second test
-  the kit was changed to read pages with a repeated `id` (above), which had
-  kept it from reading four of that test's annexes. Two of those four it now
-  checks; the other two, and three more, are annexes it still does not
-  recognise. This has not been measured on unseen filings.
+- **A third held-out test.** After the second test the kit was changed to
+  read pages that repeat an `id`, and to find an annex inside a larger
+  document by its own heading. Twenty more annexes have been chosen by rule
+  (`fixtures/edgar-heldout-3.json`) and not opened. The result will be
+  published here.
 - **Windows and Linux.** The tests have run on macOS only.
 
 ## Development

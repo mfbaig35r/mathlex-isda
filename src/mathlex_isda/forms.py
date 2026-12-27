@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import re
 
-from mathlex_isda.find import Flat
-from mathlex_isda.find import heading as heading_of
+from mathlex_isda.find import ANNEX_LENGTH, BEFORE_TITLE, Flat, start_of
+from mathlex_isda.find import headings as headings_of
 from mathlex_isda.read import Agreement
 from mathlex_isda.terms import CSA_1994, CSA_2016_VM
 
@@ -32,8 +32,6 @@ ELECTIONS = re.compile(
 MARGIN_VM = re.compile(r"\(VM\)")
 MARGIN_IM = re.compile(r"\(IM\)")
 VM_MENTIONS = 3
-# An exhibit "begins at" its elections only if they come this early.
-OPENING_PASSAGES = 6
 TITLE_TRANSFER = re.compile(r"\bTransferor\b")
 # What the kit does not read, and how to say so. A PDF's text can lose its
 # spaces ("CREDITSUPPORT DEED"), so these do not insist on them.
@@ -56,28 +54,28 @@ class UnknownFormError(Exception):
 
 
 def detect(agreement: Agreement) -> str:
-    """The form the agreement's heading names. Where an exhibit has no
-    heading and begins at its elections paragraph, the form its words show."""
-    heading = heading_of(agreement).text
-    whole = Flat(agreement).text
+    """The form the annex's heading names. Where an annex has no title, as
+    when an exhibit begins at its elections, the form its own words show."""
+    heading = "\n".join(flat.text for flat in headings_of(agreement))
+    start, titled = start_of(agreement)
+    first = max(0, start - BEFORE_TITLE)
+    annex = Flat(agreement, first, first + ANNEX_LENGTH).text
     for pattern, what in OTHER_FORMS:
         if re.search(pattern, heading, re.IGNORECASE | re.MULTILINE):
             raise UnknownFormError(f"this looks like {what}. {READS}")
-    titled = ANNEX.search(heading) is not None
-    opening = Flat(agreement, stop=OPENING_PASSAGES).text
-    if not titled and not ELECTIONS.search(opening):
+    if not ANNEX.search(heading) and not ELECTIONS.search(heading):
         raise UnknownFormError(
             f"the heading does not name a Credit Support Annex. {READS} "
             "If this is one of them, say which with --form."
         )
-    pledge = PLEDGE.search(whole) and not TITLE_TRANSFER.search(whole)
+    pledge = PLEDGE.search(annex) and not TITLE_TRANSFER.search(annex)
     if not NEW_YORK.search(heading) and not pledge:
         raise UnknownFormError(
             f"the heading does not say which law the annex is under. {READS} "
             "If this is one of them, say which with --form."
         )
-    if titled:
+    if titled and ANNEX.search(heading):
         return CSA_2016_VM if VARIATION_MARGIN.search(heading) else CSA_1994
-    if MARGIN_IM.search(whole):
+    if MARGIN_IM.search(annex):
         raise UnknownFormError(f"this looks like an initial margin document. {READS}")
-    return CSA_2016_VM if len(MARGIN_VM.findall(whole)) >= VM_MENTIONS else CSA_1994
+    return CSA_2016_VM if len(MARGIN_VM.findall(annex)) >= VM_MENTIONS else CSA_1994

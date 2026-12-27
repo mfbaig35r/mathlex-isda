@@ -12,7 +12,8 @@ import re
 from collections.abc import Callable, Iterator
 
 from mathlex_isda.find import Flat, Found
-from mathlex_isda.find import heading as heading_of
+from mathlex_isda.find import body as body_of
+from mathlex_isda.find import headings as headings_of
 from mathlex_isda.read import Agreement
 from mathlex_isda.terms import PARTIES, ZERO_PROVISOS, one_of
 
@@ -116,7 +117,7 @@ def aliases(agreement: Agreement) -> dict[str, set[str]]:
     """Other names the agreement gives each party. In the heading, a name in
     the same brackets as the role, such as ("Party A" or the "Bank"). In the
     text, a role given to one party alone. A name given to both is no name."""
-    heading = heading_of(agreement).text
+    heading = "\n".join(flat.text for flat in headings_of(agreement))
     found: dict[str, set[str]] = {}
     for role in PARTIES.values():
         formal = rf"{QUOTED}?{words(role)}{UNQUOTED}?"
@@ -127,7 +128,7 @@ def aliases(agreement: Agreement) -> dict[str, set[str]]:
             for order in orders
             for match in re.finditer(rf"\({LEAD_IN}{order}\s*\)", heading)
         } - set(PARTIES.values())
-    for match in SOLE_ROLE.finditer(Flat(agreement).text):
+    for match in SOLE_ROLE.finditer(body_of(agreement).text):
         role = " ".join(match.group("party").split()).title()
         found[role].add(" ".join(match.group("alias").split()))
     shared = found["Party A"] & found["Party B"]
@@ -213,7 +214,7 @@ type Find = Callable[[Agreement], Iterator[Found | None]]
 
 def amount(name: str, party: str) -> Find:
     def find(agreement: Agreement) -> Iterator[Found | None]:
-        flat = Flat(agreement)
+        flat = body_of(agreement)
         for match in amount_statements(agreement, flat, name, party):
             yield trimmed(flat, *match.span("v"))
 
@@ -249,7 +250,7 @@ def zero_proviso(name: str, party: str) -> Find:
     other = next(role for role in PARTIES.values() if role != party)
 
     def find(agreement: Agreement) -> Iterator[Found | None]:
-        flat = Flat(agreement)
+        flat = body_of(agreement)
         for_any_party = [
             flat.found(start + proviso.start(), start + proviso.end())
             for start, _, proviso, before in provisos(agreement, flat, name, other)
@@ -307,7 +308,7 @@ def rounding(which: str, group: str) -> Find:
     together_group = {"direction": which.split(maxsplit=1)[0].lower(), "v": "v"}[group]
 
     def find(agreement: Agreement) -> Iterator[Found | None]:
-        flat = Flat(agreement)
+        flat = body_of(agreement)
         together = [
             match
             for pattern in ROUNDING_TOGETHER
@@ -337,7 +338,7 @@ def time(name: str, group: str) -> Find:
     prose = compiled(PROSE)
 
     def find(agreement: Agreement) -> Iterator[Found | None]:
-        flat = Flat(agreement)
+        flat = body_of(agreement)
         for start in after_label.finditer(flat.text):
             match = stated.match(flat.text, start.end())
             if match is None:
@@ -373,7 +374,7 @@ ABBREVIATION = re.compile(r"\b[A-Z]\.[A-Z]\.$")
 
 
 def base_currency(agreement: Agreement) -> Iterator[Found | None]:
-    flat = Flat(agreement)
+    flat = body_of(agreement)
     for start in BASE_CURRENCY.finditer(flat.text):
         match = CURRENCY.match(flat.text, start.end())
         if match is None:
@@ -394,9 +395,9 @@ def heading(pattern: str, group: str = "v") -> Find:
     looked_for = compiled(pattern)
 
     def find(agreement: Agreement) -> Iterator[Found | None]:
-        flat = heading_of(agreement)
-        for match in looked_for.finditer(flat.text):
-            yield trimmed(flat, *match.span(group))
+        for flat in headings_of(agreement):
+            for match in looked_for.finditer(flat.text):
+                yield trimmed(flat, *match.span(group))
 
     return find
 
@@ -420,6 +421,8 @@ NAME_THEN_ROLE = compiled(
     rf"(?P<party_b>{NAME_BEFORE_ROLE})\s*{NOT_THE_ROLE}{ROLE_B}"
 )
 LEADERS = re.compile(r"\.{3}")
+# A ruled line to write on. It is never a name.
+RULE = re.compile(r"_{3}")
 
 # A heading that puts each name and each role on a line of its own.
 LABEL = {
@@ -441,6 +444,8 @@ def _is_name(text: str) -> bool:
         plain
         and not ASIDE.fullmatch(text)
         and not LEADERS.search(text)
+        and not RULE.search(text)
+        and re.search("[A-Za-z]", text) is not None
         and (2 <= len(text.strip()) <= NAME_LENGTH)
     )
 
@@ -488,31 +493,39 @@ def names_on_their_own_lines(flat: Flat) -> dict[str, int]:
     return found
 
 
-def party_name(party: str) -> Find:
-    role = PARTIES[party]
+def names_in(flat: Flat, party: str) -> Iterator[Found | None]:
+    """A party's name in one heading."""
+    for pattern in (NAME_THEN_ROLE, NAMES_THEN_ROLES):
+        matches = list(pattern.finditer(flat.text))
+        for match in matches:
+            if not LEADERS.search(match.group("party_a") + match.group("party_b")):
+                yield trimmed(flat, *match.span(party))
+        if matches:
+            return
+    line = names_on_their_own_lines(flat).get(PARTIES[party])
+    if line is not None:
+        index, text = flat.passages[line]
+        stripped = text.strip()
+        start = text.index(stripped)
+        yield Found(index, start, start + len(stripped))
 
+
+def party_name(party: str) -> Find:
     def find(agreement: Agreement) -> Iterator[Found | None]:
-        flat = heading_of(agreement)
-        for pattern in (NAME_THEN_ROLE, NAMES_THEN_ROLES):
-            matches = list(pattern.finditer(flat.text))
-            for match in matches:
-                if not LEADERS.search(match.group("party_a") + match.group("party_b")):
-                    yield trimmed(flat, *match.span(party))
-            if matches:
-                return
-        line = names_on_their_own_lines(flat).get(role)
-        if line is not None:
-            index, text = flat.passages[line]
-            stripped = text.strip()
-            start = text.index(stripped)
-            yield Found(index, start, start + len(stripped))
+        for flat in headings_of(agreement):
+            yield from names_in(flat, party)
 
     return find
 
 
 def _finders() -> dict[str, Find]:
+    # The annex's own date: after its title, or after the title of its
+    # elections, "Elections and Variables to the ISDA Credit Support Annex".
     annex = (
-        r"CREDIT\s+SUPPORT\s+ANNEX(?:\s+FOR\s+VARIATION\s+MARGIN(?:\s+\(VM\))?)?"
+        r"(?:CREDIT\s+SUPPORT\s+ANNEX(?:\s+FOR\s+VARIATION\s+MARGIN(?:\s+\(VM\))?)?"
+        r"(?:\s+Elections\s+and\s+Variables)?"
+        r"|Elections\s+and\s+Variables\s+to\s+the\s+(?:(?:19|20)\d\d\s+)?(?:ISDA\s+)?"
+        r"Credit\s+Support\s+Annex)"
         rf",?\s+dated\s+as\s+of\s+(?P<v>{DATE})"
     )
     master = rf"Master\s+Agreement,?\s+dated(?:\s+as\s+of)?\s+(?P<v>{DATE})"

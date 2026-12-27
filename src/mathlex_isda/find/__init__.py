@@ -78,19 +78,66 @@ TITLE = re.compile(
     r"\s*(?:(?:19|20)\d\d\s+)?(?:ISDA\s+)?credit\s+support\s+annex\b", re.I
 )
 TITLE_LENGTH = 120
+# The line that opens an annex's elections, on its own.
+ELECTIONS = re.compile(
+    r"\s*(?:paragraph\s+13\.?\s*[-\u2013\u2014:.]?\s*)?elections\s+and\s+variables\.?\s*",
+    re.I,
+)
 BEFORE_TITLE, AFTER_TITLE = 8, 25
+# A full form runs a few hundred passages from its title to its elections.
+TITLE_TO_ELECTIONS = 600
+# How far past its start an annex is read for what form it is.
+ANNEX_LENGTH = 600
 
 
-def heading(agreement: Agreement) -> Flat:
-    """The heading of the annex: the lines around its title, where the form,
-    the parties and the dates are named. An annex may sit inside another
-    document, so the heading is found by the title, not taken from the top."""
-    title = next(
-        (
-            index
-            for index, passage in enumerate(agreement.passages)
-            if len(passage.text) <= TITLE_LENGTH and TITLE.match(passage.text)
-        ),
-        0,
+def starts_of(agreement: Agreement) -> tuple[list[int], bool]:
+    """Where the annex's headings are, and whether they are titles.
+
+    An annex may be the whole file, or sit inside a larger document. It is
+    found by its own lines: each title, "Credit Support Annex", that comes
+    before its elections, or failing that the line that opens the elections,
+    "Paragraph 13. Elections and Variables". With neither, the top. A full
+    form can carry its title twice: once at its head and once more before the
+    elections."""
+    passages = agreement.passages
+    titles = [
+        index
+        for index, passage in enumerate(passages)
+        if len(passage.text) <= TITLE_LENGTH and TITLE.match(passage.text)
+    ]
+    elections = next(
+        (i for i, passage in enumerate(passages) if ELECTIONS.fullmatch(passage.text)),
+        None,
     )
-    return Flat(agreement, max(0, title - BEFORE_TITLE), title + AFTER_TITLE)
+    if elections is None:
+        return (titles[:1], True) if titles else ([0], False)
+    before = [t for t in titles if elections - TITLE_TO_ELECTIONS <= t <= elections]
+    return (before, True) if before else ([elections], False)
+
+
+def start_of(agreement: Agreement) -> tuple[int, bool]:
+    """Where the annex starts: its first heading."""
+    starts, titled = starts_of(agreement)
+    return starts[0], titled
+
+
+def headings(agreement: Agreement) -> list[Flat]:
+    """The headings of the annex: the lines around each, where the form, the
+    parties and the dates are named. Headings that run into each other are
+    read as one."""
+    starts, _ = starts_of(agreement)
+    spans: list[list[int]] = []
+    for start in starts:
+        first, last = max(0, start - BEFORE_TITLE), start + AFTER_TITLE
+        if spans and first <= spans[-1][1]:
+            spans[-1][1] = last
+        else:
+            spans.append([first, last])
+    return [Flat(agreement, first, last) for first, last in spans]
+
+
+def body(agreement: Agreement) -> Flat:
+    """The annex from its heading on. What comes before it in a larger
+    document is not the annex."""
+    start, _ = start_of(agreement)
+    return Flat(agreement, max(0, start - BEFORE_TITLE))
