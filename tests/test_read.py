@@ -115,3 +115,21 @@ def test_a_page_the_kernel_refuses_for_another_reason_is_still_refused():
     page = "<html><body><p>Annex</p><form><input></form></body></html>"
     with pytest.raises(read.UnreadableError, match="unsupported_element"):
         read.from_bytes(page.encode(), read.HTML, "annex.htm")
+
+
+def test_a_page_nested_too_deeply_is_refused_with_a_reason_not_a_crash():
+    """Found by the fourth held-out test: a large filing nested its markup
+    past what the kernel's reader can follow, and the kit crashed."""
+    depth = 20_000
+    page = (
+        "<html><body>"
+        + "<div>" * depth
+        + "<p>Annex</p>"
+        + "</div>" * depth
+        + "</body></html>"
+    )
+    with pytest.raises(read.UnreadableError, match="nested too deeply"):
+        read.from_bytes(page.encode(), read.HTML, "annex.htm")
+    repeated = page.replace("<p>Annex</p>", '<p id="a">Annex</p><p id="a">again</p>')
+    with pytest.raises(read.UnreadableError, match="nested too deeply"):
+        read.from_bytes(repeated.encode(), read.HTML, "annex.htm")

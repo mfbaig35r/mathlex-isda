@@ -33,8 +33,7 @@ Input: an agreement (HTML, Word, text or PDF) and a record (JSON in the Common D
 | Source | Why |
 | --- | --- |
 | [Mathlex repository](https://github.com/mfbaig35r/mathlex), pinned at `d1eee69` | The kernel. Read `docs/CHARTER.md`, then `kernel/spec/bundle.md`, `claims.md`, `prelude.md`, `schema-rules.md` and `records.md` |
-| `prototype/check_cdm_samples.py` | Working prototype: builds a valid bundle and checks 29 public samples. Reuse its bundle code and derivations; replace its term finding |
-| `prototype/capital_call_check_set.py` and `prototype/funds.capital-call/` | A second working example: a rule package, set rules, Word and Excel input |
+| The two starting scripts | A prototype that checked 29 public samples, and a second example on a fund's capital call. The kit was built from the first. Both were removed from the repository at version 0.1, because the second did not run without files that were never here; they remain in the git history (`prototype/`, up to commit `e2064c5`) |
 | `docs/issues/mathlex-list-options.md` | Known bug that affects this build (section 7) |
 
 ## 3. Architecture
@@ -60,7 +59,6 @@ mathlex-isda/
                    build_package.py,
                    select_heldout.py, heldout_prompt.py, held_out.py,
                    gate.sh (every CI check, on a clean copy)
-  prototype/       the two starting scripts, kept for reference
 ```
 
 ### How a check maps to Mathlex

@@ -92,6 +92,13 @@ def from_bytes(
         if media_type == HTML and error.code == REPEATED_ID and layer is None:
             return _without_repeated_ids(data, name)
         raise UnreadableError(f"{name}: {error}") from error
+    except RecursionError as error:
+        # The kernel's readers walk a document's nesting, and Python limits how
+        # deep that can go. A page nested past the limit cannot be read.
+        raise UnreadableError(
+            f"{name}: this file is nested too deeply to read. Its markup has more "
+            "levels inside one another than the reader can follow"
+        ) from error
     passages = tuple(
         Passage(tuple(path), paragraph.text)
         for path, paragraph in model.paragraphs(document)

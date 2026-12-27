@@ -37,7 +37,7 @@ addopts = "-q"
 line-length = 88
 target-version = "py313"
 src = ["src"]
-extend-exclude = [".venv", "prototype", ".samples"]
+extend-exclude = [".venv", ".samples"]
 
 [tool.ruff.lint]
 select = [

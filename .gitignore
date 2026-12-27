@@ -13,5 +13,6 @@ dist/
 # Bundles and verdicts kept with --bundle.
 out/
 
-# Private research notes.
+# Private notes: research, and the pitch, which is for the owner's use.
 deep-research/
+docs/PITCH.md

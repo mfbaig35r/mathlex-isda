@@ -222,7 +222,8 @@ them on unseen filings.
 **The kit crashed on one exhibit.** Its HTML is nested so deeply that the
 Mathlex kernel's reader ran out of depth, and the kit stopped with an error
 where it should have said it could not read the file. The test counts that
-exhibit's two names as not found. This fault is not yet fixed.
+exhibit's two names as not found. Since the test the kit refuses such a file
+with a reason; it still cannot read it.
 
 ### The filings the kit has seen
 
@@ -236,8 +237,7 @@ with those filings in view.
 ### Not done
 
 - **Finding party names.** The fourth test found 6 of 19.
-- **Refusing a file it cannot read, in place of crashing,** when the HTML is
-  nested too deeply for the kernel's reader.
+- **Reading a page whose HTML is nested very deeply.** The kit refuses it.
 - **Telling when an exhibit holds more than one annex.** The kit reads such an
   exhibit as one annex.
 - **Recognising an interim annex inside a trade confirmation.**
