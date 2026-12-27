@@ -136,9 +136,10 @@ notification_time.party_a.city,USNY
   documents, Schedules and confirmations are not read.
 - A record drafted by `isda-extract` is not evidence. A check against a draft
   says so and never reports a clean result.
-- It misses terms, and it can misread a party's name. On the latest test,
-  20 unseen filings chosen by rule, it read 80% of the terms and read three
-  names wrongly. See the status below.
+- It misses terms. On the latest full test, 20 unseen filings chosen by
+  rule, it read 80% of the terms and read three party names wrongly. After a
+  fix, a test of names alone read none wrongly but found only 6 of 19. See
+  the status below.
 
 ## Status
 
@@ -161,8 +162,8 @@ the development set and the kit was improved with them in view.
 | Terms found and read (target: at least 80%) | **59 of 85 (69%)**: missed | **118 of 250 (47%)**: missed | **175 of 219 (79.9%)**: missed, narrowly |
 | Same, on annexes whose form was recognised | 59 of 71 (83%) | 118 of 157 (75%) | 175 of 205 (85%) |
 
-**The third test is the current state of the kit.** It found far more terms
-than before, and for the first time it read values wrongly.
+**On the third test** the kit found far more terms than before, and for the
+first time it read values wrongly.
 
 The three wrong readings are all party names, and each carries the report's
 note "differs: check the name":
@@ -194,7 +195,34 @@ Other results of the third test:
   ambiguous.
 
 The full results, term by term, are in `fixtures/edgar-heldout-result.json`,
-`fixtures/edgar-heldout-2-result.json` and `fixtures/edgar-heldout-3-result.json`.
+`fixtures/edgar-heldout-2-result.json`, `fixtures/edgar-heldout-3-result.json`
+and `fixtures/edgar-heldout-4-result.json`.
+
+### The fourth test: party names
+
+After the third test the kit was changed to end a party's name before the
+words that describe the party or the capacity it acts in. A fourth test, run
+once on 2026-12-27 on 20 more exhibits chosen by the same rule, measured names
+only: 19 names that a person recorded from the headings. The bar, set before
+the run, was that none be read wrongly.
+
+| Measure | Result |
+| --- | --- |
+| Names read wrongly | **0 of 19**: bar met |
+| Names found and read | **6 of 19 (32%)** |
+| Annexes whose form was recognised | 12 of 15 |
+| Other exhibits refused | 4 of 5 |
+
+No name was read wrongly. But the kit found only six of the nineteen, so the
+test says little about the change it was meant to measure: every name that is
+followed by a capacity, such as a trustee's, was among those the kit did not
+find at all. The kit is cautious about names to the point of missing most of
+them on unseen filings.
+
+**The kit crashed on one exhibit.** Its HTML is nested so deeply that the
+Mathlex kernel's reader ran out of depth, and the kit stopped with an error
+where it should have said it could not read the file. The test counts that
+exhibit's two names as not found. This fault is not yet fixed.
 
 ### The filings the kit has seen
 
@@ -207,12 +235,9 @@ with those filings in view.
 
 ### Not done
 
-- **A fourth held-out test, for names.** After the third test the kit was
-  changed to end a party's name before the words that describe the party or
-  its capacity, and to show those words beside the name. Twenty more exhibits
-  have been chosen by rule (`fixtures/edgar-heldout-4.json`) and not opened.
-  Only the two party names are recorded for each. The result will be
-  published here.
+- **Finding party names.** The fourth test found 6 of 19.
+- **Refusing a file it cannot read, in place of crashing,** when the HTML is
+  nested too deeply for the kernel's reader.
 - **Telling when an exhibit holds more than one annex.** The kit reads such an
   exhibit as one annex.
 - **Recognising an interim annex inside a trade confirmation.**

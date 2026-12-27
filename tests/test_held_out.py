@@ -148,6 +148,27 @@ def test_the_third_test_has_run_once_and_its_result_is_kept():
     assert "175 of 219 (79.9%)" in readme
 
 
+def test_the_fourth_test_has_run_once_and_its_result_is_kept():
+    fixture = json.loads((ROOT / "fixtures" / "edgar-heldout-4.json").read_text())
+    result = json.loads((ROOT / "fixtures" / "edgar-heldout-4-result.json").read_text())
+    assert result["fixture_status"] == fixture["status"]
+    summary = result["summary"]
+    assert (
+        summary["terms"]
+        == sum(len(annex["values"]) for annex in fixture["annexes"])
+        == 19
+    )
+    assert (summary["found_and_read"], summary["mismatches_to_review"]) == (6, 0)
+    assert (summary["forms_right"], summary["refused_rightly"]) == (12, 4)
+    assert [annex["id"] for annex in result["annexes"] if annex.get("crashed")] == [
+        "2005-1333140"
+    ]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "**0 of 19**" in readme
+    assert "**6 of 19 (32%)**" in readme
+    assert "The kit crashed on one exhibit." in readme
+
+
 def test_the_test_refuses_an_annex_with_no_form_or_no_values(tmp_path: Path):
     fixture = recorded()
     fixture["annexes"][0]["form"] = None

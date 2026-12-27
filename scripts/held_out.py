@@ -76,6 +76,12 @@ def one(annex: dict, filings: Path) -> dict:
         # The kit cannot read the file at all: every recorded term is a miss.
         missed = dict.fromkeys(stated.values, "Not found")
         return outcome | {"results": missed, "unreadable": str(problem)}
+    except RecursionError:
+        # The kit crashed reading the file. That is a fault in the kit, and
+        # for the test every recorded term of the exhibit is a miss.
+        missed = dict.fromkeys(stated.values, "Not found")
+        crash = "the kit crashed: the HTML is nested too deeply for the reader"
+        return outcome | {"results": missed, "unreadable": crash, "crashed": True}
     try:
         detected: str | None = forms.detect(agreement)
     except forms.UnknownFormError:

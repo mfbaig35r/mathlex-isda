@@ -1,0 +1,186 @@
+{
+  "fixture_status": "RECORDED by Fahad Baig on 2026-12-27. The names were drafted by an AI model from the filings; he checked them against the headings and confirmed all 19 before the kit was run on these annexes, keeping the short name for Party B of 2007-1397987. Agreed before the run: with 19 names the test passes on names only if none is read wrongly.",
+  "summary": {
+    "terms": 19,
+    "counts": {
+      "Match": 6,
+      "Not found": 13
+    },
+    "found_and_read": 6,
+    "found_and_read_percent": 31.6,
+    "mismatches_to_review": 0,
+    "mismatch_percent": 0.0,
+    "recognised": {
+      "terms": 17,
+      "found_and_read": 6,
+      "percent": 35.3
+    },
+    "forms_right": 12,
+    "refused_rightly": 4
+  },
+  "annexes": [
+    {
+      "id": "2005-1333140",
+      "form": "csa-1994-ny",
+      "detected": null,
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found"
+      },
+      "unreadable": "the kit crashed: the HTML is nested too deeply for the reader",
+      "crashed": true
+    },
+    {
+      "id": "2005-1174852",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2005-1329952",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found"
+      },
+      "problems": []
+    },
+    {
+      "id": "2005-1344666",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {},
+      "problems": []
+    },
+    {
+      "id": "2007-1408752",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found"
+      },
+      "problems": []
+    },
+    {
+      "id": "2007-1382155",
+      "form": "other",
+      "detected": "csa-1994-ny",
+      "results": {}
+    },
+    {
+      "id": "2007-1397987",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found"
+      },
+      "problems": []
+    },
+    {
+      "id": "2006-1355696",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {},
+      "problems": []
+    },
+    {
+      "id": "2007-1129068",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {},
+      "problems": []
+    },
+    {
+      "id": "2007-1403577",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found"
+      },
+      "problems": []
+    },
+    {
+      "id": "2009-1332815",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found"
+      },
+      "problems": []
+    },
+    {
+      "id": "2013-9631",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2011-1346757",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2014-1579412",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2017-1637417",
+      "form": "csa-1994-ny",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2017-1561660",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2022-1376227",
+      "form": "csa-2016-vm-ny",
+      "detected": "csa-2016-vm-ny",
+      "results": {
+        "party_a": "Not found"
+      },
+      "problems": []
+    },
+    {
+      "id": "2017-1000275",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2017-1504886",
+      "form": "csa-2016-vm-ny",
+      "detected": "csa-2016-vm-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2026-1114483",
+      "form": "csa-1994-ny",
+      "detected": null,
+      "results": {}
+    }
+  ]
+}
