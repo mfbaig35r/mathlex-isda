@@ -1,0 +1,186 @@
+{
+  "status": "NOT RECORDED. No expected value has been recorded yet. The kit must not be run on these annexes until a person has recorded every value and changed this line to begin with RECORDED, saying who recorded them and when.",
+  "chosen_by": "scripts/select_heldout.py from 1346 search results for \"Elections and Variables\" \"Credit Support Annex\", filed 2001-01-01 to 2026-12-01. The rule is in that script.",
+  "annexes": [
+    {
+      "id": "2005-1328469",
+      "described_as": "EX-10.3, filed 2005-06-14",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1328469/000119312505124580/dex103.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2004-1307448",
+      "described_as": "EX-99, filed 2004-11-10",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1307448/000116231804000739/exhibit991.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2005-1101295",
+      "described_as": "EX-10.4, filed 2005-05-09",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1101295/000095013605002613/file010.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2005-1328812",
+      "described_as": "EX-4.1, filed 2005-06-15",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1328812/000088237705001467/d339609_ex4-1.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2007-1382129",
+      "described_as": "EX-4.1, filed 2007-01-11",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1382129/000136153007000007/poolingandservicingagreement.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2007-1399477",
+      "described_as": "EX-4.1, filed 2007-07-25",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1399477/000088237707001951/d687500_ex4-1.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2007-1403779",
+      "described_as": "EX-4.1, filed 2007-07-26",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1403779/000088237707001955/d694171_ex4-1.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2008-1344632",
+      "described_as": "EX-99.8, filed 2008-08-12",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1344632/000110465908052281/a08-21539_1ex99d8.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2007-1399161",
+      "described_as": "EX-99.6, filed 2007-06-15",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1399161/000116231807000673/exhibit996.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2007-1385492",
+      "described_as": "EX-4.1, filed 2007-02-02",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1385492/000088237707000269/d610123_ex4-1.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2011-1061198",
+      "described_as": "EX-10.1, filed 2011-05-17",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1061198/000095012311051370/k50393exv10w1.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2010-1477336",
+      "described_as": "EX-99.4, filed 2010-08-16",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1477336/000119312510190413/dex994.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2010-1434804",
+      "described_as": "EX-10.26, filed 2010-03-11",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1434804/000104746910002037/a2196381zex-10_26.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2011-1519881",
+      "described_as": "EX-10.1, filed 2011-06-09",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1519881/000095012311057762/l50352a1exv10w1.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2023-1964886",
+      "described_as": "EX-10.6, filed 2023-06-07",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1964886/000110465923068867/tm236074d5_ex10-6.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2019-1318342",
+      "described_as": "EX-99.28.H.8, filed 2019-04-30",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1318342/000139834419007401/fp0041757_ex9928h8.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2025-1690080",
+      "described_as": "EX-10.2, filed 2025-09-08",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1690080/000121390025085321/ea025631201ex10-2_ethzilla.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2026-1840416",
+      "described_as": "EX-10.3, filed 2026-03-16",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1840416/000117184326001590/exh_103.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2017-1097396",
+      "described_as": "EX-10.03, filed 2017-08-10",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1097396/000119312517254102/d425235dex1003.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2021-1327068",
+      "described_as": "EX-10.13, filed 2021-12-01",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1327068/000117120021000397/i21647_ex10-13.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    }
+  ]
+}

@@ -292,7 +292,8 @@ Stop after each step, show the results and wait for approval.
 5. **Report and command line.** F1 to F6, README, quickstart.
 6. **Held-out test.** Run once, publish the numbers in the README, good or bad. The owner records the expected values in `fixtures/edgar-heldout.json` and fetches the files with `scripts/fetch_edgar.py --held-out`; then `scripts/held_out.py` runs the test. It refuses to run before the values are recorded, and refuses to run twice. **Run on 2026-12-26: 0 of 85 terms read wrongly (target at most 1%, met); 59 of 85 found and read, 69% (target at least 80%, missed).** The result is `fixtures/edgar-heldout-result.json`.
 7. **A second held-out test** (added 2026-12-26). The first set had five annexes, so one document moved the result by 16 points, and it is now spent. `scripts/select_heldout.py` chose 20 more by a fixed rule from search results alone (`fixtures/edgar-heldout-2.json`). The finder is improved on the 13 annexes already seen, and then measured once on the 20. The share of terms read is reported two ways, agreed beforehand: over every annex, and over the annexes whose form the kit recognised. **Run on 2026-12-26: 0 of 250 terms read wrongly (met); 118 of 250 found and read, 47% (missed); 118 of 157, 75%, on the 10 annexes whose form the kit recognised.** Four annexes could not be read because the kernel's HTML reader refuses a page with a repeated `id`. The result is `fixtures/edgar-heldout-2-result.json`.
-8. **Optional.** F7 to F10, in the order users ask.
+8. **A third held-out set** (chosen 2026-12-26). `fixtures/edgar-heldout-3.json`: 20 more annexes by the same rule, sharing no filer with anything seen. It measures the work done after the second test, starting with reading pages that repeat an `id` and recognising an annex inside a larger document.
+9. **Optional.** F7 to F10, in the order users ask.
 
 ## 10. Questions for the owner
 

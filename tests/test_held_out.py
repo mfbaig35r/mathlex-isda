@@ -166,22 +166,49 @@ SECOND = json.loads(
 FILER = re.compile(r"/Archives/edgar/data/(\d+)/")
 
 
-def test_the_second_held_out_set_shares_no_filer_with_any_other_set():
-    filers = [FILER.search(annex["url"]).group(1) for annex in SECOND["annexes"]]
-    assert len(filers) == len(set(filers)) == 20
-    seen = "".join(
-        annex["url"] for annex in HELD_OUT["annexes"] + DEVELOPMENT["annexes"]
-    )
-    seen += (ROOT / "docs" / "REQUIREMENTS.md").read_text(encoding="utf-8")
-    assert not set(filers) & set(FILER.findall(seen))
+def unspent() -> dict[str, dict]:
+    """The held-out sets whose test has not run: no result file yet."""
+    sets = {}
+    for path in sorted((ROOT / "fixtures").glob("edgar-heldout-*.json")):
+        if (
+            "result" not in path.name
+            and not path.with_name(f"{path.stem}-result.json").exists()
+        ):
+            sets[path.stem] = json.loads(path.read_text(encoding="utf-8"))
+    return sets
 
 
-def test_no_code_or_test_names_an_address_of_the_second_set():
+def test_an_unspent_held_out_set_shares_no_filer_with_anything_seen():
+    everything = (ROOT / "docs" / "REQUIREMENTS.md").read_text(encoding="utf-8")
+    fixtures = {
+        path.stem: path.read_text(encoding="utf-8")
+        for path in (ROOT / "fixtures").glob("edgar-*.json")
+        if "result" not in path.name
+    }
+    for name, fixture in unspent().items():
+        filers = [FILER.search(annex["url"]).group(1) for annex in fixture["annexes"]]
+        assert len(filers) == len(set(filers)) == 20, name
+        seen = everything + "".join(
+            text for other, text in fixtures.items() if other != name
+        )
+        assert not set(filers) & set(FILER.findall(seen)), name
+
+
+def test_no_code_or_test_names_an_address_of_an_unspent_set():
     paths = [
         *ROOT.glob("src/**/*.py"),
         *ROOT.glob("scripts/*.py"),
         *ROOT.glob("tests/*.py"),
     ]
-    for annex in SECOND["annexes"]:
-        tail = annex["url"].rsplit("/", 1)[1]
-        assert not [p.name for p in paths if tail in p.read_text(encoding="utf-8")]
+    for fixture in unspent().values():
+        for annex in fixture["annexes"]:
+            tail = annex["url"].rsplit("/", 1)[1]
+            assert not [p.name for p in paths if tail in p.read_text(encoding="utf-8")]
+
+
+def test_an_unspent_set_has_no_recorded_value_until_a_person_records_them():
+    for name, fixture in unspent().items():
+        recorded_values = any(annex["values"] for annex in fixture["annexes"])
+        assert not recorded_values or fixture["status"].startswith(
+            ("RECORDED", "DRAFTED")
+        ), name

@@ -30,6 +30,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -40,7 +41,7 @@ QUERY = '"Elections and Variables" "Credit Support Annex"'
 DATES = ("2001-01-01", "2026-12-01")
 QUOTAS = {(2001, 2005): 4, (2006, 2008): 6, (2009, 2016): 4, (2017, 2026): 6}
 USER_AGENT = "mathlex-isda/0.1.0"
-PAGE, PAUSE = 100, 1.0
+PAGE, PAUSE, ATTEMPTS = 100, 1.0, 4
 ARCHIVE = "https://www.sec.gov/Archives/edgar/data/"
 FILING = re.compile(r"/Archives/edgar/data/(\d+)/")
 
@@ -59,8 +60,16 @@ def search(start: int) -> dict:
     request = urllib.request.Request(  # noqa: S310
         f"{SEARCH}?{query}", headers={"User-Agent": USER_AGENT}
     )
-    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
-        return json.load(response)["hits"]
+    # The search sometimes answers with a server error; wait and ask again.
+    for attempt in range(ATTEMPTS):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
+                return json.load(response)["hits"]
+        except urllib.error.HTTPError as error:
+            if error.code < 500 or attempt == ATTEMPTS - 1:
+                raise
+            time.sleep(PAUSE * 5 * (attempt + 1))
+    raise AssertionError("unreachable")
 
 
 def all_hits() -> list[dict]:
