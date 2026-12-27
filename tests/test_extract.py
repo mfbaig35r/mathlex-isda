@@ -20,6 +20,8 @@ def test_a_draft_reads_every_term_the_agreement_states():
         "threshold.party_a.zero_on_event": "not stated",
         "mta.party_a.zero_on_event": "not stated",
         "threshold.party_b.zero_on_event": "not stated",
+        # "Infinity" has no currency written before it.
+        "threshold.party_b.currency": "not stated",
     }
     assert draft.source.startswith("sha256:")
 
@@ -64,7 +66,7 @@ def test_the_commands_draft_then_refuse_to_call_it_clean(tmp_path: Path, capsys)
     assert extract_main([str(agreement)]) == 0
     captured = capsys.readouterr()
     assert captured.out.startswith("term,value\n_status,")
-    assert "21 terms drafted, 3 left out" in captured.err
+    assert "26 terms drafted, 4 left out" in captured.err
     drafted = tmp_path / "draft.csv"
     drafted.write_text(captured.out, encoding="utf-8")
     assert main([str(agreement), str(drafted)]) == 1

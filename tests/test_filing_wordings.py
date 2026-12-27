@@ -78,7 +78,14 @@ def test_a_forms_pointer_to_the_elections_is_not_a_statement():
 )
 def test_rounding_as_filings_word_it(sentence):
     agreement = annex(rounding=sentence)
-    assert results(run(agreement)) == ALL_MATCH
+    # "10,000 units of Base Currency" writes no currency beside the amount.
+    unstated = dict.fromkeys(
+        ("rounding.delivery.currency", "rounding.return.currency"), "Not stated"
+    )
+    assert results(run(agreement)) == {
+        **ALL_MATCH,
+        **(unstated if "units of Base Currency" in sentence else {}),
+    }
     wrong = run(
         agreement,
         rounding__return__amount="50000",
@@ -234,7 +241,10 @@ def test_a_proviso_about_a_party_covers_both_parties():
     report = run(agreement, mta__party_a__zero_on_event="true")
     assert finding(report, ZERO_A).result is Result.MATCH
     assert finding(report, ZERO_B).result is Result.MATCH
-    assert finding(report, ZERO_A).quotes[0].text == "shall be zero"
+    assert finding(report, ZERO_A).quotes[0].text == (
+        "provided that if an Event of Default exists with respect to a party, the "
+        "Minimum Transfer Amount for that party shall be zero"
+    )
     wrong = run(agreement, mta__party_a__zero_on_event="false")
     assert finding(wrong, ZERO_A).result is Result.MISMATCH
 

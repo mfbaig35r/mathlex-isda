@@ -13,7 +13,10 @@ from mathlex_isda.record import RecordError, from_cdm, from_csv, read
 def amount(party: str, value: object, zero: bool = False) -> dict:
     return {
         "party": party,
-        "fixedAmount": {"zeroEvent": zero, "amount": {"value": value}},
+        "fixedAmount": {
+            "zeroEvent": zero,
+            "amount": {"value": value, "unit": {"currency": {"@data": "USD"}}},
+        },
     }
 
 
@@ -45,6 +48,7 @@ def cdm() -> dict:
                 "deliveryDirection": "Up",
                 "returnAmount": 10000,
                 "returnDirection": "Down",
+                "currency": "USD",
             },
         },
         "calculationAndTiming": {

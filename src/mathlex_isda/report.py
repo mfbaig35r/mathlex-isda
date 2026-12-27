@@ -70,12 +70,17 @@ class Report:
     findings: tuple[Finding, ...]
     problems: tuple[str, ...] = ()
     bundle: str | None = None
+    # The content addresses of the files checked: the agreement as it was
+    # given (a PDF, not its text), and the record file.
+    agreement: str = ""
+    record: str = ""
 
     @property
     def all_match(self) -> bool:
         """Nothing to review: every term matches and the record has no problem."""
         matched = all(finding.result is Result.MATCH for finding in self.findings)
-        return matched and not self.problems
+        # A check of no terms has shown nothing, so it is never a success.
+        return bool(self.findings) and matched and not self.problems
 
     def counts(self) -> dict[str, int]:
         return {
@@ -87,7 +92,10 @@ class Report:
 
 def render(report: Report) -> str:
     """The report as text for a person."""
-    lines = [f"Form: {report.form}", ""]
+    lines = [f"Form: {report.form}"]
+    lines += [f"Agreement: {report.agreement}"] if report.agreement else []
+    lines += [f"Record: {report.record}"] if report.record else []
+    lines.append("")
     for finding in report.findings:
         lines.append(_headline(finding))
         lines.extend(
@@ -116,6 +124,8 @@ def as_json(report: Report) -> str:
         "form": report.form,
         "notice": NOTICE,
         "bundle": report.bundle,
+        "agreement": report.agreement,
+        "record": report.record,
         "counts": report.counts(),
         "problems": list(report.problems),
         "findings": [

@@ -15,10 +15,13 @@ DEFAULT_TIME = "10:00 a.m., New York time, on a Local Business Day, unless other
 DEFAULT_CURRENCY = "United States Dollars, unless otherwise specified here: {}"
 
 
-def control(term: str, wrong: str, **wording: str) -> None:
-    """The reworded annex still matches, and a wrong record is still caught."""
+def control(term: str, wrong: str, no_currency: str = "", **wording: str) -> None:
+    """The reworded annex still matches, and a wrong record is still caught.
+    An amount written with no currency before it leaves its currency term
+    Not stated: the agreement says nothing to check the record's against."""
     agreement = annex(**wording)
-    assert results(run(agreement)) == ALL_MATCH
+    unstated = {f"{no_currency}.currency": "Not stated"} if no_currency else {}
+    assert results(run(agreement)) == {**ALL_MATCH, **unstated}
     assert (
         finding(run(agreement, **{term.replace(".", "__"): wrong}), term).result
         is Result.MISMATCH
@@ -37,14 +40,16 @@ def control(term: str, wrong: str, **wording: str) -> None:
     ],
 )
 def test_n1_how_an_amount_is_written(wording):
-    control("mta.party_a", "250001", mta_a=wording)
+    bare = "mta.party_a" if wording[0].isdigit() else ""
+    control("mta.party_a", "250001", no_currency=bare, mta_a=wording)
 
 
 @pytest.mark.parametrize(
     "wording", ["USD 5 million", "$5.0 million", "5,000 thousand", "USD 0.005 billion"]
 )
 def test_n2_an_amount_in_words_of_scale(wording):
-    control("threshold.party_a", "6000000", threshold_a=wording)
+    bare = "threshold.party_a" if wording[0].isdigit() else ""
+    control("threshold.party_a", "6000000", no_currency=bare, threshold_a=wording)
 
 
 @pytest.mark.parametrize("wording", ["Zero", "USD Zero", "zero", "$0", "Nil"])

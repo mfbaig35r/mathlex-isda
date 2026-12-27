@@ -24,7 +24,7 @@ def test_all_match_exits_0_and_the_form_is_detected(tmp_path: Path, capsys):
     out = capsys.readouterr().out
     assert out.startswith("Form: csa-1994-ny\n")
     assert "mta.party_a: Match. Record: 250000" in out
-    assert "21 terms checked: 21 Match." in out
+    assert "26 terms checked: 26 Match." in out
     assert "warrants nothing" in out
 
 
@@ -40,7 +40,7 @@ def test_json_carries_the_same_content(tmp_path: Path, capsys):
     assert main([*files(tmp_path, mta__party_a="300000"), "--json"]) == 1
     data = json.loads(capsys.readouterr().out)
     assert data["form"] == "csa-1994-ny"
-    assert data["counts"] == {"Match": 20, "Mismatch": 1}
+    assert data["counts"] == {"Match": 25, "Mismatch": 1}
     wrong = next(f for f in data["findings"] if f["term"] == "mta.party_a")
     assert (wrong["result"], wrong["record"]) == ("Mismatch", "300000")
     assert wrong["agreement"][0]["quote"] == "$250,000"
@@ -95,8 +95,8 @@ def test_batch_checks_every_pair_and_summarises(tmp_path: Path, capsys):
     (tmp_path / "deals" / "lonely.csv").write_text("term,value\n")
     assert main(["--batch", str(tmp_path / "deals")]) == 1
     out = capsys.readouterr().out
-    assert "good/record: csa-1994-ny: 21 Match\n" in out
-    assert "wrong/record: csa-1994-ny: 20 Match, 1 Mismatch\n" in out
+    assert "good/record: csa-1994-ny: 26 Match\n" in out
+    assert "wrong/record: csa-1994-ny: 25 Match, 1 Mismatch\n" in out
     assert (
         "english/record: could not run: record.txt: this looks like an English law"
         in out

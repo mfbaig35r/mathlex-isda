@@ -1,0 +1,253 @@
+"""Change one fact that matters, and the result must change.
+
+The other tests change the record and expect a Mismatch, or reword the
+agreement harmlessly and expect no change. These keep the record fixed and
+change one legally meaningful fact in the agreement: the party, the currency,
+the trigger, the amount a clause is about. A Match after such a change would
+mean the kit's evidence did not support what it reported.
+
+Several of these were found by trying to make the kit agree when it should
+not. Each first appeared as a false Match.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from conftest import RECORD, WORDING, annex, annex_text, finding, results, run
+from test_record import cdm
+
+from mathlex_isda import read, record
+from mathlex_isda.check import check
+from mathlex_isda.cli import main
+from mathlex_isda.record import Record
+from mathlex_isda.report import Report, Result
+from mathlex_isda.terms import CSA_1994
+
+PROVISO = WORDING["mta_b"]
+ZERO_B = "mta.party_b.zero_on_event"
+DEFAULT = "if an Event of Default has occurred with respect to Party B"
+
+
+def changed(old: str, new: str) -> read.Agreement:
+    assert old in PROVISO
+    return annex(mta_b=PROVISO.replace(old, new))
+
+
+def test_the_unchanged_annex_matches_so_each_change_below_is_the_cause():
+    assert results(run(annex())) == dict.fromkeys(RECORD, "Match")
+
+
+@pytest.mark.parametrize(
+    "trigger",
+    [
+        "on the first anniversary of this Annex",
+        "if Party B so elects by notice",
+        "after the Termination Date",
+    ],
+)
+def test_an_amount_that_falls_to_zero_for_another_reason_is_not_a_default_proviso(
+    trigger,
+):
+    found = finding(run(changed(DEFAULT, trigger)), ZERO_B)
+    assert found.result is Result.NOT_READ
+    assert trigger in found.quotes[0].text
+
+
+@pytest.mark.parametrize(
+    "trigger",
+    [
+        "if a Potential Event of Default has occurred with respect to Party B",
+        "if Party B is a Defaulting Party",
+        "if a Ratings Event has occurred and is continuing",
+        "while a Specified Condition exists with respect to Party B",
+    ],
+)
+def test_a_default_proviso_worded_another_way_still_matches(trigger):
+    found = finding(run(changed(DEFAULT, trigger)), ZERO_B)
+    assert found.result is Result.MATCH
+    assert found.quotes[0].text.endswith("the Minimum Transfer Amount shall be zero")
+
+
+@pytest.mark.parametrize("other", ["Threshold", "Independent Amount", "Return Amount"])
+def test_a_proviso_about_another_amount_is_not_about_this_one(other):
+    found = finding(
+        run(changed("the Minimum Transfer Amount shall", f"the {other} shall")), ZERO_B
+    )
+    assert found.result is Result.NOT_READ
+    assert f"the {other} shall be zero" in found.quotes[0].text
+
+
+def test_a_proviso_that_names_this_amount_last_is_about_it():
+    clause = "the Threshold and the Minimum Transfer Amount shall"
+    found = finding(run(changed("the Minimum Transfer Amount shall", clause)), ZERO_B)
+    assert found.result is Result.MATCH
+    implied = finding(
+        run(changed("the Minimum Transfer Amount shall", "it shall")), ZERO_B
+    )
+    assert implied.result is Result.MATCH
+
+
+def test_a_proviso_that_names_only_the_other_party_is_not_this_partys():
+    found = finding(
+        run(changed("with respect to Party B", "with respect to Party A")), ZERO_B
+    )
+    assert found.result is Result.NOT_STATED
+    assert found.quotes[0].text == ""
+
+
+def test_a_role_is_named_only_as_a_whole_word():
+    """ "A Defaulting Party at the time" does not name Party A."""
+    clause = "if such party is a Defaulting Party at the time"
+    assert finding(run(changed(DEFAULT, clause)), ZERO_B).result is Result.MATCH
+
+
+@pytest.mark.parametrize(
+    ("wording", "amount", "currency"),
+    [
+        ("EUR 250,000", "Not read", "Mismatch"),
+        ("GBP 250,000", "Not read", "Mismatch"),
+        ("\u00a3250,000", "Not read", "Mismatch"),
+        ("\u20ac250,000", "Not read", "Not read"),
+        ("250,000", "Match", "Not stated"),
+    ],
+)
+def test_the_same_number_in_another_currency_is_never_all_clear(
+    wording, amount, currency
+):
+    report = run(annex(mta_a=wording))
+    assert finding(report, "mta.party_a").result.value == amount
+    assert finding(report, "mta.party_a.currency").result.value == currency
+    assert not report.all_match
+
+
+def test_a_record_in_another_currency_is_a_mismatch_the_kernel_decides():
+    """The record keeps its currency, so two records that differ only in it
+    are different documents to the kernel."""
+    dollars = record.from_cdm(cdm())
+    data = cdm()
+    elected = data["agreementTerms"]["agreement"]["creditSupportAgreementElections"][
+        "creditSupportObligations"
+    ]["minimumTransferAmount"]["partyElection"]
+    elected[0]["fixedAmount"]["amount"]["unit"]["currency"]["@data"] = "EUR"
+    euros = record.from_cdm(data)
+    assert (
+        dollars.values["mta.party_a.currency"],
+        euros.values["mta.party_a.currency"],
+    ) == (
+        "USD",
+        "EUR",
+    )
+    one, other = (check(annex(), stated, CSA_1994) for stated in (dollars, euros))
+    assert finding(one, "mta.party_a.currency").result is Result.MATCH
+    assert finding(other, "mta.party_a.currency").result is Result.MISMATCH
+    assert finding(other, "mta.party_a").result is Result.MATCH
+    assert one.bundle != other.bundle
+
+
+def test_an_amount_of_nothing_has_no_currency_to_check():
+    data = cdm()
+    elected = data["agreementTerms"]["agreement"]["creditSupportAgreementElections"][
+        "creditSupportObligations"
+    ]["minimumTransferAmount"]["partyElection"]
+    elected[0]["fixedAmount"]["amount"] = {
+        "value": 0,
+        "unit": {"currency": {"@data": "NA"}},
+    }
+    stated = record.from_cdm(data)
+    assert stated.values["mta.party_a"] == "0"
+    assert "mta.party_a.currency" not in stated.values
+    assert stated.problems == ()
+
+
+def test_the_parties_amounts_swapped():
+    report = run(annex(threshold_a="Infinity", threshold_b="$5,000,000"))
+    assert finding(report, "threshold.party_a").result is Result.MISMATCH
+    assert finding(report, "threshold.party_b").result is Result.MISMATCH
+
+
+def test_a_thousand_for_a_million():
+    assert finding(
+        run(annex(threshold_a="USD 5 thousand")), "threshold.party_a"
+    ).result is (Result.MISMATCH)
+
+
+def test_rounding_the_other_way_and_the_other_amounts_figure():
+    sentence = WORDING["rounding"].replace("up and down", "down and up")
+    report = run(annex(rounding=sentence))
+    assert finding(report, "rounding.delivery.direction").result is Result.MISMATCH
+    assert finding(report, "rounding.return.direction").result is Result.MISMATCH
+    apart = (
+        "The Delivery Amount will be rounded up to the nearest integral multiple of $10,000. "
+        "The Return Amount will be rounded down to the nearest integral multiple of $50,000."
+    )
+    report = run(annex(rounding=apart))
+    assert finding(report, "rounding.delivery.amount").result is Result.MATCH
+    assert finding(report, "rounding.return.amount").result is Result.MISMATCH
+
+
+def test_the_two_dates_changed_over():
+    report = run(
+        annex(annex_date=" dated as of June 10, 2024", master_date="June 12, 2024")
+    )
+    assert finding(report, "annex_date").result is Result.MISMATCH
+    assert finding(report, "master_date").result is Result.MISMATCH
+
+
+def test_morning_for_afternoon_and_another_city():
+    report = run(annex(notification="1:00 a.m., London time, on a Local Business Day"))
+    assert finding(report, "notification_time.party_a").result is Result.MISMATCH
+    assert finding(report, "notification_time.party_a.city").result is Result.MISMATCH
+
+
+def test_another_party_altogether():
+    report = run(annex(party_b="Granite Fund LP"))
+    assert finding(report, "party_b").result is Result.MISMATCH
+    assert finding(report, "party_a").result is Result.MATCH
+
+
+# --------------------------------------------------------------------------
+# A check of nothing, and which files were checked
+# --------------------------------------------------------------------------
+
+
+def test_a_check_of_no_terms_is_never_a_success():
+    empty = check(annex(), Record({}), CSA_1994)
+    assert empty.findings == ()
+    assert not empty.all_match
+    assert not Report(CSA_1994, ()).all_match
+
+
+def test_a_record_with_no_term_cannot_be_checked(tmp_path: Path, capsys):
+    agreement, stated = tmp_path / "annex.txt", tmp_path / "record.csv"
+    agreement.write_text(annex_text(), encoding="utf-8")
+    stated.write_text("term,value\n", encoding="utf-8")
+    assert main([str(agreement), str(stated)]) == 2
+    assert "states no term the kit checks" in capsys.readouterr().err
+    stated.write_text("term,value\nthreshold.party_a,5000000\n", encoding="utf-8")
+    assert main([str(agreement), str(stated), "--form", "csa-2016-vm-ny"]) == 2
+
+
+def test_a_report_names_the_files_it_checked(tmp_path: Path, capsys):
+    """Two record files with the same terms are still two files."""
+    agreement = tmp_path / "annex.txt"
+    agreement.write_text(annex_text(), encoding="utf-8")
+    rows = [f'{term},"{value}"' for term, value in RECORD.items()]
+    one, other = tmp_path / "one.csv", tmp_path / "other.csv"
+    one.write_text("\n".join(["term,value", *rows]) + "\n", encoding="utf-8")
+    other.write_text(
+        "\n".join(["term,value", *reversed(rows)]) + "\n", encoding="utf-8"
+    )
+    reports = []
+    for stated in (one, other):
+        assert main([str(agreement), str(stated), "--json"]) == 0
+        reports.append(json.loads(capsys.readouterr().out))
+    assert reports[0]["agreement"] == reports[1]["agreement"]
+    assert reports[0]["agreement"].startswith("sha256:")
+    assert reports[0]["record"] != reports[1]["record"]
+    assert main([str(agreement), str(one)]) == 0
+    text = capsys.readouterr().out
+    assert f"Agreement: {reports[0]['agreement']}" in text
+    assert f"Record: {reports[0]['record']}" in text

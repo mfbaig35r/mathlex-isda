@@ -1,6 +1,6 @@
 {
   "package": "finance.isda",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "imports": [],
   "kinds": "kinds.json",
   "types": [

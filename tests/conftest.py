@@ -84,13 +84,18 @@ RECORD = {
     "base_currency": "USD",
     "threshold.party_a": "5000000",
     "threshold.party_b": "infinity",
+    "threshold.party_a.currency": "USD",
     "mta.party_a": "250000",
+    "mta.party_a.currency": "USD",
     "mta.party_b": "100000",
+    "mta.party_b.currency": "USD",
     "mta.party_b.zero_on_event": "true",
     "rounding.delivery.amount": "10000",
     "rounding.delivery.direction": "Up",
+    "rounding.delivery.currency": "USD",
     "rounding.return.amount": "10000",
     "rounding.return.direction": "Down",
+    "rounding.return.currency": "USD",
     "notification_time.party_a": "13:00",
     "notification_time.party_a.city": "USNY",
     "notification_time.party_b": "13:00",
@@ -148,7 +153,7 @@ def planted(term_id: str, value: str) -> list[str]:
         ]
     if kind == "city" or term_id == "governing_law":
         return ["GBLO" if value == "USNY" else "USNY", "GBEN"]
-    if term_id == "base_currency":
+    if term_id == "base_currency" or kind == "currency":
         return ["EUR" if value == "USD" else "USD"]
     if kind == "direction":
         return ["Down" if value == "Up" else "Up"]

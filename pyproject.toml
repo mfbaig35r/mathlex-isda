@@ -1,6 +1,6 @@
 [project]
 name = "mathlex-isda"
-version = "0.1.0"
+version = "0.1.1"
 description = "Checks that a data record matches an ISDA Credit Support Annex, using the Mathlex kernel."
 readme = "README.md"
 requires-python = ">=3.13"

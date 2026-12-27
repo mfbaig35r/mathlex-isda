@@ -12,8 +12,10 @@ import csv
 import io
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+
+from mathlex_kernel.core import canonical
 
 from mathlex_isda.terms import PARTIES, TERMS
 
@@ -34,6 +36,8 @@ class Record:
 
     values: dict[str, str]
     problems: tuple[str, ...] = ()
+    # The content address of the file the record was read from, where it was.
+    source: str = ""
 
 
 def read(path: Path) -> Record:
@@ -45,12 +49,13 @@ def read(path: Path) -> Record:
             parsed = json.loads(data)
         except (ValueError, UnicodeDecodeError) as error:
             raise RecordError(f"{path.name}: not valid JSON ({error})") from error
-        return from_cdm(parsed)
+        return replace(from_cdm(parsed), source=canonical.content_address(data))
     if suffix == ".csv":
         try:
-            return from_csv(data.decode("utf-8-sig"))
+            stated = from_csv(data.decode("utf-8-sig"))
         except UnicodeDecodeError as error:
             raise RecordError(f"{path.name}: not UTF-8 text") from error
+        return replace(stated, source=canonical.content_address(data))
     raise RecordError(f"{path.name}: a record is a .json or a .csv file")
 
 
@@ -112,6 +117,10 @@ def from_cdm(data: object) -> Record:
         stated += [
             (f"rounding.{which}.amount", _at(rounding, f"{which}Amount")),
             (f"rounding.{which}.direction", _at(rounding, f"{which}Direction")),
+            (
+                f"rounding.{which}.currency",
+                _currency(_at(rounding, f"{which}Amount"), _at(rounding, "currency")),
+            ),
         ]
     times = _at(elections, "calculationAndTiming", "notificationTime", "partyElections")
     for party, election in _by_party(times, "party", "notification time", problems):
@@ -126,16 +135,31 @@ def _amount_election(term_id: str, election: object) -> list[tuple[str, object]]
     """A threshold or minimum transfer amount as one party elected it."""
     fixed = _at(election, "fixedAmount")
     ratings = _at(election, "ratingsBased")
+    currency = None
     if fixed is not None:
         value: object = _at(fixed, "amount", "value")
         zero = _at(fixed, "zeroEvent")
+        currency = _currency(value, _at(fixed, "amount", "unit", "currency", "@data"))
     elif ratings is not None:
         value, zero = "ratings_table", _at(ratings, "zeroEvent")
     elif _at(election, "infinity") is True:
         value, zero = "infinity", None
     else:
         value, zero = "other", None
-    return [(term_id, value), (f"{term_id}.zero_on_event", zero)]
+    return [
+        (term_id, value),
+        (f"{term_id}.currency", currency),
+        (f"{term_id}.zero_on_event", zero),
+    ]
+
+
+def _currency(amount: object, code: object) -> object:
+    """The currency a record gives an amount. An amount of nothing has none
+    worth checking, and the model writes "NA" where there is none."""
+    positive = (
+        isinstance(amount, int | float) and not isinstance(amount, bool) and amount > 0
+    )
+    return code if positive and code != "NA" else None
 
 
 def _time(term_id: str, stated: object) -> list[tuple[str, object]]:

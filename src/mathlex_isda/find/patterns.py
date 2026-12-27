@@ -58,7 +58,12 @@ NOTHING_SPECIFIED = re.compile(
     re.IGNORECASE,
 )
 PROVISO = re.compile(one_of(ZERO_PROVISOS), re.IGNORECASE)
-NEXT_STATEMENT = re.compile(r"\smeans\s|\s\((?:[A-Z]|[ivx]+)\)\s|\n\([a-z]\)\s")
+# The next statement: the next defined term, or a lettered or numbered
+# sub-paragraph that opens after a sentence or a line. A list inside one
+# sentence, "zero if (i) ... or (ii) ...", does not end the statement.
+NEXT_STATEMENT = re.compile(
+    r"\smeans\s|(?:(?<=[.;:])\s+|\n\s*)\((?:[A-Za-z]|[ivx]+)\)\s"
+)
 # A full form defines each term by pointing at the elections paragraph: "the
 # amount specified as such for that party in Paragraph 13". That is not a value.
 # Words that may follow a party's name before its value.
@@ -138,7 +143,8 @@ def aliases(agreement: Agreement) -> dict[str, set[str]]:
 def called(agreement: Agreement) -> dict[str, str]:
     """A pattern for each party's names: "Party A" and its other names."""
     return {
-        role: rf"(?:the\s+)?(?:{'|'.join(words(n) for n in [role, *sorted(names)])})"
+        # A whole word: "Defaulting Party at the time" does not name Party A.
+        role: rf"(?:the\s+)?(?:{'|'.join(words(n) for n in [role, *sorted(names)])})\b"
         for role, names in aliases(agreement).items()
     }
 
@@ -228,37 +234,101 @@ def amount(name: str, party: str) -> Find:
 ANY_PARTY = re.compile(r"\b(?:a|any|either|each)\s+party\b", re.IGNORECASE)
 
 
-def provisos(
+SENTENCE_END = re.compile(r"[.;](?=\s|$)")
+CLAUSE_LENGTH = 700
+
+
+def clause_around(
+    text: str, phrase: re.Match[str], low: int, high: int
+) -> tuple[int, int]:
+    """The clause a phrase sits in: back to the sentence before it and on to
+    the end of its own, within one passage and within the limits given."""
+    low = max(
+        low, phrase.start() - CLAUSE_LENGTH, text.rfind("\n", 0, phrase.start()) + 1
+    )
+    line_end = text.find("\n", phrase.end())
+    high = min(
+        high, phrase.end() + CLAUSE_LENGTH, len(text) if line_end < 0 else line_end
+    )
+    before = [end.end() for end in SENTENCE_END.finditer(text, low, phrase.start())]
+    start = before[-1] if before else low
+    after = SENTENCE_END.search(text, phrase.end(), high)
+    end = after.start() if after else high
+    while start < end and text[start] in " \t\u00a0,:":
+        start += 1
+    return start, end
+
+
+CURRENCY_TOKEN = re.compile(MONEY.removesuffix(r"\s?"), re.IGNORECASE)
+
+
+def currency_of(amount_finder: Find) -> Find:
+    """The currency written before an amount. Where the amount has none, the
+    empty place before it: the agreement states no currency there."""
+
+    def find(agreement: Agreement) -> Iterator[Found | None]:
+        for found in amount_finder(agreement):
+            if found is None:
+                continue
+            text = agreement.passages[found.passage].text
+            token = CURRENCY_TOKEN.match(text, found.start, found.end)
+            end = token.end() if token else found.start
+            yield Found(found.passage, found.start, end)
+
+    return find
+
+
+def zero_clauses(
     agreement: Agreement, flat: Flat, name: str, party: str
-) -> Iterator[tuple[int, int, re.Match[str] | None, str]]:
-    """For each of a party's amounts: where it ends, the proviso in or after
-    it and before the next statement, and the words up to that proviso. The
-    places of a proviso are counted from the start of the amount."""
+) -> Iterator[tuple[int, tuple[int, int] | None]]:
+    """For each of a party's amounts: where it ends, and the clause in or
+    after it, before the next statement, that takes an amount to zero."""
+    text = flat.text
     for match in amount_statements(agreement, flat, name, party):
         start, end = match.span("v")
-        window = flat.text[start : end + PROVISO_WINDOW]
-        stop = NEXT_STATEMENT.search(window, end - start)
-        proviso = PROVISO.search(window[: stop.start()] if stop else window)
-        yield start, end, proviso, window[: proviso.end()] if proviso else ""
+        stop = NEXT_STATEMENT.search(text, end, end + PROVISO_WINDOW)
+        limit = stop.start() if stop else min(len(text), end + PROVISO_WINDOW)
+        phrase = PROVISO.search(text, start, limit)
+        if phrase is None:
+            yield end, None
+        else:
+            # A clause that begins inside the value, "zero if ...", starts there.
+            low = start if phrase.start() < end else end
+            yield end, clause_around(text, phrase, low, limit)
 
 
 def zero_proviso(name: str, party: str) -> Find:
-    """A proviso that the amount falls to zero: after this party's amount and
-    before the next statement, or after the other party's amount when it is
-    about any party. Where there is none, the empty place after this party's
+    """The clause that takes this party's amount to zero: after its amount and
+    before the next statement, or after the other party's amount when the
+    clause is about any party. A clause that names only the other party is
+    not this party's. Where there is none, the empty place after this party's
     amount: the agreement states nothing."""
     other = next(role for role in PARTIES.values() if role != party)
 
     def find(agreement: Agreement) -> Iterator[Found | None]:
         flat = body_of(agreement)
+        names = called(agreement)
+
+        def about_this_party(span: tuple[int, int]) -> bool:
+            clause = flat.text[slice(*span)]
+            named = {
+                role
+                for role in PARTIES.values()
+                if re.search(names[role], clause, re.I)
+            }
+            return not named or party in named
+
+        def about_any_party(span: tuple[int, int]) -> bool:
+            return ANY_PARTY.search(flat.text[slice(*span)]) is not None
+
         for_any_party = [
-            flat.found(start + proviso.start(), start + proviso.end())
-            for start, _, proviso, before in provisos(agreement, flat, name, other)
-            if proviso is not None and ANY_PARTY.search(before)
+            flat.found(*span)
+            for _, span in zero_clauses(agreement, flat, name, other)
+            if span is not None and about_any_party(span) and about_this_party(span)
         ]
-        for start, end, proviso, _ in provisos(agreement, flat, name, party):
-            if proviso is not None:
-                yield flat.found(start + proviso.start(), start + proviso.end())
+        for end, span in zero_clauses(agreement, flat, name, party):
+            if span is not None and about_this_party(span):
+                yield flat.found(*span)
             elif for_any_party:
                 yield from for_any_party
             else:
@@ -554,6 +624,8 @@ def _finders() -> dict[str, Find]:
         "rounding.delivery.direction": rounding("Delivery Amount", "direction"),
         "rounding.return.amount": rounding("Return Amount", "v"),
         "rounding.return.direction": rounding("Return Amount", "direction"),
+        "rounding.delivery.currency": currency_of(rounding("Delivery Amount", "v")),
+        "rounding.return.currency": currency_of(rounding("Return Amount", "v")),
         "resolution_time": time("Resolution Time", "time"),
         "resolution_time.city": time("Resolution Time", "city"),
     }
@@ -564,6 +636,7 @@ def _finders() -> dict[str, Find]:
             ("mta", "Minimum Transfer Amount"),
         ):
             finders[f"{term}.{party}"] = amount(name, role)
+            finders[f"{term}.{party}.currency"] = currency_of(amount(name, role))
             finders[f"{term}.{party}.zero_on_event"] = zero_proviso(name, role)
         finders[f"notification_time.{party}"] = time("Notification Time", "time")
         finders[f"notification_time.{party}.city"] = time("Notification Time", "city")

@@ -105,7 +105,6 @@
   "2005-1340071": {
     "form": "csa-1994-ny",
     "not_matched": {
-      "threshold.party_a.zero_on_event": "Not stated",
       "mta.party_a": "Ambiguous",
       "mta.party_b": "Ambiguous",
       "mta.party_b.zero_on_event": "Ambiguous"

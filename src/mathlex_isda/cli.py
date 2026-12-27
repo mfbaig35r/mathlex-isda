@@ -32,13 +32,19 @@ def run(
     try:
         agreement = read.read(agreement_path)
         stated = record.read(record_path)
-        return check(agreement, stated, form or forms.detect(agreement), keep=keep)
+        outcome = check(agreement, stated, form or forms.detect(agreement), keep=keep)
     except (read.UnreadableError, record.RecordError, OSError) as problem:
         raise CannotRunError(str(problem)) from problem
     except forms.UnknownFormError as problem:
         raise CannotRunError(f"{agreement_path.name}: {problem}") from problem
     except (KernelRefusalError, UnexpectedVerdictError) as fault:
         raise CannotRunError(f"the kit failed; please report this: {fault}") from fault
+    if not outcome.findings:
+        # Nothing was checked, so there is nothing to report as matching.
+        raise CannotRunError(
+            f"{record_path.name}: the record states no term the kit checks on this form"
+        )
+    return outcome
 
 
 def pairs(folder: Path) -> list[tuple[Path, Path]]:

@@ -145,6 +145,22 @@ CITIES = {
 }
 LAWS = {"new york law": "USNY", "english law": "GBEN"}
 DIRECTIONS = {"up": "Up", "down": "Down"}
+# The currency written before an amount. In these New York law forms a bare
+# dollar sign is United States dollars. The euro sign is left out: the
+# kernel's lower-casing does not reach it, so it has no conversion.
+AMOUNT_CURRENCIES = {
+    "$": "USD",
+    "usd": "USD",
+    "us$": "USD",
+    "us $": "USD",
+    "u.s.$": "USD",
+    "u.s. $": "USD",
+    "eur": "EUR",
+    "gbp": "GBP",
+    "\u00a3": "GBP",
+    "jpy": "JPY",
+    "chf": "CHF",
+}
 ZEROS = {"zero": "0", "nil": "0"}
 INFINITIES = {"infinity": "infinity", "infinite": "infinity", "unlimited": "infinity"}
 ZERO_PROVISOS = {
@@ -152,6 +168,33 @@ ZERO_PROVISOS = {
     for verb in ("shall", "will")
     for does in ("mean", "be", "equal", "be deemed to be")
 } | {"is zero": "true", "zero if": "true"}
+# What can take an amount to zero: a default, a termination, or a fall in
+# credit standing. A closed list. A clause that takes an amount to zero for
+# another reason, such as the passing of a date, has no reading.
+TRIGGERS = (
+    "event of default",
+    "termination event",
+    "defaulting party",
+    "affected party",
+    "specified condition",
+    "credit event upon merger",
+    "ratings event",
+    "downgrade",
+    "collateral event",
+    "collateralization event",
+    "credit rating",
+    "required ratings",
+)
+# The amounts an annex defines. A proviso is about the one named last before
+# the words "shall be zero".
+AMOUNT_NAMES = (
+    "minimum transfer amount",
+    "threshold",
+    "independent amount",
+    "delivery amount",
+    "return amount",
+    "credit support amount",
+)
 # How many decimals a scaled amount may have and still be a whole amount.
 SCALES = {"thousand": (1_000, 3), "million": (1_000_000, 6), "billion": (10**9, 9)}
 
@@ -315,12 +358,30 @@ def looked_up(table: dict[str, str]) -> tuple[Reading, ...]:
 NAME_READINGS = (
     reading(r"(?s:(?P<q>\S(?:.*\S)?))", Part("", "q", None, fold_case=True)),
 )
-# A proviso that the amount falls to zero. With no proviso the words are empty,
-# and the agreement states nothing.
-FLAG_READINGS = (
-    reading(rf"(?P<q>{one_of(ZERO_PROVISOS)})", Part("", "q", lookup(ZERO_PROVISOS))),
-    BLANK_WORDS,
-)
+
+
+def phrases(names: tuple[str, ...]) -> str:
+    return "|".join(re.escape(name).replace(r"\ ", SP + "+") for name in names)
+
+
+def flag_readings(amount: str) -> tuple[Reading, ...]:
+    """How a clause may say that an amount falls to zero on an event.
+
+    The words found are the whole clause. A reading accepts it only when the
+    clause names an event from the closed list, and the amount it takes to
+    zero is this one: the amount named last before "shall be zero", or none
+    named at all, as in "it shall be zero". The kernel is shown the words
+    "shall be zero"; that the clause is about this amount and such an event
+    is the kit's reading of the clause, which the report shows in full.
+
+    With no clause the words are empty, and the agreement states nothing."""
+    zero = one_of(ZERO_PROVISOS)
+    clause = (
+        rf"(?s)(?=.*(?:{phrases(TRIGGERS)}))"
+        rf"(?:.*(?:{phrases((amount.lower(),))}))?"
+        rf"(?:(?!{phrases(AMOUNT_NAMES)}).)*?(?P<q>{zero}).*"
+    )
+    return (reading(clause, Part("", "q", lookup(ZERO_PROVISOS))), BLANK_WORDS)
 
 
 # --------------------------------------------------------------------------
@@ -364,6 +425,7 @@ TIME_SHAPE = (r"(?:[01]\d|2[0-3]):[0-5]\d", "a time, such as 13:00")
 DATE_SHAPE = (r"\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])", "a date: YYYY-MM-DD")
 CODE_SHAPE = (r"[A-Z]{4}", "a four-letter code, such as USNY")
 FLAG_SHAPE = (r"true|false", "true or false")
+CURRENCY_SHAPE = (r"[A-Z]{3}", "a currency code, such as USD")
 NAME_SHAPE = (r"[^\x00-\x1f\x7f]*[^\x00-\x20\x7f][^\x00-\x1f\x7f]*", "a name")
 
 
@@ -372,7 +434,7 @@ def _terms() -> list[Term]:
         _term("annex_date", DATE_READINGS, *DATE_SHAPE),
         _term("master_date", DATE_READINGS, *DATE_SHAPE),
         _term("governing_law", looked_up(LAWS), *CODE_SHAPE),
-        _term("base_currency", looked_up(CURRENCIES), r"[A-Z]{3}", "a currency code"),
+        _term("base_currency", looked_up(CURRENCIES), *CURRENCY_SHAPE),
         _term(
             "rounding.delivery.amount", (*AMOUNT_READINGS, BLANK_AMOUNT), *AMOUNT_SHAPE
         ),
@@ -388,6 +450,12 @@ def _terms() -> list[Term]:
         _term(
             "rounding.return.direction", looked_up(DIRECTIONS), r"Up|Down", "Up or Down"
         ),
+        _term(
+            "rounding.delivery.currency", looked_up(AMOUNT_CURRENCIES), *CURRENCY_SHAPE
+        ),
+        _term(
+            "rounding.return.currency", looked_up(AMOUNT_CURRENCIES), *CURRENCY_SHAPE
+        ),
         _term("resolution_time", TIME_READINGS, *TIME_SHAPE),
         _term("resolution_time.city", looked_up(CITIES), *CODE_SHAPE),
     ]
@@ -402,12 +470,25 @@ def _terms() -> list[Term]:
             ),
             _term(
                 f"threshold.{party}.zero_on_event",
-                FLAG_READINGS,
+                flag_readings("Threshold"),
                 *FLAG_SHAPE,
                 forms=(CSA_1994,),
             ),
+            _term(
+                f"threshold.{party}.currency",
+                looked_up(AMOUNT_CURRENCIES),
+                *CURRENCY_SHAPE,
+                forms=(CSA_1994,),
+            ),
             _term(f"mta.{party}", (*AMOUNT_READINGS, BLANK_AMOUNT), *AMOUNT_SHAPE),
-            _term(f"mta.{party}.zero_on_event", FLAG_READINGS, *FLAG_SHAPE),
+            _term(
+                f"mta.{party}.currency", looked_up(AMOUNT_CURRENCIES), *CURRENCY_SHAPE
+            ),
+            _term(
+                f"mta.{party}.zero_on_event",
+                flag_readings("Minimum Transfer Amount"),
+                *FLAG_SHAPE,
+            ),
             _term(f"notification_time.{party}", TIME_READINGS, *TIME_SHAPE),
             _term(f"notification_time.{party}.city", looked_up(CITIES), *CODE_SHAPE),
         ]

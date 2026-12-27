@@ -12,6 +12,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from mathlex_kernel.core import canonical
+
 from mathlex_isda import bundle
 from mathlex_isda.find import Finder, Found, after_name
 from mathlex_isda.find.patterns import PatternFinder
@@ -86,7 +88,15 @@ def check(
         _finding(term_id, asked[term_id], located[term_id], decided, agreement)
         for term_id in asked
     )
-    return Report(form, findings, tuple(problems), address)
+    original = agreement.layer.of if agreement.layer else None
+    return Report(
+        form,
+        findings,
+        tuple(problems),
+        address,
+        agreement=original or canonical.content_address(agreement.data),
+        record=record.source,
+    )
 
 
 def locate(

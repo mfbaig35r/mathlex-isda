@@ -46,6 +46,7 @@ EXPECTED: dict[str, dict[str, str]] = {
         "threshold.party_a.zero_on_event": "Mismatch",
         "threshold.party_b": "Not read",
         "mta.party_b": "Not read",
+        "mta.party_b.currency": "Not stated",
     },
     # The names sit in a fill-in line the PDF's text scrambles.
     f"{LEGACY}/08-1994-ny-law-csa": {
@@ -66,7 +67,12 @@ EXPECTED: dict[str, dict[str, str]] = {
         **VM_NO_PROVISO,
     },
     f"{VM}/04-2016-ny-law-vm-csa": VM_NO_PROVISO,
-    f"{VM}/05-2016-ny-law-vm-csa": {},
+    # Rounding is to a multiple of "10,000 units of Base Currency", so no
+    # currency is written beside the amount.
+    f"{VM}/05-2016-ny-law-vm-csa": {
+        "rounding.delivery.currency": "Not stated",
+        "rounding.return.currency": "Not stated",
+    },
 }
 PROBLEMS = {
     f"{LEGACY}/04-1994-ny-law-csa": (

@@ -113,15 +113,16 @@ As built, every term is one value, so some rows above are several terms. The nam
 | `threshold.party_a.zero_on_event`, `mta.party_a.zero_on_event`, and the same for Party B | `true` or `false` |
 | `rounding.delivery.amount`, `rounding.return.amount` | A whole amount |
 | `rounding.delivery.direction`, `rounding.return.direction` | `Up` or `Down` |
+| `threshold.party_a.currency`, `mta.party_a.currency`, the same for Party B, `rounding.delivery.currency`, `rounding.return.currency` | The currency written before the amount, as a code such as `USD`. Since 0.1.1 |
 | `notification_time.party_a`, `notification_time.party_b`, `resolution_time` | `HH:MM`, 24-hour |
 | `notification_time.party_a.city`, `notification_time.party_b.city`, `resolution_time.city` | A business centre code, such as `USNY` |
 
 Limits of the term list as built, each a miss and never a wrong reading:
 
-- **United States dollar amounts only.** An amount written in another currency is Not read. The currency of an amount is not itself a term.
+- **United States dollar amounts only.** An amount written in another currency is Not read. Since 0.1.1 the currency written before an amount is a term of its own (`mta.party_a.currency` and the like), so a record in another currency is a Mismatch and not a silent Match.
 - **Whole amounts only.** An amount with cents, in the record or the agreement, is not checked.
 - **A ratings table is Not read.** The words are quoted for a person.
-- **`zero_on_event` is checked only when a proviso is found.** A proviso counts for a party when it follows that party's amount, or when it is about "a party" and follows the other party's. With neither, the result is Not stated, whatever the record says, because the kernel cannot be shown an absence.
+- **`zero_on_event` is checked only when a clause is found.** Since 0.1.1 the kit quotes the whole clause and reads it only when the clause names an event from a closed list (a default, a termination, a fall in credit standing) and takes this amount, for this party, to zero. A clause that takes the amount to zero for another reason, or that is about another amount, is Not read. A clause counts for a party when it follows that party's amount, or when it is about "a party" and follows the other party's; one that names only the other party does not. With no clause, the result is Not stated, whatever the record says, because the kernel cannot be shown an absence. The kernel is shown the words "shall be zero"; that the clause is about this amount and such an event is the kit's reading, which the report shows in full.
 - **No rules across terms yet.** The document types define claims and no rules.
 
 Rules for reading them:
@@ -293,7 +294,8 @@ Stop after each step, show the results and wait for approval.
 7. **A second held-out test** (added 2026-12-26). The first set had five annexes, so one document moved the result by 16 points, and it is now spent. `scripts/select_heldout.py` chose 20 more by a fixed rule from search results alone (`fixtures/edgar-heldout-2.json`). The finder is improved on the 13 annexes already seen, and then measured once on the 20. The share of terms read is reported two ways, agreed beforehand: over every annex, and over the annexes whose form the kit recognised. **Run on 2026-12-26: 0 of 250 terms read wrongly (met); 118 of 250 found and read, 47% (missed); 118 of 157, 75%, on the 10 annexes whose form the kit recognised.** Four annexes could not be read because the kernel's HTML reader refuses a page with a repeated `id`. The result is `fixtures/edgar-heldout-2-result.json`.
 8. **A third held-out set** (chosen 2026-12-26). `fixtures/edgar-heldout-3.json`: 20 more annexes by the same rule, sharing no filer with anything seen. It measures the work done after the second test, starting with reading pages that repeat an `id` and recognising an annex inside a larger document. **Run on 2026-12-27: 175 of 219 terms found and read, 79.9% (target at least 80%, missed narrowly); 3 of 219 read wrongly, 1.4% (target at most 1%, missed). All three are party names quoted with the words or the comma that follow them.** A fourth mismatch is a party the filing names with its capacity. The result is `fixtures/edgar-heldout-3-result.json`.
 9. **A fourth held-out set, for names only** (chosen 2026-12-27). The third test found three party names read wrongly, each quoted with the words that follow it in the heading. `fixtures/edgar-heldout-4.json` holds 20 more exhibits by the same rule; only the two party names are recorded for each, because the change it measures is where a name ends. **Run on 2026-12-27: 0 of 19 names read wrongly (the bar set beforehand, met); 6 of 19 found.** Form recognised on 12 of 15 annexes. The kit crashed on one exhibit whose HTML is nested too deeply for the kernel's reader. The result is `fixtures/edgar-heldout-4-result.json`.
-10. **Optional.** F7 to F10, in the order users ask.
+10. **Version 0.1.1** (2026-12-27). A review after publication found three ways to get a Match that the evidence did not support: a clause that takes an amount to zero for a reason that is no default, or that is about another amount; a record in another currency; and a record with no terms. All three are fixed, and `tests/test_one_fact.py` holds the method that found them: keep the record fixed, change one fact that matters in the agreement, and require the result to change. The held-out tests above were run before these fixes.
+11. **Optional.** F7 to F10, in the order users ask.
 
 ## 10. Questions for the owner
 

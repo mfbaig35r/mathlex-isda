@@ -27,10 +27,16 @@
     "mta.party_a": {
       "kind": "finance.isda.value"
     },
+    "mta.party_a.currency": {
+      "kind": "finance.isda.value"
+    },
     "mta.party_a.zero_on_event": {
       "kind": "finance.isda.value"
     },
     "mta.party_b": {
+      "kind": "finance.isda.value"
+    },
+    "mta.party_b.currency": {
       "kind": "finance.isda.value"
     },
     "mta.party_b.zero_on_event": {
@@ -99,10 +105,16 @@
     "rounding.delivery.amount": {
       "kind": "finance.isda.value"
     },
+    "rounding.delivery.currency": {
+      "kind": "finance.isda.value"
+    },
     "rounding.delivery.direction": {
       "kind": "finance.isda.value"
     },
     "rounding.return.amount": {
+      "kind": "finance.isda.value"
+    },
+    "rounding.return.currency": {
       "kind": "finance.isda.value"
     },
     "rounding.return.direction": {

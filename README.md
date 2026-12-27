@@ -36,6 +36,8 @@ uv run isda-check $S.pdf $S.json
 
 ```
 Form: csa-2016-vm-ny
+Agreement: sha256:270b046cce84d99e4718f69d964435c8b006d49aa8e479517b3c78b743ebbd14
+Record: sha256:f721145c55a387fef0a69585f9fef39736727c4eb85d256db10ca00ce0cd6332
 
 party_a: Match, from PDF text. Record: First Bank plc
     agreement: "First Bank plc" (body p 5, characters 0 to 14)
@@ -44,7 +46,7 @@ party_b: Match, from PDF text. Record: Next Energy LLC
 annex_date: Mismatch. Record: 2024-06-10
     agreement: "January 30 2023" (body p 2, characters 64 to 79)
 ...
-19 terms checked: 16 Match, 1 Mismatch, 2 Not stated.
+23 terms checked: 20 Match, 1 Mismatch, 2 Not stated.
   Mismatch: the agreement states a different value.
   Not stated: the agreement refers to the term but sets no value.
 This is a rehearsal. It checks that a record matches the agreement for the terms listed, and warrants nothing.
@@ -131,7 +133,9 @@ notification_time.party_a.city,USNY
 - The listed terms only, on the two New York law forms only. The kit gives no
   view on any other wording.
 - United States dollar amounts in whole dollars. Any other amount is reported
-  as Not read.
+  as Not read, and its currency is checked as a term of its own.
+- A record with no term the kit checks cannot be checked: the command says so
+  and exits with 2. A check of nothing is never reported as a success.
 - Eligible collateral, haircuts, English law documents, initial margin
   documents, Schedules and confirmations are not read.
 - A record drafted by `isda-extract` is not evidence. A check against a draft
@@ -140,6 +144,29 @@ notification_time.party_a.city,USNY
   rule, it read 80% of the terms and read three party names wrongly. After a
   fix, a test of names alone read none wrongly but found only 6 of 19. See
   the status below.
+
+## Changes
+
+**0.1.1** fixes three ways version 0.1.0 could report a Match that its
+evidence did not support. They were found after publication, by keeping a
+record fixed and changing one fact that matters in the agreement.
+
+- **A clause that takes an amount to zero** was accepted on the words "shall
+  be zero" alone. An amount that falls to zero on an anniversary, or a clause
+  about a different amount, both matched. The kit now quotes the whole clause
+  and reads it only when it names a default, a termination or a fall in credit
+  standing, and is about this amount and this party.
+- **A record in another currency** matched, because the currency was dropped
+  when the record was read. The currency written before each amount is now a
+  term of its own, and the kernel decides it.
+- **A record with no terms** was reported as all matching.
+
+Every report now also gives the content address of the agreement and of the
+record file it checked. `tests/test_one_fact.py` keeps the method as a test.
+
+The held-out tests below were run on version 0.1.0 and earlier, before these
+fixes. None of the fixes changes a result on the filings those tests used,
+except one term that was Not stated and is now a Match.
 
 ## Status
 
