@@ -141,3 +141,49 @@ def body(agreement: Agreement) -> Flat:
     document is not the annex."""
     start, _ = start_of(agreement)
     return Flat(agreement, max(0, start - BEFORE_TITLE))
+
+
+# Words that follow a party's name in a heading and are not part of it: what
+# kind of body it is, or the capacity it acts in. A closed list. A name is
+# quoted up to these words, and a report shows them beside the name.
+AFTER_A_NAME = re.compile(
+    r"""[,;]?\s+(?:
+        established\s+(?:as|under|in)\b
+      | (?:duly\s+)?(?:organi[sz]ed|incorporated|formed|chartered)\s+(?:and\s+existing\s+)?(?:under|in|as)\b
+      | an?\s+(?:[A-Za-z.]+\s+){0,4}?(?:corporation|company|partnership|trust|bank|
+            association|society|division|branch|fund)\b
+      | not\s+(?:in\s+its\s+|in\s+their\s+)?individual(?:ly)?\b
+      | not\s+in\s+its\s+(?:own|personal)\b
+      | (?:but\s+)?solely\s+(?:as|in)\b
+      | acting\s+(?:in|as|through|solely|by|for|on)\b
+      | as\s+(?:trustee|agent|owner\s+trustee|indenture\s+trustee|securities\s+administrator|
+            supplemental\s+interest\s+trust\s+trustee|general\s+partner|investment\s+manager)\b
+      | by\s+(?=[A-Z])
+      | on\s+behalf\s+of\b
+      | in\s+its\s+capacity\b
+      | with\s+company\s+number\b
+    )""",
+    re.VERBOSE | re.IGNORECASE,
+)
+CLOSES_A_NAME = " \t\n\u00a0,;"
+
+
+def name_end(text: str, start: int, end: int) -> int:
+    """Where a name ends inside the words quoted for it: before any words
+    that describe the party, and before a comma that only ends the line."""
+    described = AFTER_A_NAME.search(text, start, end)
+    if described is not None and described.start() > start:
+        end = described.start()
+    while end > start and text[end - 1] in CLOSES_A_NAME:
+        end -= 1
+    return end
+
+
+def after_name(text: str, end: int, limit: int = 160) -> str:
+    """The words that describe a party straight after its name, if any."""
+    described = AFTER_A_NAME.match(text, end)
+    if described is None:
+        return ""
+    stop = re.compile('[(\u201c"]|\n\n').search(text, described.end())
+    words = text[end : stop.start() if stop else len(text)]
+    return " ".join(words.strip(CLOSES_A_NAME + ".").split())[:limit].rstrip(" ,;")

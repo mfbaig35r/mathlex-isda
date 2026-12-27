@@ -1,16 +1,19 @@
 """The development filings against fixtures/edgar-dev.json.
 
 The filings are fetched by scripts/fetch_edgar.py and are never committed, so
-these tests are skipped where they are absent. Everything not listed in
-EXPECTED is a Match. Each listed result is a known miss of the kit, or a real
-difference, with its reason.
+these tests are skipped where they are absent. What the kit makes of each one
+is recorded in fixtures/edgar-dev-results.json by scripts/dev_snapshot.py, and
+a change in any result fails here until that file is regenerated and its diff
+read.
 
-The fixture's status line says who checked the expected values, and when.
+These filings were in view while the kit was built, so this guards against
+regressions. It measures nothing: the held-out tests do that.
 """
 
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 from functools import cache
@@ -21,134 +24,27 @@ from conftest import planted, results
 
 from mathlex_isda import forms, read
 from mathlex_isda.check import check
-from mathlex_isda.record import Record, from_csv
+from mathlex_isda.record import Record
 from mathlex_isda.report import Report
 
 ROOT = Path(__file__).resolve().parents[1]
 FILINGS = Path(os.environ.get("MATHLEX_ISDA_FILINGS") or ROOT / ".samples" / "edgar")
 FIXTURE = json.loads((ROOT / "fixtures" / "edgar-dev.json").read_text(encoding="utf-8"))
+RECORDED = json.loads(
+    (ROOT / "fixtures" / "edgar-dev-results.json").read_text(encoding="utf-8")
+)
 ANNEXES = {annex["id"]: annex for annex in FIXTURE["annexes"]}
-
-NAMES_NOT_FOUND = {"party_a": "Not found", "party_b": "Not found"}
-NO_AMOUNTS = {
-    "threshold.party_a": "Not found",
-    "threshold.party_b": "Not found",
-    "mta.party_a": "Not found",
-    "mta.party_b": "Not found",
-}
-EXPECTED: dict[str, dict[str, str]] = {
-    "wells-hawaii-2025": {},
-    "wells-montana-2023": {},
-    # Two notification times, by kind of valuation: the places differ. Base
-    # currency is in Paragraph 13(m).
-    "falconx-pineapple-2025": {
-        "base_currency": "Not found",
-        "notification_time.party_a": "Ambiguous",
-        "notification_time.party_b": "Ambiguous",
-    },
-    "hsbc-accredited-2006": {},
-    "edf-summer-2018": {},
-    "jpm-winton-2017": {},
-    # The parties are "Bank" and "Counterparty", and nothing in the annex's
-    # heading says which is Party A.
-    "merrill-gold-2017": {
-        **NAMES_NOT_FOUND,
-        "mta.party_a": "Not found",
-        "mta.party_b": "Not found",
-    },
-    # A real difference: the filing names Party B with its capacity, "on
-    # behalf of each of its series ... severally but not jointly".
-    "cfsecured-corgi-2025": {"party_b": "Mismatch"},
-    # The threshold depends on a ratings table; the words are quoted.
-    "wachovia-2004": {"threshold.party_a": "Not read"},
-    # A real difference: Party B is named with its capacity as trustee.
-    "swissre-2007": {"party_b": "Mismatch"},
-    # Party A's threshold is "not applicable", recorded as other.
-    "paragraph13-2010": {"threshold.party_a": "Not read"},
-    "vm-annex-2017-a": {},
-    "vm-annex-2017-b": {},
-    # An annex inside a pooling agreement. A real difference: Party B is named
-    # as trustee. The amounts are also stated a second time, as zero.
-    "2005-1340071": {
-        "party_b": "Mismatch",
-        "threshold.party_a.zero_on_event": "Not stated",
-        "mta.party_a": "Ambiguous",
-        "mta.party_b": "Ambiguous",
-        "mta.party_b.zero_on_event": "Ambiguous",
-    },
-    "2004-1236071": {
-        "threshold.party_a": "Not found",
-        "threshold.party_b": "Not found",
-    },
-    "2005-1339264": {
-        "party_b": "Not found",
-        "threshold.party_a": "Not found",
-        "mta.party_a": "Not read",
-        "mta.party_b": "Not read",
-        "mta.party_a.zero_on_event": "Not stated",
-        "rounding.delivery.amount": "Not found",
-        "rounding.delivery.direction": "Not found",
-        "rounding.return.amount": "Not found",
-        "rounding.return.direction": "Not found",
-        "notification_time.party_a": "Not read",
-        "notification_time.party_b": "Not read",
-        "resolution_time": "Not read",
-    },
-    # The parties are "JPMorgan" and "Counterparty", with no Party A or B.
-    "2004-1282663": {"mta.party_a": "Not found", "mta.party_b": "Not found"},
-    "2007-1400900": {**NAMES_NOT_FOUND, "threshold.party_a.zero_on_event": "Ambiguous"},
-    # Party B is named as trustee in both headings, so no place matches.
-    "2006-1382799": {"party_b": "Ambiguous"},
-    "2008-1401467": {
-        "annex_date": "Not found",
-        "rounding.delivery.amount": "Not stated",
-        "rounding.return.amount": "Not stated",
-    },
-    # Party B's name runs over three lines, above a ruled line.
-    "2006-1381109": NAMES_NOT_FOUND,
-    "2007-1226006": {
-        **NAMES_NOT_FOUND,
-        "threshold.party_a.zero_on_event": "Not stated",
-        "threshold.party_b": "Not found",
-        "notification_time.party_a": "Not read",
-        "notification_time.party_b": "Not read",
-        "resolution_time": "Not read",
-    },
-    "2011-1524769": {
-        **NAMES_NOT_FOUND,
-        "threshold.party_a": "Not read",
-        "threshold.party_a.zero_on_event": "Not stated",
-    },
-    "2010-1059142": {
-        "threshold.party_a": "Not found",
-        "threshold.party_a.zero_on_event": "Not found",
-        "mta.party_a": "Not found",
-        "mta.party_a.zero_on_event": "Not found",
-        "rounding.delivery.amount": "Not found",
-        "rounding.delivery.direction": "Not found",
-        "rounding.return.amount": "Not found",
-        "rounding.return.direction": "Not found",
-    },
-    "2013-1202610": {
-        "threshold.party_a.zero_on_event": "Not found",
-        "mta.party_a.zero_on_event": "Not found",
-        "mta.party_b.zero_on_event": "Not found",
-    },
-    "2022-1767074": NO_AMOUNTS,
-    "2017-1227265": {},
-    "2026-1819994": {
-        "rounding.delivery.direction": "Not found",
-        "rounding.return.direction": "Not found",
-    },
-    # A blank form: the amounts are fill-in lines.
-    "2025-1654238": dict.fromkeys(NO_AMOUNTS, "Not stated"),
-    "2017-1209709": {},
-}
-# Exhibits recorded as neither form. The kit must refuse them, with one known
-# exception: an exhibit that prints the same 1994 annex twice was recorded as
-# "other" by the recording rule for more than one annex, and the kit reads it.
-OTHER = {"2014-1549785": None, "2025-72903": None, "2007-1376118": "csa-1994-ny"}
-CHECKED = [name for name in ANNEXES if name not in OTHER]
+# Exhibits the kit checks: it detects the form the fixture records.
+CHECKED = [
+    name
+    for name, annex in ANNEXES.items()
+    if annex["values"] and RECORDED[name]["form"] == annex["form"]
+]
+# Exhibits recorded as neither form that the kit reads as an annex all the
+# same. Each holds more than one annex, which the kit cannot yet tell.
+SEVERAL_ANNEXES = {"2007-1376118", "2007-1399477", "2007-1403779"}
+# An annex the kit does not recognise: an interim annex inside a confirmation.
+NOT_RECOGNISED = {"2008-1344632"}
 
 pytestmark = pytest.mark.skipif(
     not all((FILINGS / f"{name}.htm").exists() for name in ANNEXES),
@@ -156,9 +52,14 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def stated(name: str) -> Record:
-    rows = (f'{term},"{value}"' for term, value in ANNEXES[name]["values"].items())
-    return from_csv("\n".join(["term,value", *rows]) + "\n")
+def script(name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+dev_snapshot = script("dev_snapshot")
 
 
 @cache
@@ -169,18 +70,17 @@ def loaded(name: str) -> tuple[read.Agreement, str]:
 
 @cache
 def baseline(name: str) -> Report:
-    return check(loaded(name)[0], stated(name), loaded(name)[1])
+    return check(loaded(name)[0], dev_snapshot.stated(ANNEXES[name]), loaded(name)[1])
 
 
 def expected(name: str) -> dict[str, str]:
-    return {**dict.fromkeys(ANNEXES[name]["values"], "Match"), **EXPECTED[name]}
+    matched = dict.fromkeys(ANNEXES[name]["values"], "Match")
+    return {**matched, **RECORDED[name]["not_matched"]}
 
 
-def test_the_fixture_covers_every_filing_once():
-    assert set(EXPECTED) | set(OTHER) == set(ANNEXES)
-    assert not set(EXPECTED) & set(OTHER)
-    assert all(not stated(name).problems for name in CHECKED)
-    assert all(ANNEXES[name]["form"] == "other" for name in OTHER)
+def test_the_recorded_results_cover_every_filing():
+    assert set(RECORDED) == set(ANNEXES)
+    assert all(not dev_snapshot.stated(ANNEXES[name]).problems for name in CHECKED)
 
 
 @pytest.mark.parametrize("name", ANNEXES)
@@ -189,46 +89,43 @@ def test_the_file_is_the_one_the_fixture_was_read_from(name):
     assert f"sha256:{digest}" == ANNEXES[name]["sha256"]
 
 
-@pytest.mark.parametrize("name", CHECKED)
-def test_the_form_is_detected(name):
-    """Including an annex that sits inside another document."""
-    assert loaded(name)[1] == ANNEXES[name]["form"]
+@pytest.mark.parametrize("name", ANNEXES)
+def test_each_filing_gives_the_recorded_result(name):
+    assert dev_snapshot.result(ANNEXES[name], FILINGS) == RECORDED[name]
 
 
-@pytest.mark.parametrize("name", OTHER)
-def test_an_exhibit_of_another_form_is_refused(name):
-    agreement = read.read(FILINGS / f"{name}.htm")
-    if OTHER[name] is None:
-        with pytest.raises(forms.UnknownFormError):
-            forms.detect(agreement)
-    else:
-        assert forms.detect(agreement) == OTHER[name]
+def test_the_form_is_right_except_where_the_kit_is_known_to_fall_short():
+    wrong = {
+        name
+        for name, annex in ANNEXES.items()
+        if RECORDED[name]["form"]
+        != (None if annex["form"] == "other" else annex["form"])
+    }
+    assert wrong == SEVERAL_ANNEXES | NOT_RECOGNISED
+    assert all(RECORDED[name]["form"] == "csa-1994-ny" for name in SEVERAL_ANNEXES)
+    assert all(RECORDED[name]["form"] is None for name in NOT_RECOGNISED)
 
 
-@pytest.mark.parametrize("name", CHECKED)
-def test_each_filing_against_its_expected_values(name):
-    report = baseline(name)
-    assert results(report) == expected(name)
-    assert report.problems == ()
-
-
-def test_no_value_is_read_wrongly():
-    """Each Mismatch is a real difference: a party named with its capacity.
-    Every other miss is a miss."""
-    wrong = [
-        (name, finding.term)
-        for name in CHECKED
-        for finding in baseline(name).findings
-        if finding.result.value == "Mismatch"
+def test_no_value_is_read_wrongly_on_any_filing_the_kit_has_seen():
+    """A term the kit cannot settle is a miss of some kind, never a Mismatch
+    against a value a person confirmed."""
+    mismatched = [
+        (name, term)
+        for name in ANNEXES
+        for term, outcome in RECORDED[name]["not_matched"].items()
+        if outcome == "Mismatch"
     ]
-    assert wrong == [
-        ("cfsecured-corgi-2025", "party_b"),
-        ("swissre-2007", "party_b"),
-        ("2005-1340071", "party_b"),
-    ]
-    assert all(
-        baseline(name).findings[1].note == "differs: check the name"
-        for name, _ in wrong
+    assert mismatched == []
+
+
+def test_what_a_filing_adds_after_a_name_is_shown_beside_the_match():
+    notes = RECORDED["swissre-2007"]["notes"]["party_b"]
+    assert notes.startswith("the agreement adds: not in its individual capacity")
+    assert "party_b" not in RECORDED["swissre-2007"]["not_matched"]
+    described = RECORDED["2025-1690080"]["notes"]
+    assert described["party_a"] == (
+        "the agreement adds: established as a Limited Liability company under the "
+        "laws of Delaware"
     )
 
 
@@ -238,7 +135,7 @@ def test_a_planted_error_is_caught_on_every_term_that_matched(name):
     large, and one check of each is enough to show each error is caught. The
     samples and the invented annex plant one error at a time."""
     agreement, form = loaded(name)
-    values = stated(name).values
+    values = dev_snapshot.stated(ANNEXES[name]).values
     places = {f.term: f.quotes for f in baseline(name).findings}
     matched = [f.term for f in baseline(name).findings if f.result.value == "Match"]
     assert matched

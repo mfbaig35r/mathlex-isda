@@ -79,6 +79,11 @@ isda-extract AGREEMENT           draft a record from an agreement, marked unrevi
 | Not found | The kit could not locate the term in the agreement |
 | Not read | The kit located the term, but does not read its wording; the words are quoted |
 | Ambiguous | The agreement states the term in more than one place, and the places do not all match the record; each is shown |
+
+A party's name is checked as the name alone. Where the agreement goes on to
+describe the party or the capacity it acts in, the report shows those words
+beside the result: `party_b: Match (the agreement adds: not in its individual
+capacity but solely as trustee)`. Capitals do not count.
 | Not stated | The agreement refers to the term but sets no value |
 
 Four things hold for every report:
@@ -193,16 +198,24 @@ The full results, term by term, are in `fixtures/edgar-heldout-result.json`,
 
 ### The filings the kit has seen
 
-`fixtures/edgar-dev.json` holds the exhibits of the first two tests and eight
-others, 33 in all, with expected values confirmed by a person. On the 30 that
-are one of the two forms the kit reads 431 of 483 terms. That figure is not a
-measure: the kit's patterns were written with those filings in view.
+`fixtures/edgar-dev.json` holds the exhibits of all three tests and eight
+others, 53 in all, with expected values confirmed by a person. What the kit
+makes of each is recorded in `fixtures/edgar-dev-results.json`, and a test
+fails if any result changes. On these the kit reads 590 of 702 terms and reads
+none wrongly. That figure is not a measure: the kit's patterns were written
+with those filings in view.
 
 ### Not done
 
-- **Reading a party's name without the words around it.** This is the fault
-  the third test found.
-- **Telling when an exhibit holds more than one annex.**
+- **A fourth held-out test, for names.** After the third test the kit was
+  changed to end a party's name before the words that describe the party or
+  its capacity, and to show those words beside the name. Twenty more exhibits
+  have been chosen by rule (`fixtures/edgar-heldout-4.json`) and not opened.
+  Only the two party names are recorded for each. The result will be
+  published here.
+- **Telling when an exhibit holds more than one annex.** The kit reads such an
+  exhibit as one annex.
+- **Recognising an interim annex inside a trade confirmation.**
 - **Windows and Linux.** The tests have run on macOS only.
 
 ## Development

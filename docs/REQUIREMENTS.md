@@ -56,7 +56,8 @@ mathlex-isda/
     cli.py         isda-check, isda-extract
     package/finance.isda/   package.json, one definition per form, version 0.1.0
   tests/  fixtures/  docs/
-  scripts/         fetch_samples.py, fetch_edgar.py, dev_report.py, build_package.py,
+  scripts/         fetch_samples.py, fetch_edgar.py, dev_report.py, dev_snapshot.py,
+                   build_package.py,
                    select_heldout.py, heldout_prompt.py, held_out.py,
                    gate.sh (every CI check, on a clean copy)
   prototype/       the two starting scripts, kept for reference
@@ -293,7 +294,8 @@ Stop after each step, show the results and wait for approval.
 6. **Held-out test.** Run once, publish the numbers in the README, good or bad. The owner records the expected values in `fixtures/edgar-heldout.json` and fetches the files with `scripts/fetch_edgar.py --held-out`; then `scripts/held_out.py` runs the test. It refuses to run before the values are recorded, and refuses to run twice. **Run on 2026-12-26: 0 of 85 terms read wrongly (target at most 1%, met); 59 of 85 found and read, 69% (target at least 80%, missed).** The result is `fixtures/edgar-heldout-result.json`.
 7. **A second held-out test** (added 2026-12-26). The first set had five annexes, so one document moved the result by 16 points, and it is now spent. `scripts/select_heldout.py` chose 20 more by a fixed rule from search results alone (`fixtures/edgar-heldout-2.json`). The finder is improved on the 13 annexes already seen, and then measured once on the 20. The share of terms read is reported two ways, agreed beforehand: over every annex, and over the annexes whose form the kit recognised. **Run on 2026-12-26: 0 of 250 terms read wrongly (met); 118 of 250 found and read, 47% (missed); 118 of 157, 75%, on the 10 annexes whose form the kit recognised.** Four annexes could not be read because the kernel's HTML reader refuses a page with a repeated `id`. The result is `fixtures/edgar-heldout-2-result.json`.
 8. **A third held-out set** (chosen 2026-12-26). `fixtures/edgar-heldout-3.json`: 20 more annexes by the same rule, sharing no filer with anything seen. It measures the work done after the second test, starting with reading pages that repeat an `id` and recognising an annex inside a larger document. **Run on 2026-12-27: 175 of 219 terms found and read, 79.9% (target at least 80%, missed narrowly); 3 of 219 read wrongly, 1.4% (target at most 1%, missed). All three are party names quoted with the words or the comma that follow them.** A fourth mismatch is a party the filing names with its capacity. The result is `fixtures/edgar-heldout-3-result.json`.
-9. **Optional.** F7 to F10, in the order users ask.
+9. **A fourth held-out set, for names only** (chosen 2026-12-27). The third test found three party names read wrongly, each quoted with the words that follow it in the heading. `fixtures/edgar-heldout-4.json` holds 20 more exhibits by the same rule; only the two party names are recorded for each, because the change it measures is where a name ends.
+10. **Optional.** F7 to F10, in the order users ask.
 
 ## 10. Questions for the owner
 
@@ -302,7 +304,7 @@ Use the default if there is no answer.
 | Question | Default |
 | --- | --- |
 | Repository name and owner? | `mathlex-isda`, private until step 6 |
-| Must party names match exactly? | Yes, except for capitals: a name that differs only in capitals is a Match, noted "capitals differ" (decided 2026-12-26). Show any other near match as "differs: check the name" |
+| Must party names match exactly? | Yes, except for capitals: a name that differs only in capitals is a Match, noted "capitals differ" (decided 2026-12-26). A name ends before words that describe the party or the capacity it acts in, such as "a Delaware limited liability company" or "not in its individual capacity but solely as trustee"; the record gives the name alone, the result is a Match, and the report shows the added words (decided 2026-12-27; before that such a name was a Mismatch). Show any other near match as "differs: check the name" |
 | Who hand-checks the expected values? | The owner; the build stops at step 4 until done |
 | Fix the list-options bug in the kernel first? | No; use the workaround and file the issue |
 | Is the model finder wanted in version 1? | No |

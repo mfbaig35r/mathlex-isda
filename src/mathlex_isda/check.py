@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from mathlex_isda import bundle
-from mathlex_isda.find import Finder, Found
+from mathlex_isda.find import Finder, Found, after_name
 from mathlex_isda.find.patterns import PatternFinder
 from mathlex_isda.read import Agreement
 from mathlex_isda.record import Record
@@ -166,13 +166,17 @@ def _finding(
         result = Result.MATCH if all(matched) else Result.AMBIGUOUS
         return Finding(term_id, result, value, quotes, from_layer)
     result = Result.MATCH if matched[0] else Result.MISMATCH
-    note = ""
+    notes = []
     if term_id in NAMES:
         shown = bundle.normalized(quotes[0].text)
         if not matched[0] and _same_but_for_an_ending(value, shown):
-            note = "differs: check the name"
+            notes.append("differs: check the name")
         elif matched[0] and shown != bundle.normalized(value):
-            note = "capitals differ"
+            notes.append("capitals differ")
+        added = _after(located.found[0], agreement)
+        if added:
+            notes.append(f"the agreement adds: {added}")
+    note = "; ".join(notes)
     return Finding(term_id, result, value, quotes, from_layer, note)
 
 
@@ -194,6 +198,11 @@ def _decided(verdict: dict[str, Json]) -> dict[str, tuple[Result, bool]]:
         reasons = "; ".join(f"{f['code']}: {f['message']}" for f in faults)
         raise UnexpectedVerdictError(f"the kernel reported: {reasons}")
     return decided
+
+
+def _after(found: Found, agreement: Agreement) -> str:
+    """What the agreement says of a party straight after its name."""
+    return after_name(agreement.passages[found.passage].text, found.end)
 
 
 def _quote(found: Found, agreement: Agreement) -> Quote:

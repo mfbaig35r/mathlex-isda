@@ -322,9 +322,10 @@ def test_brackets_that_are_not_the_role_and_words_that_open_the_role():
     report = run(text_agreement(text[:start] + line + "\n\n" + text[end:]))
     assert finding(report, "party_a").result is Result.MATCH
     capacity = finding(report, "party_b")
-    assert (capacity.result, capacity.note) == (
-        Result.MISMATCH,
-        "differs: check the name",
+    assert capacity.result is Result.MATCH
+    assert capacity.quotes[0].text == B
+    assert capacity.note == (
+        "the agreement adds: not in its individual capacity but solely as trustee"
     )
     assert finding(report, "threshold.party_a").result is Result.MATCH
 
@@ -483,3 +484,76 @@ def test_a_ruled_line_is_never_a_name():
     )
     assert finding(report, "party_a").result is Result.NOT_FOUND
     assert finding(report, "party_b").result is Result.NOT_FOUND
+
+
+@pytest.mark.parametrize(
+    ("after", "added"),
+    [
+        (
+            ",\nestablished as a Limited Liability company under the laws of Delaware",
+            "established as a Limited Liability company under the laws of Delaware",
+        ),
+        (
+            ", a Delaware limited liability company",
+            "a Delaware limited liability company",
+        ),
+        (", a national banking association", "a national banking association"),
+        (
+            ", not individually, but solely as Trustee",
+            "not individually, but solely as Trustee",
+        ),
+        (
+            ", by Granite Bank National Association, not in its individual capacity",
+            "by Granite Bank National Association, not in its individual capacity",
+        ),
+        (
+            ", on behalf of each of its series, severally but not jointly",
+            "on behalf of each of its series, severally but not jointly",
+        ),
+        (
+            ", acting in respect of the Slate Fund",
+            "acting in respect of the Slate Fund",
+        ),
+        (" organized under the laws of England", "organized under the laws of England"),
+    ],
+)
+def test_a_name_ends_before_the_words_that_describe_the_party(after, added):
+    for lines in (
+        ["between", A + after, ROLE_A, "and", B + after, ROLE_B],
+        [f"between {A}{after} {ROLE_A} and {B}{after} {ROLE_B}"],
+    ):
+        report = run(heading(*lines))
+        for term, name in (("party_a", A), ("party_b", B)):
+            found = finding(report, term)
+            assert (found.result, found.quotes[0].text) == (Result.MATCH, name)
+            assert found.note == f"the agreement adds: {added}"
+        wrong = run(heading(*lines), party_a="Harbor Bank", party_b="Quarry Fund LLP")
+        assert finding(wrong, "party_a").result is Result.MISMATCH
+        assert finding(wrong, "party_b").result is Result.MISMATCH
+
+
+def test_a_comma_inside_a_name_stays_and_one_that_ends_its_line_goes():
+    report = run(heading("between", A + ",", ROLE_A, "and", B + ",", ROLE_B))
+    for term, name in (("party_a", A), ("party_b", B)):
+        found = finding(report, term)
+        assert (found.result, found.quotes[0].text, found.note) == (
+            Result.MATCH,
+            name,
+            "",
+        )
+    assert "," in finding(report, "party_a").quotes[0].text
+
+
+def test_a_joining_word_on_the_names_own_line_is_not_part_of_the_name():
+    report = run(heading("between", A, ROLE_A, f"and {B}", ROLE_B))
+    found = finding(report, "party_b")
+    assert (found.result, found.quotes[0].text) == (Result.MATCH, B)
+
+
+def test_words_after_a_name_that_the_kit_does_not_know_stay_in_the_quote():
+    """The list of describing words is closed. Others are quoted with the
+    name, so the term is a Mismatch for a person to look at, as before."""
+    lines = ["between", f"{A}, formerly known as Pier Bank", ROLE_A, "and", B, ROLE_B]
+    found = finding(run(heading(*lines)), "party_a")
+    assert (found.result, found.note) == (Result.MISMATCH, "differs: check the name")
+    assert found.quotes[0].text == f"{A}, formerly known as Pier Bank"

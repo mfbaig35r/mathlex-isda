@@ -78,17 +78,62 @@ Part 3. A short list of anything you were unsure about, most uncertain first.
 """
 
 
+NAMES_ONLY = """\
+You are helping me record the names of the parties to ISDA Credit Support Annexes, for a test. Read each filing below and record what the annex's own heading says. Do not guess. If something is unclear or not stated, leave it out and say so in the notes.
+
+THE FILINGS
+
+{filings}
+
+If you cannot open a link, say which, skip it and continue with the next. I will upload the skipped ones afterwards. Do not work from memory or from a summary.
+
+STEP 1: THE FORM
+
+For each filing set "form" to one of:
+- "csa-1994-ny": the 1994 ISDA Credit Support Annex, New York law (security interest; parties are Pledgor and Secured Party).
+- "csa-2016-vm-ny": the 2016 Credit Support Annex for Variation Margin (VM), New York law.
+- "other": anything else, such as an English law annex, a Credit Support Deed, an initial margin document, or an exhibit that contains no credit support annex. For "other", record no values and explain in the notes.
+
+An exhibit may be a larger document with an annex inside it. If it contains one complete annex of one of the two forms, record that annex. If it contains more than one annex, set "form" to "other" and say so in the notes.
+
+STEP 2: THE TWO NAMES
+
+Record only "party_a" and "party_b": the party the annex calls Party A and the party it calls Party B.
+
+1. Give the legal entity's name exactly as the annex's heading gives it, including endings such as "LLC", "N.A." or "L.P.". Capitals do not matter.
+2. The name is the name only. Leave out words that describe the party or say in what capacity it acts, and put those words in the notes, quoted exactly. Examples of words to leave out: ", a Delaware limited liability company"; ", established as a company under the laws of England"; ", not in its individual capacity but solely as trustee for ..."; ", acting through its New York branch"; ", on behalf of each of its series".
+3. Keep a comma that is part of the name, as in "Wells Fargo Bank, N.A.". Leave out a comma that only ends the line.
+4. If the annex names its parties another way, such as "Bank" and "Counterparty", and does not say which is Party A, leave both names out and say so.
+5. If a party is a blank, a placeholder or a line to fill in, leave it out.
+6. If the annex has more than one Party A or Party B, leave that one out and give all the names in the notes.
+7. Never take a name from another document, from the filer's name, or from a signature block that the heading does not match.
+
+WHAT TO RETURN
+
+Part 1. One JSON object, in a code block and also as a downloadable file, keyed by the ids above, each with exactly this shape:
+
+  "{first}": {{"form": "...", "values": {{"party_a": "...", "party_b": "..."}}, "notes": ["..."]}}
+
+Part 2. For each filing, the whole heading line or lines that name each party, quoted word for word, so that I can see where the name ends and what follows it.
+
+Part 3. A short list of anything you were unsure about, most uncertain first.
+"""
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         sys.stderr.write("usage: heldout_prompt.py heldout-N\n")
         return 2
     path = ROOT / "fixtures" / f"edgar-{sys.argv[1]}.json"
-    annexes = json.loads(path.read_text(encoding="utf-8"))["annexes"]
+    fixture = json.loads(path.read_text(encoding="utf-8"))
+    annexes = fixture["annexes"]
+    # A set that measures names only says so in its fixture.
+    prompt = NAMES_ONLY if "measures" in fixture else RULES
     filings = "\n".join(
         f"{number}. {annex['id']}\n   {annex['url']}"
         for number, annex in enumerate(annexes, start=1)
     )
-    sys.stdout.write(RULES.format(filings=filings, first=annexes[0]["id"]))
+    sys.stdout.write(prompt.format(filings=filings, first=annexes[0]["id"]))
     return 0
 
 

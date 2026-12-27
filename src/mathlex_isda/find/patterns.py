@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Iterator
 
-from mathlex_isda.find import Flat, Found
+from mathlex_isda.find import Flat, Found, name_end
 from mathlex_isda.find import body as body_of
 from mathlex_isda.find import headings as headings_of
 from mathlex_isda.read import Agreement
@@ -433,6 +433,7 @@ JOINER = re.compile(r"[.\u2026_\s]*(?:and|between)[.\u2026_\s]*", re.I)
 OPENS_THE_LIST = re.compile(r"(?:.*\s)?between:?", re.I | re.S)
 ASIDE = re.compile(r"\(.*\)", re.S)
 NAME_LENGTH = 200
+LEADING_JOINER = re.compile(r"(?:and|between)\s+", re.I)
 
 
 def _is_name(text: str) -> bool:
@@ -493,13 +494,23 @@ def names_on_their_own_lines(flat: Flat) -> dict[str, int]:
     return found
 
 
+def name_found(flat: Flat, start: int, end: int) -> Found | None:
+    """A name inside the words matched for it, as a place in one passage."""
+    place = trimmed(flat, start, end)
+    if place is None:
+        return None
+    text = next(text for index, text in flat.passages if index == place.passage)
+    stop = name_end(text, place.start, place.end)
+    return Found(place.passage, place.start, stop) if stop > place.start else None
+
+
 def names_in(flat: Flat, party: str) -> Iterator[Found | None]:
     """A party's name in one heading."""
     for pattern in (NAME_THEN_ROLE, NAMES_THEN_ROLES):
         matches = list(pattern.finditer(flat.text))
         for match in matches:
             if not LEADERS.search(match.group("party_a") + match.group("party_b")):
-                yield trimmed(flat, *match.span(party))
+                yield name_found(flat, *match.span(party))
         if matches:
             return
     line = names_on_their_own_lines(flat).get(PARTIES[party])
@@ -507,7 +518,11 @@ def names_in(flat: Flat, party: str) -> Iterator[Found | None]:
         index, text = flat.passages[line]
         stripped = text.strip()
         start = text.index(stripped)
-        yield Found(index, start, start + len(stripped))
+        # The joining word may share the name's line: "and QUARRY FUND LP".
+        joined = LEADING_JOINER.match(text, start)
+        begin = joined.end() if joined else start
+        stop = name_end(text, begin, start + len(stripped))
+        yield Found(index, begin, stop) if stop > begin else None
 
 
 def party_name(party: str) -> Find:
