@@ -1,5 +1,5 @@
 {
-  "status": "DRAFTED, NOT CONFIRMED. The values were drafted by an AI model from the filings on 2026-12-27. The kit must not be run on these annexes until a person has checked them and changed this line to begin with RECORDED, saying who and when.",
+  "status": "RECORDED by Fahad Baig on 2026-12-27. The values were drafted by an AI model from the filings; he confirmed them before the kit was run on these annexes, with one change noted on 2007-1382129. Agreed before the run: a Mismatch on a party's name where the filing adds the party's capacity is a real difference, not a wrong reading; any other Mismatch is looked at one by one.",
   "chosen_by": "scripts/select_heldout.py from 1346 search results for \"Elections and Variables\" \"Credit Support Annex\", filed 2001-01-01 to 2026-12-01. The rule is in that script.",
   "annexes": [
     {
@@ -118,7 +118,6 @@
         "party_a": "Credit Suisse International",
         "party_b": "U.S. Bank National Association",
         "annex_date": "2006-12-21",
-        "threshold.party_a": "ratings_table",
         "threshold.party_a.zero_on_event": "true",
         "threshold.party_b": "infinity",
         "mta.party_a": "250000",
@@ -136,7 +135,8 @@
       },
       "notes": [
         "B acts as trustee for the CMALT Series 2006-A7 trust. Security-interest paragraph 13. No master date, heading law, Base Currency or MTA reset.",
-        "Applied rule 5 to a prose ratings test. A’s threshold is infinite unless all three agencies rate its long-term credit below A or equivalent, when it is zero. No literal table. Resolution is next Local Business Day."
+        "Applied rule 5 to a prose ratings test. A’s threshold is infinite unless all three agencies rate its long-term credit below A or equivalent, when it is zero. No literal table. Resolution is next Local Business Day.",
+        "threshold.party_a was drafted as ratings_table and removed before the test, on the owner's confirmation: the rule is prose with no table, and the second held-out set left such thresholds out and kept only the zero flag."
       ]
     },
     {
