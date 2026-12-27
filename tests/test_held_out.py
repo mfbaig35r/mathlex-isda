@@ -86,8 +86,32 @@ def test_the_real_test_has_run_once_and_its_result_is_kept():
     assert summary["terms"] == recorded_terms == 85
     assert (summary["found_and_read"], summary["mismatches_to_review"]) == (59, 0)
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "0 of 85 (0%)" in readme
+    assert "0 of 85" in readme
     assert "59 of 85 (69%)" in readme
+
+
+def test_the_second_test_has_run_once_and_its_result_is_kept():
+    result = json.loads((ROOT / "fixtures" / "edgar-heldout-2-result.json").read_text())
+    assert SECOND["status"].startswith("RECORDED")
+    assert result["fixture_status"] == SECOND["status"]
+    summary = result["summary"]
+    assert (
+        summary["terms"]
+        == sum(len(annex["values"]) for annex in SECOND["annexes"])
+        == 250
+    )
+    assert (summary["found_and_read"], summary["mismatches_to_review"]) == (118, 0)
+    assert summary["recognised"] == {
+        "terms": 157,
+        "found_and_read": 118,
+        "percent": 75.2,
+    }
+    unreadable = [annex for annex in result["annexes"] if annex.get("unreadable")]
+    assert sum(len(annex["results"]) for annex in unreadable) == 60
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "0 of 250" in readme
+    assert "118 of 250 (47%)" in readme
+    assert "118 of\n  157 terms (75%)" in readme
 
 
 def test_the_test_refuses_an_annex_with_no_form_or_no_values(tmp_path: Path):

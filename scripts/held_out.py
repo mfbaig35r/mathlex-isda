@@ -66,12 +66,18 @@ def one(annex: dict, filings: Path) -> dict:
     """One annex's result: each term's outcome, or why it could not be checked."""
     lines = ["term,value", *(f'{t},"{v}"' for t, v in annex["values"].items())]
     stated = from_csv("\n".join(lines) + "\n")
-    agreement = read.read(filings / f"{annex['id']}.htm")
+    outcome = {"id": annex["id"], "form": annex["form"], "detected": None}
+    try:
+        agreement = read.read(filings / f"{annex['id']}.htm")
+    except read.UnreadableError as problem:
+        # The kit cannot read the file at all: every recorded term is a miss.
+        missed = dict.fromkeys(stated.values, "Not found")
+        return outcome | {"results": missed, "unreadable": str(problem)}
     try:
         detected: str | None = forms.detect(agreement)
     except forms.UnknownFormError:
         detected = None
-    outcome = {"id": annex["id"], "form": annex["form"], "detected": detected}
+    outcome["detected"] = detected
     if annex["form"] == "other" or detected != annex["form"]:
         # Refused, or read as the wrong form: every recorded term is a miss.
         return outcome | {"results": dict.fromkeys(stated.values, "Not found")}
