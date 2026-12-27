@@ -1,5 +1,5 @@
 {
-  "status": "DRAFTED, NOT CONFIRMED. The values were drafted by an AI model from the filings on 2026-12-26. The kit must not be run on these annexes until a person has checked them and changed this line to begin with RECORDED, saying who and when.",
+  "status": "RECORDED by Fahad Baig on 2026-12-26. The values were drafted by an AI model from the filings; he checked them and confirmed all 250 before the kit was run on these annexes. Agreed before the run: a Mismatch on a party's name where the filing adds the party's capacity is a real difference, not a wrong reading; any other Mismatch is looked at one by one.",
   "chosen_by": "scripts/select_heldout.py from 1346 search results for \"Elections and Variables\" \"Credit Support Annex\", filed 2001-01-01 to 2026-12-01. The rule is in that script.",
   "annexes": [
     {
