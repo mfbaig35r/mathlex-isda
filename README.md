@@ -219,6 +219,20 @@ notification_time.party_a.city,USNY
 
 ## Changes
 
+**0.2.1** acts on the first real session with an assistant.
+
+- **A report says which terms were not checked.** A check covers only the
+  terms the record states. The report, and the server, now list the terms of
+  the form the record leaves out.
+- **Not stated says which kind.** An optional clause the agreement does not
+  have is a different thing from a blank where a value belongs. A note now
+  says which.
+- **A mismatch on a date or a time says which parts differ**, such as "differs
+  in: a.m. or p.m.". The result is still a Mismatch.
+- **The server explains more.** It says what each of the kernel's levels
+  means, shows a folder's files by their names within the folder, groups the
+  pairs that could not run by reason, and gives a PDF's type as PDF.
+
 **0.2.0** adds the server for assistants, described above. The commands are
 unchanged but for one thing: `--batch` no longer picks between two agreements
 of the same name. It reports the name as could not run.

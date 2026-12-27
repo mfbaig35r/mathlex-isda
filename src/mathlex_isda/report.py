@@ -74,6 +74,9 @@ class Report:
     # given (a PDF, not its text), and the record file.
     agreement: str = ""
     record: str = ""
+    # Terms the kit checks on this form that the record does not state. They
+    # were not checked, and a report must not hide that.
+    not_in_record: tuple[str, ...] = ()
 
     @property
     def all_match(self) -> bool:
@@ -104,6 +107,13 @@ def render(report: Report) -> str:
             else f"    agreement: nothing stated ({quote.location})"
             for quote in finding.quotes
         )
+    if report.not_in_record:
+        lines += [
+            "",
+            "Not checked, because the record does not state them: "
+            + ", ".join(report.not_in_record)
+            + ".",
+        ]
     if report.problems:
         lines += ["", "About the record:"]
         lines.extend(f"  - {problem}" for problem in report.problems)
@@ -128,6 +138,7 @@ def as_json(report: Report) -> str:
         "record": report.record,
         "counts": report.counts(),
         "problems": list(report.problems),
+        "not_in_record": list(report.not_in_record),
         "findings": [
             {
                 "term": finding.term,

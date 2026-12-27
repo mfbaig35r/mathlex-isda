@@ -251,3 +251,55 @@ def test_a_report_names_the_files_it_checked(tmp_path: Path, capsys):
     text = capsys.readouterr().out
     assert f"Agreement: {reports[0]['agreement']}" in text
     assert f"Record: {reports[0]['record']}" in text
+
+
+# --------------------------------------------------------------------------
+# Notes that help a person rank what they are shown
+# --------------------------------------------------------------------------
+
+
+def test_a_mismatch_checked_in_parts_says_which_parts_differ():
+    """One wrong value twelve hours off, one more than a year off: both are a
+    Mismatch, and each says where the difference is."""
+    report = run(annex(), notification_time__party_a="01:00", annex_date="2025-07-12")
+    time = finding(report, "notification_time.party_a")
+    assert (time.result, time.note) == (Result.MISMATCH, "differs in: a.m. or p.m.")
+    date = finding(report, "annex_date")
+    assert (date.result, date.note) == (Result.MISMATCH, "differs in: year, month")
+    # A term checked as one value has no parts to name.
+    assert finding(run(annex(), mta__party_a="1"), "mta.party_a").note == ""
+
+
+def test_not_stated_says_whether_a_clause_is_absent_or_a_value_is_blank():
+    report = run(
+        annex(mta_a="$ ............", threshold_a="5,000,000"),
+        mta__party_a__zero_on_event="false",
+    )
+    blank = finding(report, "mta.party_a")
+    assert (blank.result, blank.note) == (
+        Result.NOT_STATED,
+        "the agreement leaves this blank",
+    )
+    clause = finding(report, "mta.party_a.zero_on_event")
+    assert clause.result is Result.NOT_STATED
+    assert clause.note == "the agreement has no such clause for this party"
+    currency = finding(report, "threshold.party_a.currency")
+    assert currency.result is Result.NOT_STATED
+    assert currency.note == "the amount is written with no currency beside it"
+
+
+def test_a_report_names_the_terms_the_record_does_not_state(tmp_path: Path, capsys):
+    report = run(annex())
+    assert "threshold.party_b.currency" in report.not_in_record
+    assert not set(report.not_in_record) & set(RECORD)
+    agreement, stated = tmp_path / "annex.txt", tmp_path / "record.csv"
+    agreement.write_text(annex_text(), encoding="utf-8")
+    stated.write_text("term,value\nbase_currency,USD\n", encoding="utf-8")
+    assert main([str(agreement), str(stated)]) == 0
+    text = capsys.readouterr().out
+    (line,) = [row for row in text.splitlines() if row.startswith("Not checked")]
+    assert line.startswith("Not checked, because the record does not state them: ")
+    assert "annex_date, master_date, governing_law" in line
+    assert "base_currency" not in line
+    assert main([str(agreement), str(stated), "--json"]) == 0
+    assert "party_a" in json.loads(capsys.readouterr().out)["not_in_record"]

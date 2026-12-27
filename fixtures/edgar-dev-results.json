@@ -142,7 +142,8 @@
       "resolution_time": "Not read"
     },
     "notes": {
-      "party_a": "capitals differ"
+      "party_a": "capitals differ",
+      "mta.party_a.zero_on_event": "the agreement has no such clause for this party"
     }
   },
   "2004-1282663": {
@@ -181,7 +182,9 @@
     },
     "notes": {
       "party_a": "capitals differ",
-      "party_b": "capitals differ"
+      "party_b": "capitals differ",
+      "rounding.delivery.amount": "the agreement leaves this blank",
+      "rounding.return.amount": "the agreement leaves this blank"
     }
   },
   "2006-1381109": {
@@ -203,7 +206,9 @@
       "notification_time.party_b": "Not read",
       "resolution_time": "Not read"
     },
-    "notes": {}
+    "notes": {
+      "threshold.party_a.zero_on_event": "the agreement has no such clause for this party"
+    }
   },
   "2011-1524769": {
     "form": "csa-1994-ny",
@@ -213,7 +218,9 @@
       "threshold.party_a": "Not read",
       "threshold.party_a.zero_on_event": "Not stated"
     },
-    "notes": {}
+    "notes": {
+      "threshold.party_a.zero_on_event": "the agreement has no such clause for this party"
+    }
   },
   "2010-1059142": {
     "form": "csa-1994-ny",
@@ -276,7 +283,12 @@
       "mta.party_a": "Not stated",
       "mta.party_b": "Not stated"
     },
-    "notes": {}
+    "notes": {
+      "threshold.party_a": "the agreement leaves this blank",
+      "threshold.party_b": "the agreement leaves this blank",
+      "mta.party_a": "the agreement leaves this blank",
+      "mta.party_b": "the agreement leaves this blank"
+    }
   },
   "2025-72903": {
     "form": null,
@@ -304,7 +316,8 @@
     },
     "notes": {
       "party_a": "capitals differ",
-      "party_b": "capitals differ"
+      "party_b": "capitals differ",
+      "mta.party_a.zero_on_event": "the agreement has no such clause for this party"
     }
   },
   "2004-1307448": {
@@ -393,7 +406,9 @@
     },
     "notes": {
       "party_a": "capitals differ",
-      "party_b": "capitals differ"
+      "party_b": "capitals differ",
+      "threshold.party_a.zero_on_event": "the agreement has no such clause for this party",
+      "mta.party_a.zero_on_event": "the agreement has no such clause for this party"
     }
   },
   "2010-1434804": {

@@ -27,6 +27,8 @@ TEXT_LAYER = "text_layer"
 # Space the kernel's normalizations do not fold. Words holding any are not read.
 ODD_SPACE = re.compile(r"[^\S \t\n\u00a0]")
 NAMES = ("party_a", "party_b")
+# How the parts a term is checked in are named to a person.
+PART_NAMES = {"meridiem": "a.m. or p.m.", "hour24": "hour"}
 
 
 class UnexpectedVerdictError(Exception):
@@ -94,6 +96,11 @@ def check(
         findings,
         tuple(problems),
         address,
+        not_in_record=tuple(
+            term.id
+            for term in TERMS.values()
+            if form in term.forms and term.id not in record.values
+        ),
         agreement=original or canonical.content_address(agreement.data),
         record=record.source,
     )
@@ -163,7 +170,9 @@ def _finding(
 ) -> Finding:
     quotes = tuple(_quote(found, agreement) for found in located.found)
     if located.result is not None:
-        return Finding(term_id, located.result, value, quotes)
+        unstated = located.result is Result.NOT_STATED
+        note = _unstated(term_id) if unstated else ""
+        return Finding(term_id, located.result, value, quotes, note=note)
     parts = [
         [decided[number][citation.claim_id] for citation in citations]
         for number, citations in enumerate(located.candidates)
@@ -177,6 +186,17 @@ def _finding(
         return Finding(term_id, result, value, quotes, from_layer)
     result = Result.MATCH if matched[0] else Result.MISMATCH
     notes = []
+    if not matched[0] and len(parts[0]) > 1:
+        # A term checked in parts: say which parts differ, and no more.
+        differing = [
+            PART_NAMES.get(part, part)
+            for citation, (decision, _) in zip(
+                located.candidates[0], parts[0], strict=True
+            )
+            if decision is not Result.MATCH
+            for part in [citation.claim_id.removeprefix(f"{term_id}.")]
+        ]
+        notes.append(f"differs in: {', '.join(differing)}")
     if term_id in NAMES:
         shown = bundle.normalized(quotes[0].text)
         if not matched[0] and _same_but_for_an_ending(value, shown):
@@ -208,6 +228,16 @@ def _decided(verdict: dict[str, Json]) -> dict[str, tuple[Result, bool]]:
         reasons = "; ".join(f"{f['code']}: {f['message']}" for f in faults)
         raise UnexpectedVerdictError(f"the kernel reported: {reasons}")
     return decided
+
+
+def _unstated(term_id: str) -> str:
+    """Why a term is Not stated. An optional clause the agreement does not
+    have is a different thing from a blank where a value belongs."""
+    if term_id.endswith(".zero_on_event"):
+        return "the agreement has no such clause for this party"
+    if term_id.endswith(".currency"):
+        return "the amount is written with no currency beside it"
+    return "the agreement leaves this blank"
 
 
 def _after(found: Found, agreement: Agreement) -> str:

@@ -49,6 +49,16 @@ CONTEXT = 300
 PAGE = 40
 MOST_PAIRS = 200
 FORMATS = {"text": "report.txt", "json": "run.json"}
+# What the kernel's level for a claim means, in a line. A failed comparison is
+# Open: the kernel decided it, and did not accept it.
+LEVELS = {
+    "Matched": "the kernel found the record's value in the agreement's own file",
+    "Assumed": "the record's value agrees with the quote, but the quote rests on "
+    "something the kernel cannot check itself, named in capped_by",
+    "Attested": "the claim rests on a person's recorded statement",
+    "Open": "the kernel did not accept this claim; failures says why. For a "
+    "Mismatch this is a decision that the two differ, not a term left undecided",
+}
 LOCATIONS = (
     "A location counts paragraphs and characters of the text the kit read. "
     '"body p 2" is the third paragraph, counting from 0, not a page.'
@@ -98,7 +108,7 @@ class Workspace:
             "agreement": {
                 "name": path.name,
                 "address": look.address,
-                "media_type": look.media_type,
+                "media_type": _media_type(path, look.media_type),
                 "read_from": look.read_from,
             },
             "readable": True,
@@ -127,7 +137,8 @@ class Workspace:
             saved_before = home.exists()
             if not saved_before:
                 names = (agreement_path.name, _shown(record, record_path))
-                document = _document(run_id, checked, names, form, scratch)
+                media_type = _media_type(agreement_path, checked.agreement.media_type)
+                document = _document(run_id, checked, names, media_type, form, scratch)
                 _write(scratch / FORMATS["json"], document)
                 heading = f"Run: {run_id}\nKit: {KIT}\n"
                 _save(scratch / FORMATS["text"], heading + render(found))
@@ -250,9 +261,13 @@ class Workspace:
                 f"{len(asked)} pairs is more than the {MOST_PAIRS} one call checks"
             )
         items = []
-        for item in asked:
+        for pair in asked:
+            # A folder's files are checked by their full paths and shown by
+            # their names within the folder.
+            item = {key: value for key, value in pair.items() if key != "shown"}
+            item |= pair.get("shown", {})
             try:
-                summary = self.check(item["agreement"], item["record"], form)
+                summary = self.check(pair["agreement"], pair["record"], form)
             except (CannotRunError, RefusedError) as problem:
                 items.append({**item, "could_not_run": str(problem)})
                 continue
@@ -264,7 +279,8 @@ class Workspace:
                     "counts": summary["counts"],
                     "all_match": summary["all_match"],
                     "to_review": len(summary["to_review"]),
-                    "record_problems": len(summary["record_problems"]),
+                    "not_in_record": summary["not_in_record"],
+                    "record_problems": summary["record_problems"],
                     "agreement_address": summary["agreement"]["address"],
                 }
             )
@@ -277,8 +293,18 @@ class Workspace:
             )
             for result, count in item["counts"].items():
                 counts[result] = counts.get(result, 0) + count
+        reasons: dict[str, list[str]] = {}
+        for item in items:
+            if "could_not_run" in item:
+                # The reason without the file's own name before it, so the
+                # same reason groups.
+                reason = item["could_not_run"].split(": ", 1)[-1]
+                reasons.setdefault(reason, []).append(item["id"])
         return {
             "items": items,
+            "could_not_run_by_reason": [
+                {"reason": reason, "ids": ids} for reason, ids in reasons.items()
+            ],
             **outside,
             "totals": {
                 "all match": sum(item["all_match"] for item in ran),
@@ -411,6 +437,7 @@ class Workspace:
                 "id": name(stated.with_suffix("")),
                 "agreement": str(agreement),
                 "record": str(stated),
+                "shown": {"agreement": name(agreement), "record": name(stated)},
             }
             for agreement, stated in paired.pairs
             if not ours(stated)
@@ -439,6 +466,7 @@ def _document(
     run_id: str,
     checked: app.Checked,
     names: tuple[str, str],
+    media_type: str,
     form: str | None,
     home: Path,
 ) -> Json:
@@ -498,7 +526,7 @@ def _document(
         "agreement": {
             "name": names[0],
             "address": found.agreement,
-            "media_type": agreement.media_type,
+            "media_type": media_type,
             "read_from": agreement.layer.called if agreement.layer else "",
         },
         "record": {
@@ -509,13 +537,7 @@ def _document(
         "bundle": found.bundle,
         "counts": found.counts(),
         "all_match": found.all_match,
-        # Terms the kit checks on this form that the record does not state.
-        # They were not checked, and a run must not hide that.
-        "not_in_record": [
-            term.id
-            for term in TERMS.values()
-            if found.form in term.forms and term.id not in checked.stated.values
-        ],
+        "not_in_record": list(found.not_in_record),
         "findings": findings,
     }
 
@@ -536,6 +558,7 @@ def _claim(certificate: Json) -> Json:
     return {
         "claim": certificate["claim"],
         "kernel_level": certificate["level"],
+        "kernel_level_means": LEVELS.get(certificate["level"], ""),
         "capped_by": certificate["capped_by"],
         "record_value": certificate["value"],
         "document_text": evidence["quote"],
@@ -601,7 +624,7 @@ def _limits(finding: Json) -> list[str]:
             "A result on a party's name is about the name only. The capacity "
             "in which the party acts is not checked."
         )
-    if term.endswith(".zero_on_event"):
+    if term.endswith(".zero_on_event") and any(p["claims"] for p in finding["places"]):
         limits.append(
             "The kernel is shown the words that take the amount to zero. That "
             "the clause is about this amount, this party and a default, a "
@@ -627,6 +650,11 @@ def _known(form: str | None) -> None:
         raise RefusedError(
             f"not a form the kit reads: {form}. Forms: {', '.join(FORMS)}"
         )
+
+
+def _media_type(path: Path, read_as: str) -> str:
+    """The type of the file given. A PDF is read as its text, but it is a PDF."""
+    return "application/pdf" if path.suffix.lower() == ".pdf" else read_as
 
 
 def _shown(record: str, path: Path) -> str:

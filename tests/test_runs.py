@@ -191,6 +191,10 @@ def test_a_failed_comparison_names_each_side_for_its_file(workspace, files):
     assert month["failures"][0]["record_gives"] == {"record_value": "7"}
     assert day["failures"] == []
     assert year["kernel_level"] == "Open"
+    assert "not a term left undecided" in year["kernel_level_means"]
+    assert "agrees with the quote" not in day["kernel_level_means"]
+    assert day["kernel_level_means"].startswith("the kernel found the record's value")
+    assert evidence["note"] == "differs in: year, month"
 
 
 def test_a_term_the_kernel_never_decided_has_no_claims_and_says_so(workspace, files):
@@ -202,7 +206,9 @@ def test_a_term_the_kernel_never_decided_has_no_claims_and_says_so(workspace, fi
     assert "on the first anniversary" in place["document_text"]
     assert place["claims"] == []
     assert place["bundle"] is None
-    assert evidence["limits"][0].startswith("No claim went to the kernel for this term")
+    # One limit, and it does not also speak of what the kernel was shown.
+    (limit,) = evidence["limits"]
+    assert limit.startswith("No claim went to the kernel for this term")
 
 
 def test_limits_say_what_the_evidence_does_not_show(workspace):
@@ -349,6 +355,17 @@ def test_a_folder_is_paired_by_name_and_every_file_is_accounted_for(workspace, f
     assert items["good/annex"]["all_match"] is True
     assert items["wrong/annex"]["counts"]["Mismatch"] == 1
     assert items["wrong/annex"]["to_review"] == 1
+    # Files are shown by their names within the folder, not by full paths.
+    assert items["good/annex"]["agreement"] == "good/annex.txt"
+    assert items["good/annex"]["record"] == "good/annex.csv"
+    assert items["good/annex"]["record_problems"] == []
+    assert "mta.party_a.zero_on_event" in items["good/annex"]["not_in_record"]
+    assert book["could_not_run_by_reason"] == [
+        {
+            "reason": "the record states no term the kit checks on this form",
+            "ids": ["empty/annex"],
+        }
+    ]
     assert "states no term the kit checks" in items["empty/annex"]["could_not_run"]
     assert book["not_paired"] == [
         {"name": "two", "reason": "more than one agreement has this name"}
@@ -444,6 +461,7 @@ def test_the_demonstration_on_public_sample_02(samples, tmp_path):
     checked = workspace.check(f"{name}.pdf", f"{name}.json")
     assert checked["form"] == "csa-2016-vm-ny"
     assert checked["agreement"]["read_from"] == "PDF text"
+    assert checked["agreement"]["media_type"] == "application/pdf"
     assert checked["counts"] == {"Match": 20, "Mismatch": 1, "Not stated": 2}
     date = workspace.evidence(checked["run"], "annex_date")
     assert date["record_value"] == "2024-06-10"
@@ -454,7 +472,17 @@ def test_the_demonstration_on_public_sample_02(samples, tmp_path):
     assert checked["not_in_record"] == ["master_date"]
     assert workspace.findings(checked["run"])["not_in_record"] == ["master_date"]
     unresolved = workspace.findings(checked["run"], unresolved=True)
-    assert [f["finding"] for f in unresolved["findings"]] == [
-        "mta.party_a.zero_on_event",
-        "mta.party_b.zero_on_event",
+    assert [(f["finding"], f["note"]) for f in unresolved["findings"]] == [
+        (
+            "mta.party_a.zero_on_event",
+            "the agreement has no such clause for this party",
+        ),
+        (
+            "mta.party_b.zero_on_event",
+            "the agreement has no such clause for this party",
+        ),
     ]
+    assert (
+        "does not state them: master_date."
+        in workspace.export(checked["run"])["document_text"]
+    )
