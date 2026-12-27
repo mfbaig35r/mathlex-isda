@@ -52,7 +52,9 @@ def test_the_first_held_out_list_is_the_requirements_list_and_was_tested_before_
     assert held == listed
     assert len(held) == 5
     # Its test has run, so its annexes are now development annexes as well.
-    result = json.loads((ROOT / "fixtures" / "edgar-heldout-result.json").read_text())
+    result = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-result.json").read_text(encoding="utf-8")
+    )
     assert result["summary"]["terms"] == 85
     assert held <= {annex["url"] for annex in DEVELOPMENT["annexes"]}
 
@@ -78,7 +80,9 @@ def test_the_test_refuses_until_the_answers_are_recorded(tmp_path: Path):
 
 def test_the_real_test_has_run_once_and_its_result_is_kept():
     """The recorded values, the result and the published numbers agree."""
-    result = json.loads((ROOT / "fixtures" / "edgar-heldout-result.json").read_text())
+    result = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-result.json").read_text(encoding="utf-8")
+    )
     assert HELD_OUT["status"].startswith("RECORDED")
     assert result["fixture_status"] == HELD_OUT["status"]
     recorded_terms = sum(len(annex["values"]) for annex in HELD_OUT["annexes"])
@@ -91,7 +95,9 @@ def test_the_real_test_has_run_once_and_its_result_is_kept():
 
 
 def test_the_second_test_has_run_once_and_its_result_is_kept():
-    result = json.loads((ROOT / "fixtures" / "edgar-heldout-2-result.json").read_text())
+    result = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-2-result.json").read_text(encoding="utf-8")
+    )
     assert SECOND["status"].startswith("RECORDED")
     assert result["fixture_status"] == SECOND["status"]
     summary = result["summary"]
@@ -115,8 +121,12 @@ def test_the_second_test_has_run_once_and_its_result_is_kept():
 
 
 def test_the_third_test_has_run_once_and_its_result_is_kept():
-    fixture = json.loads((ROOT / "fixtures" / "edgar-heldout-3.json").read_text())
-    result = json.loads((ROOT / "fixtures" / "edgar-heldout-3-result.json").read_text())
+    fixture = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-3.json").read_text(encoding="utf-8")
+    )
+    result = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-3-result.json").read_text(encoding="utf-8")
+    )
     assert result["fixture_status"] == fixture["status"]
     summary = result["summary"]
     assert (
@@ -149,8 +159,12 @@ def test_the_third_test_has_run_once_and_its_result_is_kept():
 
 
 def test_the_fourth_test_has_run_once_and_its_result_is_kept():
-    fixture = json.loads((ROOT / "fixtures" / "edgar-heldout-4.json").read_text())
-    result = json.loads((ROOT / "fixtures" / "edgar-heldout-4-result.json").read_text())
+    fixture = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-4.json").read_text(encoding="utf-8")
+    )
+    result = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-4-result.json").read_text(encoding="utf-8")
+    )
     assert result["fixture_status"] == fixture["status"]
     summary = result["summary"]
     assert (

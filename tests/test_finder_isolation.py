@@ -26,7 +26,7 @@ def test_a_finder_is_given_a_term_name_and_the_agreement_only():
 
 def test_no_finder_module_imports_the_record_or_the_check():
     for module in [*FINDERS.glob("*.py"), FINDERS.parent / "forms.py"]:
-        tree = ast.parse(module.read_text())
+        tree = ast.parse(module.read_text(encoding="utf-8"))
         imported = {
             name
             for node in ast.walk(tree)

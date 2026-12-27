@@ -64,7 +64,8 @@ def batch(folder: Path, form: str | None) -> int:
         return CANNOT_RUN
     tally = {"all match": 0, "to review": 0, "could not run": 0}
     for agreement_path, record_path in found:
-        name = record_path.relative_to(folder).with_suffix("")
+        # The same name on every system: forward slashes, as in a URL.
+        name = record_path.relative_to(folder).with_suffix("").as_posix()
         try:
             outcome = run(agreement_path, record_path, form)
         except CannotRunError as problem:
