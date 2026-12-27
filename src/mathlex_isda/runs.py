@@ -126,9 +126,7 @@ class Workspace:
                 document = _document(run_id, checked, names, form, scratch)
                 _write(scratch / FORMATS["json"], document)
                 heading = f"Run: {run_id}\nKit: {KIT}\n"
-                (scratch / FORMATS["text"]).write_text(
-                    heading + render(found), encoding="utf-8"
-                )
+                _save(scratch / FORMATS["text"], heading + render(found))
                 scratch.replace(home)
         finally:
             shutil.rmtree(scratch, ignore_errors=True)
@@ -208,7 +206,7 @@ class Workspace:
         draft_id = _name("draft", drafted.source, "", read_as)
         folder = self.store / "drafts"
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / f"{draft_id}.csv").write_text(drafted.csv(), encoding="utf-8")
+        _save(folder / f"{draft_id}.csv", drafted.csv())
         return {
             "draft": draft_id,
             "record": DRAFT + draft_id,
@@ -622,5 +620,9 @@ def _shown(record: str, path: Path) -> str:
 
 
 def _write(path: Path, document: Json) -> None:
-    text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
-    path.write_text(text, encoding="utf-8")
+    _save(path, json.dumps(document, indent=2, ensure_ascii=False) + "\n")
+
+
+def _save(path: Path, text: str) -> None:
+    """The same bytes on every system: no system's own line endings."""
+    path.write_bytes(text.encode("utf-8"))

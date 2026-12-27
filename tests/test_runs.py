@@ -410,7 +410,9 @@ def test_a_report_is_exported_with_its_scope_and_limits(workspace):
         f"Run: {run}\nKit: {KIT}\nForm: csa-1994-ny\n"
     )
     assert NOTICE in text["document_text"]
-    assert Path(text["path"]).read_text(encoding="utf-8") == text["document_text"]
+    # The same bytes on every system, so the same address.
+    assert Path(text["path"]).read_bytes() == text["document_text"].encode("utf-8")
+    assert b"\r" not in Path(text["path"]).read_bytes()
     data = workspace.export(run, "json")
     assert "document_text" not in data
     saved = json.loads(Path(data["path"]).read_text(encoding="utf-8"))
