@@ -106,8 +106,16 @@ For Claude Desktop, add this to its configuration file:
 }
 ```
 
-Outside a clone, the server is an optional extra: install
-`mathlex-isda[mcp]`. The commands need only the kernel.
+To install without a clone, straight from this repository:
+
+```
+uv tool install --python 3.13 "mathlex-isda[mcp] @ git+https://github.com/mfbaig35r/mathlex-isda"
+```
+
+That puts `mathlex-isda-mcp`, `isda-check` and `isda-extract` on your path, so
+the server starts with `mathlex-isda-mcp --root /path/to/your/files`. The
+server is an optional extra: leave out `[mcp]` and you get the two commands,
+which need only the kernel.
 
 Then ask, for example on the public sample above:
 
