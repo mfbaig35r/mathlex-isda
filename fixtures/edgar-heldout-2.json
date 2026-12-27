@@ -1,186 +1,512 @@
 {
-  "status": "NOT RECORDED. No expected value has been recorded yet. The kit must not be run on these annexes until a person has recorded every value and changed this line to begin with RECORDED, saying who recorded them and when.",
+  "status": "DRAFTED, NOT CONFIRMED. The values were drafted by an AI model from the filings on 2026-12-26. The kit must not be run on these annexes until a person has checked them and changed this line to begin with RECORDED, saying who and when.",
   "chosen_by": "scripts/select_heldout.py from 1346 search results for \"Elections and Variables\" \"Credit Support Annex\", filed 2001-01-01 to 2026-12-01. The rule is in that script.",
   "annexes": [
     {
       "id": "2005-1340071",
       "described_as": "EX-4.1, filed 2005-10-12",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1340071/000088237705002909/d385328_psa.htm",
       "sha256": "sha256:a97f02f2f3dcd882ba69c63c391ba3f5f97572aead43ddf53cc49e9bf14b9d8f",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "Barclays Bank PLC",
+        "party_b": "Deutsche Bank National Trust Company",
+        "annex_date": "2005-09-27",
+        "threshold.party_b": "infinity",
+        "threshold.party_a.zero_on_event": "true",
+        "mta.party_a": "20000",
+        "mta.party_b": "20000",
+        "mta.party_b.zero_on_event": "true",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "H-1 contains the annex. H-2 has no second CSA text. B acts solely as trustee for Argent Securities Inc., Asset-Backed Pass-Through Certificates, Series 2005-W2.",
+        "The elections date the annex. No master date, law heading or Base Currency in the annex. Paragraph 13(m)(iv) identifies the New York form.",
+        "A’s threshold is infinity except when a Ratings Event continues and A has not complied with Part 5(a), when it is zero. No ratings table. A has obligations only during a Collateral Requirement Period.",
+        "13(m)(iii) says the Secured Party “means only Party B” and the Pledgor “means only Party A”. Only B’s MTA resets on its default. Neither amount is rounded. Resolution is next Local Business Day."
+      ]
     },
     {
       "id": "2004-1236071",
       "described_as": "EX-99.2, filed 2004-09-29",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1236071/000089183604000343/sc0159b.htm",
       "sha256": "sha256:7147099d4b6960fd7225412b30d456ccce43a80efe713ee3ae193babaec1e93e",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "Merrill Lynch, Pierce, Fenner & Smith Incorporated",
+        "party_b": "Norman J. Pattis",
+        "master_date": "2004-09-27",
+        "threshold.party_a": "0",
+        "threshold.party_b": "0",
+        "mta.party_a": "100000",
+        "mta.party_b": "100000",
+        "mta.party_b.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "10000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "10:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "10:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "The second 13(l) says the Secured Party “means only Party A” and the Pledgor “means only Party B”. A’s threshold uses the printed paragraph 12 default. Only B posts and only B’s continuing default resets its MTA.",
+        "Security-interest CSA. No separate annex date, law heading or Base Currency. Resolution is on the fifth Local Business Day."
+      ]
     },
     {
       "id": "2005-1339264",
       "described_as": "EX-10.5, filed 2005-10-07",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1339264/000119312505197982/dex105.htm",
       "sha256": "sha256:191914c9faba183c79925a4dfe0e1e9f6b165a07ad359d3bfd7fb37b92ed4f96",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "Wachovia Bank, National Association",
+        "party_b": "NovaStar Mortgage Supplemental Interest Trust, Series 2005-3",
+        "threshold.party_a": "0",
+        "mta.party_a": "100000",
+        "mta.party_b": "100000",
+        "mta.party_a.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "10000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_b": "11:00",
+        "resolution_time": "13:00"
+      },
+      "notes": [
+        "Exhibit I is a form with a blank date. The prefatory instruction identifies the 1994 New York form. No law in heading, master date, Base Currency or B threshold. JPMorgan Chase Bank, National Association signs solely as trustee for B.",
+        "13(l)(i) says the Pledgor “means only Party A” and the Secured Party “means only Party B”. A posts only for a Ratings Event. Its continuing default resets its MTA. Returns below USD 10000 round to zero.",
+        "Both times are EST. New York names the business-day calendar only, so city codes are omitted. Resolution follows on the next such business day."
+      ]
     },
     {
       "id": "2004-1282663",
       "described_as": "EX-4.3, filed 2004-09-28",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1282663/000110465904028646/a04-10891_1ex4d3.htm",
       "sha256": "sha256:a6ae86f7ccb577deb1d670515719ad12826ea1342f61fdb915cf826b120675e6",
-      "values": {},
-      "notes": []
+      "values": {
+        "master_date": "2004-09-22",
+        "mta.party_a": "100000",
+        "mta.party_b": "100000",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "10000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "12:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "12:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "Annex A identifies JPMorgan Chase Bank as Pledgor and World Financial Network Credit Card Master Note Trust as Counterparty and Secured Party. Chase Manhattan Bank USA, National Association signs solely as Owner Trustee. No A/B assignment. Only common terms mapped to both.",
+        "JPMorgan has a ratings table (infinity or zero), with zero on no rating or continuing default. Counterparty threshold is inapplicable. No separate annex date, law heading or Base Currency. Resolution is next Local Business Day."
+      ]
     },
     {
       "id": "2007-1400900",
       "described_as": "EX-99.3, filed 2007-07-02",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1400900/000114420407034814/v079709_ex99-3.htm",
       "sha256": "sha256:4cba8a5ec3a69807ece72e4c09aec7f7e5846a3d5e94ca1291441cd262c986ee",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "HSBC Bank USA, National Association",
+        "party_b": "Wells Fargo Bank, N.A.",
+        "master_date": "2007-06-14",
+        "governing_law": "USNY",
+        "threshold.party_a.zero_on_event": "true",
+        "threshold.party_b": "infinity",
+        "mta.party_a": "50000",
+        "mta.party_b": "50000",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "10000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "B acts solely as Securities Administrator for HarborView Mortgage Loan Trust 2007-4, benefiting the Supplemental Interest Trust for the swap and the mortgage trust for the basis risk cap. A alone pledges.",
+        "A’s threshold is zero for a Collateral Event continuing 30 days or since execution, or a continuing Required Ratings Downgrade Event, otherwise infinity. No table, separate annex date or Base Currency. Resolution is next Local Business Day."
+      ]
     },
     {
       "id": "2006-1382799",
       "described_as": "EX-99.8, filed 2006-12-29",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1382799/000114420406055084/v061539_ex99-8.htm",
       "sha256": "sha256:dd60d421ef356bfa03d339fd91b631494d1dd1f9c291a66cd8a4cdd4a20305f5",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "BNP Paribas",
+        "party_b": "U.S. Bank National Association",
+        "master_date": "2006-12-15",
+        "threshold.party_a.zero_on_event": "true",
+        "threshold.party_b": "infinity",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "1000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "One CSA with a repeated heading for paragraph 13. B is solely trustee for Bayview Financial Mortgage Pass-Through Trust 2006-D. No separate annex date, law heading or Base Currency.",
+        "A’s threshold is zero during a Collateral Event continuing 30 days or since execution, or a continuing Required Ratings Downgrade, otherwise infinity. Both MTAs fall from USD 100000 to 50000 when aggregate S&P-rated certificate class principal ceases to exceed USD 50 million. Resolution is next Local Business Day."
+      ]
     },
     {
       "id": "2007-1376118",
       "described_as": "EX-4.1, filed 2007-01-12",
-      "form": null,
+      "form": "other",
       "url": "https://www.sec.gov/Archives/edgar/data/1376118/000088237707000053/d570234_all.htm",
       "sha256": "sha256:448f515c9dc754dff3d87a2df6ce1134cf5bce9d23146f87fccfe323258e6e53",
       "values": {},
-      "notes": []
+      "notes": [
+        "Exhibits D-1 and D-2 each reproduce a complete CSA with the same parties, seven confirmation references and elections. Counted both occurrences under the multiple-annex rule."
+      ]
     },
     {
       "id": "2008-1401467",
       "described_as": "EX-99.7, filed 2008-03-28",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1401467/000095014408002363/g12453kexv99w7.htm",
       "sha256": "sha256:f9941c750ba2ef6ab2b8da16e9582849c115ce14f387c8f5edac6b8a8d4dd4b2",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "Wachovia Bank, National Association",
+        "party_b": "Wachovia Auto Loan Owner Trust 2007-1",
+        "master_date": "2007-06-07",
+        "annex_date": "2007-06-07",
+        "threshold.party_a.zero_on_event": "true",
+        "threshold.party_b": "infinity",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "10000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "The repeated date follows the dated master reference and is treated as the elections date. Wilmington Trust Company signs solely as Owner Trustee. New York appears in incorporation only. No Base Currency.",
+        "A’s threshold switches from infinity to zero under 13(b)(iii)(B)’s ratings and collateralization conditions, including distinct 30-business-day and 30-calendar-day tests. No threshold table. Both MTAs are USD 100000 or 50000 if S&P rates the notes and rated balances fall below USD 50 million. B’s MTA is capped at posted collateral value. Resolution is next Local Business Day."
+      ]
     },
     {
       "id": "2006-1381109",
       "described_as": "EX-99.3, filed 2006-12-14",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1381109/000114420406052635/v060172_ex99-3.htm",
       "sha256": "sha256:8b35506638a7ac0a3a654c5c823f01fca7a734a90765a0450c35b0040a2eefdc",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "ABN AMRO Bank N.V.",
+        "party_b": "Supplemental Interest Trust, First Franklin Mortgage Loan Trust 2006-FFB Mortgage Pass-Through Certificates, Series 2006-FFB",
+        "annex_date": "2006-11-30",
+        "threshold.party_a.zero_on_event": "true",
+        "threshold.party_b": "infinity",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "Wells Fargo Bank, N.A. signs solely as trustee. The elections give no master date, law heading or Base Currency.",
+        "A’s threshold is infinity or zero under the ratings and collateralization tests in 13(b)(iii)(B), without a table. Each MTA is USD 100000 or 50000 when S&P rates the certificates and rated balances fall below USD 50 million. B is capped at collateral value.",
+        "Both rounding increments are USD 10000 or 1000 when S&P rates the certificates. Directions remain fixed. Resolution is next Local Business Day."
+      ]
     },
     {
       "id": "2007-1226006",
       "described_as": "EX-4.13, filed 2007-07-03",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1226006/000110465907052193/a07-17944_1ex4d13.htm",
       "sha256": "sha256:a75a7bb87ed177a6a9ad23b757bb475d3a234cd07da5300a29d1cbc5ebab2a84",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "Bank of America, N.A.",
+        "party_b": "GE Capital Credit Card Master Note Trust",
+        "annex_date": "2007-06-28",
+        "threshold.party_a.zero_on_event": "true",
+        "threshold.party_b": "infinity",
+        "mta.party_a": "50000",
+        "mta.party_b": "50000",
+        "mta.party_a.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "10000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "13:00",
+        "notification_time.party_b": "13:00",
+        "resolution_time": "13:00"
+      },
+      "notes": [
+        "No master date or law heading. USD is the Termination Currency only. New York identifies the General Business Day calendar, not explicitly the clock. Resolution is the following such day.",
+        "A’s threshold is infinity or zero under Fitch, S&P or Moody’s downgrade tests with agency-specific waiting periods and substitution conditions. No table. Only A’s default resets its MTA."
+      ]
     },
     {
       "id": "2011-1524769",
       "described_as": "EX-10.10, filed 2011-11-21",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1524769/000119312511318572/d257404dex1010.htm",
       "sha256": "sha256:079a7ce1cd417a05c03868c28b5b893cf7a98dfcdb7d6c3315f5311f3cf78124",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "Morgan Stanley Capital Group Inc.",
+        "party_b": "Chesapeake Granite Wash Trust",
+        "master_date": "2011-11-16",
+        "governing_law": "USNY",
+        "threshold.party_a": "ratings_table",
+        "threshold.party_a.zero_on_event": "true",
+        "threshold.party_b": "infinity",
+        "mta.party_a": "100000",
+        "mta.party_b": "100000",
+        "mta.party_a.zero_on_event": "true",
+        "mta.party_b.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "10000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "10:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "10:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "No independent annex date or explicit Base Currency. USD conversion is specified. A’s threshold uses the lower or sole rating of its credit support provider, zero if unrated.",
+        "A continuing default or Additional Termination Event affecting all transactions zeros the affected party’s MTA and, for A, its threshold. Resolution is next Local Business Day."
+      ]
     },
     {
       "id": "2010-1059142",
       "described_as": "EX-10.8, filed 2010-09-08",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1059142/000105914210000026/exhibit10-8.htm",
       "sha256": "sha256:f91959732268c4e8cda07f55b961130f94d8897840f6f211de881416f0ced395",
-      "values": {},
-      "notes": []
+      "values": {
+        "threshold.party_a": "ratings_table",
+        "threshold.party_a.zero_on_event": "true",
+        "mta.party_a": "10000",
+        "mta.party_a.zero_on_event": "true",
+        "rounding.delivery.amount": "1000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "1000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "10:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "10:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "Exhibit C is the complete paragraph 13 form for a rate cap. Security-interest structure identifies the form class. No party heading, dates, law heading, Base Currency or B amounts.",
+        "13(m)(i) says the Pledgor “means only Party A” and the Secured Party “means only Party B”. Freddie Mac acts for B during collateral assignment.",
+        "Threshold prose uses the lower rating but the table heading uses the higher. No rating zeros A’s threshold. A’s continuing default zeros both amounts. Resolution is fifth Local Business Day."
+      ]
     },
     {
       "id": "2014-1549785",
       "described_as": "EX-10.4, filed 2014-03-11",
-      "form": null,
+      "form": "other",
       "url": "https://www.sec.gov/Archives/edgar/data/1549785/000119312514093672/d687594dex104.htm",
       "sha256": "sha256:d0c0d6b415edf434bd540e79ef88bbded449cd110b4a59a292b2c87bb9f4394c",
       "values": {},
-      "notes": []
+      "notes": [
+        "English-law bilateral transfer CSA. Paragraph 5 excludes security interests and paragraph 11 contains the elections."
+      ]
     },
     {
       "id": "2013-1202610",
       "described_as": "EX-10.9, filed 2013-01-18",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1202610/000119312513017384/d468084dex109.htm",
       "sha256": "sha256:7e84838651d8cb8dddeae3a0161835843bcf98e3f4e7b4f5cc396219f3deebc5",
-      "values": {},
-      "notes": []
+      "values": {
+        "threshold.party_a.zero_on_event": "true",
+        "mta.party_a.zero_on_event": "true",
+        "mta.party_b.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "10000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "Unfilled form. A is blank, B has two alternative Volkswagen trust placeholders and an owner trustee placeholder. No dates, law heading or Base Currency. Incorporated text identifies the 1994 New York form.",
+        "13(m) says the Pledgor “means only Party A” and Secured Party “means only Party B”. A’s threshold is zero under the downgrade or Creditwatch assignment condition, otherwise infinite. B’s threshold is unstated. Both MTA dollar fields are blank but each default reset is explicit. Paragraph 7(i) excludes B. Resolution is next Local Business Day."
+      ]
     },
     {
       "id": "2022-1767074",
       "described_as": "EX-99.2.28.K.8, filed 2022-01-28",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1767074/000139834422001304/fp0072024_ex252k8.htm",
       "sha256": "sha256:ff035614c89b20eca01eb5f4b280aaf4e8c3fd06adb1d9ded63bc829b64f0b51",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "Citibank N.A.",
+        "party_b": "RACR-FS,LLC",
+        "master_date": "2021-05-18",
+        "governing_law": "USNY",
+        "threshold.party_a": "0",
+        "threshold.party_b": "0",
+        "mta.party_a": "250000",
+        "mta.party_b": "250000",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "Heading punctuation retained. Signature blocks use Citibank, N.A. and RACR-FS, LLC. No separate annex date, Base Currency or event reset. No rounding. Notification on a Valuation Date. Resolution next Local Business Day."
+      ]
     },
     {
       "id": "2017-1227265",
       "described_as": "EX-11.9, filed 2017-08-10",
-      "form": null,
+      "form": "csa-2016-vm-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1227265/000119312517254157/d214635dex119.htm",
       "sha256": "sha256:24874afef1c4f6fa031453eba90e9f3e68d3f63bd3e50abe68fff246d8ec3852",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "JPMorgan Chase Bank, N.A.",
+        "party_b": "CMF TT II, LLC",
+        "master_date": "2017-07-12",
+        "base_currency": "USD",
+        "mta.party_a": "250000",
+        "mta.party_b": "250000",
+        "mta.party_a.zero_on_event": "true",
+        "mta.party_b.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "10000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "10:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "10:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "The 2016 VM form is amended to include Independent Amounts. Ceres Managed Futures LLC signs for B. New York is in the incorporation clause only. No separate annex date. Each continuing default resets only that party’s MTA. Resolution is next Local Business Day."
+      ]
     },
     {
       "id": "2026-1819994",
       "described_as": "EX-1.1, filed 2026-08-13",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1819994/000175392626001463/g085846_ex1-1.htm",
       "sha256": "sha256:03b21f58e04f4e9990b2d0d40c6af90fa117de8a1c1a7c0bd83d92f052216ec6",
-      "values": {},
-      "notes": []
+      "values": {
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "12:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "12:00",
+        "notification_time.party_b.city": "USNY"
+      },
+      "notes": [
+        "One paragraph 13 template for a deemed 1994 New York CSA per transaction. No dated or named annex heading, A/B mapping, law heading or Base Currency. Dealer threshold is infinity and Counterparty threshold zero.",
+        "Both MTAs are “The Value of one Share.” Rounding is to “the nearest integral multiple of one Share”. Dollar amounts omitted. Paragraph 13(f) disapplies paragraph 5 and gives no resolution time."
+      ]
     },
     {
       "id": "2025-1654238",
       "described_as": "EX-10.7, filed 2025-12-19",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1654238/000092963825004678/exhibit10-7.htm",
       "sha256": "sha256:4695cbad328c10543b76465cef10b45472bf665dedbd69d32bd5a54ca70647c4",
-      "values": {},
-      "notes": []
+      "values": {
+        "governing_law": "USNY",
+        "threshold.party_a": "0",
+        "threshold.party_b": "0",
+        "mta.party_a": "0",
+        "mta.party_b": "0",
+        "notification_time.party_a": "13:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "13:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "Blank CSA form. No names, dates or Base Currency. Paragraph 12 expressly defaults missing thresholds and MTAs to zero. No event resets. Paragraph 13 time defaults stand, with resolution next Local Business Day.",
+        "Rounding alternatives remain unselected and amounts blank. Both alternatives would round returns down, but no rounding election is completed."
+      ]
     },
     {
       "id": "2025-72903",
       "described_as": "EX-1.01, filed 2025-08-04",
-      "form": null,
+      "form": "other",
       "url": "https://www.sec.gov/Archives/edgar/data/72903/000119312525171827/d820191dex101.htm",
       "sha256": "sha256:3106610c70ff0f73856b4a4cf4fd386664a2743d7ebcd6fd4b31c460c9950371",
       "values": {},
-      "notes": []
+      "notes": [
+        "The master confirmation selects the 1995 English transfer CSA. The appendix supplies paragraph 11 elections."
+      ]
     },
     {
       "id": "2017-1209709",
       "described_as": "EX-11.9, filed 2017-08-10",
-      "form": null,
+      "form": "csa-2016-vm-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1209709/000119312517254035/d217473dex119.htm",
       "sha256": "sha256:13ff5476345ba9c6cc0a05d311a5c949f9137b33f11adffaa2c1a6f74f5faf3b",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "JPMorgan Chase Bank, N.A.",
+        "party_b": "Cambridge Master Fund L.P.",
+        "master_date": "2017-07-12",
+        "base_currency": "USD",
+        "mta.party_a": "250000",
+        "mta.party_b": "250000",
+        "mta.party_a.zero_on_event": "true",
+        "mta.party_b.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.amount": "10000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "10:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b": "10:00",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "The 2016 VM form adds Independent Amounts. Ceres Managed Futures LLC signs for B. No independent annex date. New York appears in incorporation only. A continuing default resets the affected party’s MTA. Resolution is next Local Business Day."
+      ]
     }
   ]
 }
