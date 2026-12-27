@@ -1,5 +1,5 @@
 {
-  "status": "DRAFTED, NOT CONFIRMED. The names were drafted by an AI model from the filings on 2026-12-27. The kit must not be run on these annexes until a person has checked them and changed this line to begin with RECORDED, saying who and when.",
+  "status": "RECORDED by Fahad Baig on 2026-12-27. The names were drafted by an AI model from the filings; he checked them against the headings and confirmed all 19 before the kit was run on these annexes, keeping the short name for Party B of 2007-1397987. Agreed before the run: with 19 names the test passes on names only if none is read wrongly.",
   "measures": "Party names only. This set measures one change: how the kit ends a party's name. Record form, party_a and party_b for each exhibit, and nothing else.",
   "chosen_by": "scripts/select_heldout.py from 1346 search results for \"Elections and Variables\" \"Credit Support Annex\", filed 2001-01-01 to 2026-12-01. The rule is in that script.",
   "annexes": [
