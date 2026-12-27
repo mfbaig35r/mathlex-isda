@@ -111,7 +111,41 @@ def test_the_second_test_has_run_once_and_its_result_is_kept():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "0 of 250" in readme
     assert "118 of 250 (47%)" in readme
-    assert "118 of\n  157 terms (75%)" in readme
+    assert "118 of 157 (75%)" in readme
+
+
+def test_the_third_test_has_run_once_and_its_result_is_kept():
+    fixture = json.loads((ROOT / "fixtures" / "edgar-heldout-3.json").read_text())
+    result = json.loads((ROOT / "fixtures" / "edgar-heldout-3-result.json").read_text())
+    assert result["fixture_status"] == fixture["status"]
+    summary = result["summary"]
+    assert (
+        summary["terms"]
+        == sum(len(annex["values"]) for annex in fixture["annexes"])
+        == 219
+    )
+    assert (summary["found_and_read"], summary["mismatches_to_review"]) == (175, 4)
+    assert summary["recognised"] == {
+        "terms": 205,
+        "found_and_read": 175,
+        "percent": 85.4,
+    }
+    mismatched = sorted(
+        (annex["id"], term)
+        for annex in result["annexes"]
+        for term, outcome in annex["results"].items()
+        if outcome == "Mismatch"
+    )
+    # One real difference, agreed beforehand; three names read wrongly.
+    assert mismatched == [
+        ("2005-1328469", "party_b"),
+        ("2007-1385492", "party_b"),
+        ("2025-1690080", "party_a"),
+        ("2025-1690080", "party_b"),
+    ]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "3 of 219 (1.4%)" in readme
+    assert "175 of 219 (79.9%)" in readme
 
 
 def test_the_test_refuses_an_annex_with_no_form_or_no_values(tmp_path: Path):

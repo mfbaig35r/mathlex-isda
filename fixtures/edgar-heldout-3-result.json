@@ -1,0 +1,393 @@
+{
+  "fixture_status": "RECORDED by Fahad Baig on 2026-12-27. The values were drafted by an AI model from the filings; he confirmed them before the kit was run on these annexes, with one change noted on 2007-1382129. Agreed before the run: a Mismatch on a party's name where the filing adds the party's capacity is a real difference, not a wrong reading; any other Mismatch is looked at one by one.",
+  "summary": {
+    "terms": 219,
+    "counts": {
+      "Ambiguous": 2,
+      "Match": 171,
+      "Mismatch": 4,
+      "Not found": 30,
+      "Not read": 9,
+      "Not stated": 3
+    },
+    "found_and_read": 175,
+    "found_and_read_percent": 79.9,
+    "mismatches_to_review": 4,
+    "mismatch_percent": 1.8,
+    "recognised": {
+      "terms": 205,
+      "found_and_read": 175,
+      "percent": 85.4
+    },
+    "forms_right": 13,
+    "refused_rightly": 4
+  },
+  "annexes": [
+    {
+      "id": "2005-1328469",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Mismatch",
+        "threshold.party_a": "Not found",
+        "mta.party_a": "Not read",
+        "mta.party_b": "Not read",
+        "mta.party_a.zero_on_event": "Not stated",
+        "notification_time.party_a": "Not read",
+        "notification_time.party_b": "Not read",
+        "resolution_time": "Not read"
+      },
+      "problems": []
+    },
+    {
+      "id": "2004-1307448",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found",
+        "master_date": "Match",
+        "annex_date": "Not found",
+        "governing_law": "Match",
+        "threshold.party_a": "Not read",
+        "threshold.party_b": "Not read",
+        "mta.party_a": "Match",
+        "rounding.delivery.amount": "Match",
+        "rounding.delivery.direction": "Match",
+        "rounding.return.amount": "Match",
+        "rounding.return.direction": "Match",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2005-1101295",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "governing_law": "Not found",
+        "mta.party_a": "Not found",
+        "mta.party_b": "Not found",
+        "rounding.delivery.amount": "Not found",
+        "rounding.return.amount": "Not found",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2005-1328812",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found",
+        "annex_date": "Match",
+        "threshold.party_a": "Not read",
+        "threshold.party_b": "Not read",
+        "mta.party_a": "Match",
+        "rounding.delivery.amount": "Match",
+        "rounding.delivery.direction": "Match",
+        "rounding.return.amount": "Match",
+        "rounding.return.direction": "Match",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2007-1382129",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found",
+        "annex_date": "Match",
+        "threshold.party_a.zero_on_event": "Match",
+        "threshold.party_b": "Match",
+        "mta.party_a": "Match",
+        "mta.party_b": "Match",
+        "rounding.delivery.amount": "Match",
+        "rounding.delivery.direction": "Match",
+        "rounding.return.amount": "Match",
+        "rounding.return.direction": "Match",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2007-1399477",
+      "form": "other",
+      "detected": "csa-1994-ny",
+      "results": {}
+    },
+    {
+      "id": "2007-1403779",
+      "form": "other",
+      "detected": "csa-1994-ny",
+      "results": {}
+    },
+    {
+      "id": "2008-1344632",
+      "form": "csa-1994-ny",
+      "detected": null,
+      "results": {
+        "threshold.party_a": "Not found",
+        "threshold.party_b": "Not found",
+        "mta.party_a": "Not found",
+        "mta.party_b": "Not found",
+        "mta.party_a.zero_on_event": "Not found",
+        "mta.party_b.zero_on_event": "Not found",
+        "rounding.delivery.amount": "Not found",
+        "rounding.delivery.direction": "Not found",
+        "rounding.return.amount": "Not found",
+        "rounding.return.direction": "Not found",
+        "notification_time.party_a": "Not found",
+        "notification_time.party_a.city": "Not found",
+        "notification_time.party_b": "Not found",
+        "notification_time.party_b.city": "Not found"
+      }
+    },
+    {
+      "id": "2007-1399161",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found",
+        "annex_date": "Match",
+        "threshold.party_a.zero_on_event": "Ambiguous",
+        "rounding.delivery.amount": "Match",
+        "rounding.delivery.direction": "Match",
+        "rounding.return.amount": "Match",
+        "rounding.return.direction": "Match",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2007-1385492",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Mismatch",
+        "master_date": "Match",
+        "threshold.party_a.zero_on_event": "Match",
+        "threshold.party_b": "Match",
+        "rounding.delivery.amount": "Match",
+        "rounding.delivery.direction": "Match",
+        "rounding.return.amount": "Match",
+        "rounding.return.direction": "Match",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2011-1061198",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_b": "Not found",
+        "governing_law": "Match",
+        "threshold.party_b": "Match",
+        "mta.party_b": "Match",
+        "mta.party_a.zero_on_event": "Match",
+        "mta.party_b.zero_on_event": "Match",
+        "rounding.delivery.amount": "Match",
+        "rounding.delivery.direction": "Match",
+        "rounding.return.amount": "Match",
+        "rounding.return.direction": "Match",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2010-1477336",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Match",
+        "master_date": "Match",
+        "governing_law": "Match",
+        "threshold.party_a.zero_on_event": "Not stated",
+        "threshold.party_b": "Match",
+        "mta.party_a.zero_on_event": "Not stated",
+        "mta.party_b.zero_on_event": "Match",
+        "rounding.delivery.amount": "Match",
+        "rounding.delivery.direction": "Match",
+        "rounding.return.amount": "Match",
+        "rounding.return.direction": "Match",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2010-1434804",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2011-1519881",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "governing_law": "Match",
+        "threshold.party_b": "Match",
+        "mta.party_b": "Match",
+        "mta.party_a.zero_on_event": "Match",
+        "mta.party_b.zero_on_event": "Match",
+        "rounding.delivery.amount": "Match",
+        "rounding.delivery.direction": "Match",
+        "rounding.return.amount": "Match",
+        "rounding.return.direction": "Match",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2023-1964886",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2019-1318342",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2025-1690080",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Mismatch",
+        "party_b": "Mismatch",
+        "master_date": "Match",
+        "governing_law": "Match",
+        "threshold.party_a": "Match",
+        "threshold.party_b": "Match",
+        "mta.party_b": "Match",
+        "rounding.delivery.amount": "Match",
+        "rounding.delivery.direction": "Match",
+        "rounding.return.amount": "Match",
+        "rounding.return.direction": "Match",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2026-1840416",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2017-1097396",
+      "form": "csa-2016-vm-ny",
+      "detected": "csa-2016-vm-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Ambiguous",
+        "annex_date": "Match",
+        "master_date": "Match",
+        "governing_law": "Match",
+        "base_currency": "Match",
+        "mta.party_a": "Match",
+        "mta.party_b": "Match",
+        "mta.party_a.zero_on_event": "Match",
+        "mta.party_b.zero_on_event": "Match",
+        "rounding.delivery.amount": "Match",
+        "rounding.delivery.direction": "Match",
+        "rounding.return.amount": "Match",
+        "rounding.return.direction": "Match",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2021-1327068",
+      "form": "csa-2016-vm-ny",
+      "detected": "csa-2016-vm-ny",
+      "results": {
+        "party_a": "Match",
+        "annex_date": "Match",
+        "master_date": "Match",
+        "governing_law": "Match",
+        "base_currency": "Match",
+        "mta.party_a": "Match",
+        "mta.party_b": "Match",
+        "mta.party_a.zero_on_event": "Match",
+        "mta.party_b.zero_on_event": "Match",
+        "rounding.delivery.amount": "Match",
+        "rounding.delivery.direction": "Match",
+        "rounding.return.amount": "Match",
+        "rounding.return.direction": "Match",
+        "notification_time.party_a": "Match",
+        "notification_time.party_a.city": "Match",
+        "notification_time.party_b": "Match",
+        "notification_time.party_b.city": "Match",
+        "resolution_time": "Match",
+        "resolution_time.city": "Match"
+      },
+      "problems": []
+    }
+  ]
+}

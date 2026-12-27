@@ -131,9 +131,9 @@ notification_time.party_a.city,USNY
   documents, Schedules and confirmations are not read.
 - A record drafted by `isda-extract` is not evidence. A check against a draft
   says so and never reports a clean result.
-- It misses terms, and some filings it cannot read at all: on 20 unseen
-  filings chosen by rule it read 47% of the terms. It reported no wrong
-  value. See the status below.
+- It misses terms, and it can misread a party's name. On the latest test,
+  20 unseen filings chosen by rule, it read 80% of the terms and read three
+  names wrongly. See the status below.
 
 ## Status
 
@@ -145,55 +145,64 @@ as tests; batch mode; record drafting.
 
 Each was run once, on annexes from SEC filings that nobody building the kit
 had opened. A person recorded the expected values first, and the kit's code
-was frozen before the values were loaded.
+was frozen before the values were loaded. After each test its annexes joined
+the development set and the kit was improved with them in view.
 
-| | First test | Second test |
-| --- | --- | --- |
-| Date | 2026-12-26 | 2026-12-26, after the finder was improved |
-| Annexes | 5, chosen by hand | 20, chosen by rule from search results |
-| Wrong readings (target: at most 1%) | **0 of 85**: met | **0 of 250**: met |
-| Terms found and read (target: at least 80%) | **59 of 85 (69%)**: missed | **118 of 250 (47%)**: missed |
+| | First | Second | Third |
+| --- | --- | --- | --- |
+| Date | 2026-12-26 | 2026-12-26 | 2026-12-27 |
+| Exhibits | 5, chosen by hand | 20, chosen by rule | 20, chosen by rule |
+| Wrong readings (target: at most 1%) | **0 of 85**: met | **0 of 250**: met | **3 of 219 (1.4%)**: missed |
+| Terms found and read (target: at least 80%) | **59 of 85 (69%)**: missed | **118 of 250 (47%)**: missed | **175 of 219 (79.9%)**: missed, narrowly |
+| Same, on annexes whose form was recognised | 59 of 71 (83%) | 118 of 157 (75%) | 175 of 205 (85%) |
 
-On both tests the kit reported no wrong value. On both it found fewer terms
-than the target, and on the larger, rule-chosen set it found far fewer.
+**The third test is the current state of the kit.** It found far more terms
+than before, and for the first time it read values wrongly.
 
-Where the 132 unread terms of the second test went:
+The three wrong readings are all party names, and each carries the report's
+note "differs: check the name":
 
-- **60 terms, 4 annexes: the file could not be read at all.** The Mathlex
-  kernel's HTML reader refuses a page that uses the same `id` twice, and these
-  filings do. A fifth such file was one the kit should refuse anyway.
-- **33 terms, 3 annexes: the form was not recognised,** so the kit refused
-  them. They are annexes inside larger documents, or templates with no heading.
-- **39 terms, on the 10 annexes the kit did read.** On those it read 118 of
-  157 terms (75%).
+- On one annex both names were quoted together with the words that follow
+  them in the heading: "Cumberland DRW LLC, established as a Limited Liability
+  company under the laws of Delaware" for a party recorded as "Cumberland DRW
+  LLC".
+- On another a name was quoted with the comma that ends its line.
 
-The 3 exhibits that are not one of the two forms were all turned away, two by
-the form check and one because it could not be read.
+A fourth mismatch is a real difference, of a kind agreed before the test: the
+filing names the party "by Wells Fargo Bank National Association, not in its
+individual capacity", and the record gives the party alone.
 
-The second set is the better measure: it was chosen by a fixed rule, it is
-four times the size, and it includes the filings a person would not pick as
-examples. The full results, term by term, are in
-`fixtures/edgar-heldout-result.json` and `fixtures/edgar-heldout-2-result.json`.
+So the kit's first property, never reporting a wrong value, did not hold on
+this test. No amount, date, time, currency or direction was read wrongly on
+any of the three tests: 553 terms on 45 exhibits. The wrong readings are of
+names, where the kit quotes a line of the heading and the line holds more than
+the name.
+
+Other results of the third test:
+
+- **Form.** Of the 14 exhibits that are one of the two forms, 13 were
+  recognised. The one that was not is an interim annex inside a trade
+  confirmation, 14 terms. Of the 6 exhibits that are neither form, 4 were
+  refused. The other 2 each hold more than one annex, and the kit read them as
+  an annex; it cannot yet tell that there are several.
+- **The 44 terms not read:** 30 not found, 9 not read, 3 not stated and 2
+  ambiguous.
+
+The full results, term by term, are in `fixtures/edgar-heldout-result.json`,
+`fixtures/edgar-heldout-2-result.json` and `fixtures/edgar-heldout-3-result.json`.
 
 ### The filings the kit has seen
 
-After each test its annexes join the development set, and the kit is improved
-with them in view (`fixtures/edgar-dev.json`: 33 exhibits, expected values
-confirmed by a person). On the 30 that are one of the two forms: 483 terms, of
-which 410 match, 42 are not found, 11 are not read, 10 are not stated, 7 are
-ambiguous and 3 differ (each a party the filing names with its capacity, such
-as a trustee). No value is read wrongly.
-
-This figure is not a measure, as the second test showed: the kit read 94% of
-the terms it had seen and 47% of those it had not.
+`fixtures/edgar-dev.json` holds the exhibits of the first two tests and eight
+others, 33 in all, with expected values confirmed by a person. On the 30 that
+are one of the two forms the kit reads 431 of 483 terms. That figure is not a
+measure: the kit's patterns were written with those filings in view.
 
 ### Not done
 
-- **A third held-out test.** After the second test the kit was changed to
-  read pages that repeat an `id`, and to find an annex inside a larger
-  document by its own heading. Twenty more annexes have been chosen by rule
-  (`fixtures/edgar-heldout-3.json`) and not opened. The result will be
-  published here.
+- **Reading a party's name without the words around it.** This is the fault
+  the third test found.
+- **Telling when an exhibit holds more than one annex.**
 - **Windows and Linux.** The tests have run on macOS only.
 
 ## Development
