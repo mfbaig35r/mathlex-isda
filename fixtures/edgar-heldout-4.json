@@ -8,7 +8,7 @@
       "described_as": "EX-4.1, filed 2005-07-29",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1333140/000088237705001959/d354908.htm",
-      "sha256": null,
+      "sha256": "sha256:997f518517805060096052f237af776ad1d9476b4ec5d650281e176ce174cb96",
       "values": {},
       "notes": []
     },
@@ -17,7 +17,7 @@
       "described_as": "EX-10.3, filed 2005-04-22",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1174852/000095013605002259/file013.htm",
-      "sha256": null,
+      "sha256": "sha256:d6f4ea7b9f6771ecc9d2d22822f7f036f7de83ff35af6a0c868d977204d8620b",
       "values": {},
       "notes": []
     },
@@ -26,7 +26,7 @@
       "described_as": "EX-99.2, filed 2005-08-17",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1329952/000110465905040050/a05-14761_1ex99d2.htm",
-      "sha256": null,
+      "sha256": "sha256:7b44d431e62a0c702fd951781559495cc85e914578f7660aeb086e4385e2e1f1",
       "values": {},
       "notes": []
     },
@@ -35,7 +35,7 @@
       "described_as": "EX-99.10, filed 2005-12-22",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1344666/000095013605008272/file013.htm",
-      "sha256": null,
+      "sha256": "sha256:71a96575b967ab8c0e785ed8bdb0e417f991ef0dd8a6f78cafae6a519fea5b1e",
       "values": {},
       "notes": []
     },
@@ -44,7 +44,7 @@
       "described_as": "EX-99.13, filed 2007-09-14",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1408752/000114420407049588/v087727_ex99-13.htm",
-      "sha256": null,
+      "sha256": "sha256:5f69c3879cc175cd8575f62e223cd6bf12cdbf1e19932fa491c40e37a6594d0b",
       "values": {},
       "notes": []
     },
@@ -53,7 +53,7 @@
       "described_as": "EX-4.1, filed 2007-02-26",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1382155/000088237707000492/d593200_ex4-1.htm",
-      "sha256": null,
+      "sha256": "sha256:39cc6df1ae12b8a8696bc909c3e04ecbcf610c996e270124ab0b335fcf72b4e9",
       "values": {},
       "notes": []
     },
@@ -62,7 +62,7 @@
       "described_as": "EX-99.1, filed 2007-05-16",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1397987/000116231807000562/f991ccsa.htm",
-      "sha256": null,
+      "sha256": "sha256:bc65327fd0fef099f6bc8878fe8acad747013ad15f39804c3a12b4b0555daad0",
       "values": {},
       "notes": []
     },
@@ -71,7 +71,7 @@
       "described_as": "EX-4.2, filed 2006-12-18",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1355696/000116231806001625/jpmac2006wmc1swapschedule829.htm",
-      "sha256": null,
+      "sha256": "sha256:568ae9ea45baea1f435e58411ee442ead971f91e3bbe14b01d4b8a3c36015316",
       "values": {},
       "notes": []
     },
@@ -80,7 +80,7 @@
       "described_as": "EX-4.7, filed 2007-03-19",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1129068/000095013407006023/a25430a2exv4w7.htm",
-      "sha256": null,
+      "sha256": "sha256:8e26aa9a1e1ee824a825879b4d6cdd982c2f2f8d05d76daf1cdaa29df8b999cf",
       "values": {},
       "notes": []
     },
@@ -89,7 +89,7 @@
       "described_as": "EX-99.3, filed 2007-07-16",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1403577/000114420407036803/v080969_ex99-3.htm",
-      "sha256": null,
+      "sha256": "sha256:edd569caed4cb8095b04292e0d3764ba28404e707eb582118b6932417c7d7a7b",
       "values": {},
       "notes": []
     },
@@ -98,7 +98,7 @@
       "described_as": "EX-10.9, filed 2009-05-11",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1332815/000119312509105708/dex109.htm",
-      "sha256": null,
+      "sha256": "sha256:7255546fad2b9a9c82b9e03f60ab8552f190dd624be5cce7a7996bd695651151",
       "values": {},
       "notes": []
     },
@@ -107,7 +107,7 @@
       "described_as": "EX-4.16, filed 2013-07-22",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/9631/000089109213006380/e54586_ex4-16.htm",
-      "sha256": null,
+      "sha256": "sha256:ee175814eb367f0ba2347d4fd4f8badad13acc6c39d0201f09231b64b37f70b9",
       "values": {},
       "notes": []
     },
@@ -116,7 +116,7 @@
       "described_as": "EX-10.1, filed 2011-12-29",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1346757/000090342311000619/tiles8k20051-ex101_1229.htm",
-      "sha256": null,
+      "sha256": "sha256:3e476efc5bf0909b56a899c17c845c0aeaf69adbb759c27e8d07c9cb1f2e8146",
       "values": {},
       "notes": []
     },
@@ -125,7 +125,7 @@
       "described_as": "EX-10.1, filed 2014-07-02",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1579412/000119312514259301/d752364dex101.htm",
-      "sha256": null,
+      "sha256": "sha256:8afbaf4bf51ed431b1c5e91a1fa7f3afa643cb4a2a515f70aa3d7e5cc27600b9",
       "values": {},
       "notes": []
     },
@@ -134,7 +134,7 @@
       "described_as": "EX-99.(K)(6), filed 2017-10-18",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1637417/000119312517312445/d458465dex99k6.htm",
-      "sha256": null,
+      "sha256": "sha256:099a259c4d8728e088dc30978318a172ae573140de4b4c54df4655910a100c53",
       "values": {},
       "notes": []
     },
@@ -143,7 +143,7 @@
       "described_as": "EX-10.1, filed 2017-11-22",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1561660/000095010317011501/dp83184_ex1001.htm",
-      "sha256": null,
+      "sha256": "sha256:c57ffb989d58f3d4a5da82b7ab04b8b258120108cc3aada295bd9d4d427e49f6",
       "values": {},
       "notes": []
     },
@@ -152,7 +152,7 @@
       "described_as": "EX-10.13, filed 2022-06-15",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1376227/000117120022000269/i22345_ex10-13.htm",
-      "sha256": null,
+      "sha256": "sha256:0d14e3328f066cc2647ab3f4e31047fdc8a23d129000d7335825e0f67f215401",
       "values": {},
       "notes": []
     },
@@ -161,7 +161,7 @@
       "described_as": "EX-4.17, filed 2017-09-25",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1000275/000121465917005733/ex4_17.htm",
-      "sha256": null,
+      "sha256": "sha256:17cc0c1662fc49114ac524166d7459b70518dca98cd718c2c6da040a00d8d162",
       "values": {},
       "notes": []
     },
@@ -170,7 +170,7 @@
       "described_as": "EX-10.03, filed 2017-08-10",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1504886/000119312517254020/d425229dex1003.htm",
-      "sha256": null,
+      "sha256": "sha256:26be0d36478bc0b4866455d423ae006e60156b57fc05c637133d2b90fb1fd2ba",
       "values": {},
       "notes": []
     },
@@ -179,7 +179,7 @@
       "described_as": "EX-99.3, filed 2026-10-13",
       "form": null,
       "url": "https://www.sec.gov/Archives/edgar/data/1114483/000114036126039472/ef20083243_ex99-3.htm",
-      "sha256": null,
+      "sha256": "sha256:8f142cf40ffdb40e1d674e47f39acc411f80fd76034b0fc7aa0048f6396cd463",
       "values": {},
       "notes": []
     }
