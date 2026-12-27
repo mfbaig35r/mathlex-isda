@@ -241,7 +241,6 @@ with those filings in view.
 - **Telling when an exhibit holds more than one annex.** The kit reads such an
   exhibit as one annex.
 - **Recognising an interim annex inside a trade confirmation.**
-- **Windows and Linux.** The tests have run on macOS only.
 
 ## Development
 
@@ -250,7 +249,8 @@ scripts/gate.sh
 ```
 
 runs the linter, the tests and a wheel build on a clean copy of the working
-tree. The samples and filings are fetched by script and are never committed
+tree. CI runs the same checks on Linux and Windows. The tests on SEC
+filings run only where the filings have been fetched, so CI skips them. The samples and filings are fetched by script and are never committed
 here, because some contain ISDA form text.
 
 Licensed under the Apache License, Version 2.0.
