@@ -214,6 +214,7 @@ Learned by running it. Each item cost time once.
 - **JSON blobs must be canonical.** Use `mathlex_kernel.core.canonical.dumps`.
 - **PDF terms stop at Assumed,** not Matched, until a person signs the text layer. Report this as "matches, from PDF text".
 - **The kernel does not read JSON,** which is why the record is rendered as text.
+- **The html reader refuses a page with a repeated `id`** (`duplicate_anchor`), and many SEC filings have them. The kit then reads a copy with each repeat removed and the first kept, declared as a layer of the original (decided 2026-12-26). Those terms stop at Assumed, like PDF terms, and the report says "from a copy with repeated ids removed".
 
 ## 8. Tests and acceptance
 

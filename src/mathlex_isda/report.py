@@ -57,7 +57,8 @@ class Finding:
     result: Result
     record_value: str
     quotes: tuple[Quote, ...] = ()
-    from_pdf_text: bool = False
+    # What the words were read from when not the agreement itself: "PDF text".
+    from_layer: str = ""
     note: str = ""
 
 
@@ -122,7 +123,7 @@ def as_json(report: Report) -> str:
                 "term": finding.term,
                 "result": finding.result.value,
                 "record": finding.record_value,
-                "from_pdf_text": finding.from_pdf_text,
+                "from_layer": finding.from_layer,
                 "note": finding.note,
                 "agreement": [
                     {
@@ -142,7 +143,7 @@ def as_json(report: Report) -> str:
 
 def _headline(finding: Finding) -> str:
     result = finding.result.value
-    if finding.result is Result.MATCH and finding.from_pdf_text:
-        result = "Match, from PDF text"
+    if finding.result is Result.MATCH and finding.from_layer:
+        result = f"Match, from {finding.from_layer}"
     note = f" ({finding.note})" if finding.note else ""
     return f"{finding.term}: {result}{note}. Record: {finding.record_value}"

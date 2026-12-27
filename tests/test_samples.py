@@ -108,7 +108,9 @@ def test_each_sample_against_its_own_record(name):
     report = baseline(name)
     assert results(report) == expected(name)
     assert report.problems == PROBLEMS.get(name, ())
-    assert all(f.from_pdf_text for f in report.findings if f.result.value == "Match")
+    assert all(
+        f.from_layer == "PDF text" for f in report.findings if f.result.value == "Match"
+    )
 
 
 def test_the_known_mismatches_show_both_sides():

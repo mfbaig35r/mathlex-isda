@@ -91,9 +91,16 @@ Four things hold for every report:
    such, as plainly as a Mismatch. A miss is better than a wrong reading.
 4. **The same input gives the same output,** byte for byte.
 
-"Match, from PDF text" means the words were extracted from a PDF with
-`pdftotext`. Nobody has confirmed that the extracted text is what the page
-shows.
+Two kinds of Match rest on a copy the kit made, not on the agreement itself,
+and the report says which:
+
+- **"Match, from PDF text":** the words were extracted from a PDF with
+  `pdftotext`. Nobody has confirmed that the extracted text is what the page
+  shows.
+- **"Match, from a copy with repeated ids removed":** the Mathlex kernel
+  refuses an HTML page that uses the same `id` twice, as many filings do. The
+  kit reads a copy with the repeats taken out. An `id` shows no text, so the
+  words are the same, and the copy is recorded with the hash of the original.
 
 ## The terms
 
@@ -177,8 +184,11 @@ the kit's patterns were written with those 13 in view.
 
 ### Not done
 
-- **Reading the filings the kernel refuses,** and recognising an annex inside
-  a larger document. These are the two largest gaps the second test found.
+- **Recognising an annex inside a larger document.** After the second test
+  the kit was changed to read pages with a repeated `id` (above), which had
+  kept it from reading four of that test's annexes. Two of those four it now
+  checks; the other two, and three more, are annexes it still does not
+  recognise. This has not been measured on unseen filings.
 - **Windows and Linux.** The tests have run on macOS only.
 
 ## Development

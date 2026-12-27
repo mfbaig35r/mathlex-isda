@@ -5,8 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from conftest import RECORD, annex_text, finding
 
 from mathlex_isda import read
+from mathlex_isda.check import check
+from mathlex_isda.record import Record
+from mathlex_isda.report import Result, render
 
 HTML = """<html><body><table><tr><td>(C)</td>
 <td>&#8220;Minimum Transfer Amount&#8221; means with respect to Party A:
@@ -45,3 +49,69 @@ def test_an_unknown_file_type_is_refused_with_a_reason(tmp_path: Path):
 def test_text_the_kernel_refuses_is_refused_with_a_reason():
     with pytest.raises(read.UnreadableError, match=r"annex\.txt"):
         read.from_bytes(b"\xff\xfe", read.TEXT, "annex.txt")
+
+
+REPEATED = (
+    '<html><body><p id="TAB2">(B) <a id=TAB2 name="x">&#8220;Minimum Transfer Amount&#8221;</a> '
+    "means with respect to Party A: <b ID='TAB2'>$100,000</b></p>"
+    '<p id="other">Unchanged <br id="TAB2"/>text</p></body></html>'
+)
+
+
+def test_a_page_with_a_repeated_id_is_read_from_a_copy_without_the_repeats():
+    agreement = read.from_bytes(REPEATED.encode(), read.HTML, "annex.htm")
+    assert agreement.layer is not None
+    assert agreement.layer.called == "a copy with repeated ids removed"
+    assert agreement.layer.engine == "mathlex-isda"
+    assert agreement.layer.of.startswith("sha256:")
+    assert agreement.media_type == read.HTML
+    assert "$100,000" in agreement.passages[0].text
+
+
+def test_removing_repeated_ids_changes_nothing_a_reader_sees():
+    cleaned = read.without_repeated_ids(REPEATED)
+    assert cleaned == (
+        '<html><body><p id="TAB2">(B) <a name="x">&#8220;Minimum Transfer Amount&#8221;</a> '
+        "means with respect to Party A: <b>$100,000</b></p>"
+        '<p id="other">Unchanged <br/>text</p></body></html>'
+    )
+    once = (
+        REPEATED.replace(" id=TAB2", "")
+        .replace(" ID='TAB2'", "")
+        .replace(' id="TAB2"/', "/")
+    )
+    assert read.without_repeated_ids(once) == once
+    shown = [
+        p.text for p in read.from_bytes(cleaned.encode(), read.HTML, "a.htm").passages
+    ]
+    assert shown == [
+        p.text for p in read.from_bytes(REPEATED.encode(), read.HTML, "a.htm").passages
+    ]
+
+
+def test_a_page_read_from_a_copy_says_so_in_the_report():
+    paragraphs = annex_text().strip().split("\n\n")
+    page = (
+        "<html><body>"
+        + "".join(f'<p id="TAB1">{p}</p>' for p in paragraphs)
+        + "</body></html>"
+    )
+    agreement = read.from_bytes(page.encode(), read.HTML, "annex.htm")
+    report = check(agreement, Record(RECORD), "csa-1994-ny")
+    found = finding(report, "mta.party_a")
+    assert (found.result, found.from_layer) == (
+        Result.MATCH,
+        "a copy with repeated ids removed",
+    )
+    assert (
+        "mta.party_a: Match, from a copy with repeated ids removed. Record: 250000"
+        in render(report)
+    )
+    wrong = check(agreement, Record({**RECORD, "mta.party_a": "1"}), "csa-1994-ny")
+    assert finding(wrong, "mta.party_a").result is Result.MISMATCH
+
+
+def test_a_page_the_kernel_refuses_for_another_reason_is_still_refused():
+    page = "<html><body><p>Annex</p><form><input></form></body></html>"
+    with pytest.raises(read.UnreadableError, match="unsupported_element"):
+        read.from_bytes(page.encode(), read.HTML, "annex.htm")

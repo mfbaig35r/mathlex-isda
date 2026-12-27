@@ -159,11 +159,12 @@ def _finding(
         for number, citations in enumerate(located.candidates)
     ]
     matched = [all(result is Result.MATCH for result, _ in place) for place in parts]
-    from_pdf = any(layered for place in parts for _, layered in place)
+    layered = any(layer for place in parts for _, layer in place)
+    from_layer = agreement.layer.called if layered and agreement.layer else ""
     if len(matched) > 1:
         # Every place says what the record says, or the term is ambiguous.
         result = Result.MATCH if all(matched) else Result.AMBIGUOUS
-        return Finding(term_id, result, value, quotes, from_pdf)
+        return Finding(term_id, result, value, quotes, from_layer)
     result = Result.MATCH if matched[0] else Result.MISMATCH
     note = ""
     if term_id in NAMES:
@@ -172,7 +173,7 @@ def _finding(
             note = "differs: check the name"
         elif matched[0] and shown != bundle.normalized(value):
             note = "capitals differ"
-    return Finding(term_id, result, value, quotes, from_pdf, note)
+    return Finding(term_id, result, value, quotes, from_layer, note)
 
 
 def _decided(verdict: dict[str, Json]) -> dict[str, tuple[Result, bool]]:
