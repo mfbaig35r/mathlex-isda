@@ -72,6 +72,78 @@ isda-extract AGREEMENT           draft a record from an agreement, marked unrevi
 - `isda-check` exits with 0 when every term matches, 1 when anything needs
   review, and 2 when the check cannot run.
 
+## Use it from an assistant
+
+The kit includes a server for assistants that speak the Model Context
+Protocol, such as Claude. You ask in plain words; the assistant runs the
+check and shows you the evidence. The assistant decides nothing: it calls the
+same code as the commands above, and the kernel alone decides Match and
+Mismatch.
+
+Start it from your clone, naming the folder that holds your files:
+
+```
+uv run mathlex-isda-mcp --root /path/to/your/files
+```
+
+To add it to Claude Code:
+
+```
+claude mcp add mathlex-isda -- uv run --directory /path/to/mathlex-isda mathlex-isda-mcp --root /path/to/your/files
+```
+
+For Claude Desktop, add this to its configuration file:
+
+```json
+{
+  "mcpServers": {
+    "mathlex-isda": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/mathlex-isda",
+               "mathlex-isda-mcp", "--root", "/path/to/your/files"]
+    }
+  }
+}
+```
+
+Outside a clone, the server is an optional extra: install
+`mathlex-isda[mcp]`. The commands need only the kernel.
+
+Then ask, for example on the public sample above:
+
+> Check `02-2016-ny-law-vm-csa.pdf` against `02-2016-ny-law-vm-csa.json`.
+> What does not match? Show me the passage. What could you not establish?
+
+The assistant checks once. The date mismatch, the passage behind it and the
+two unresolved terms all come from that one saved run.
+
+| Tool | What it does |
+| --- | --- |
+| `inspect_agreement` | Says whether the kit can read a file, the form it detects and the terms it would check. |
+| `check_agreement` | Checks a record against an agreement and saves the run. |
+| `get_findings` | Lists a run's findings, all of them or by result, including every term that was not resolved. |
+| `get_evidence` | Shows what is behind one finding: the quote in its passage, the kernel's claims, and what the evidence does not show. |
+| `extract_record` | Drafts a record from an agreement. The draft stays marked unreviewed. |
+| `check_portfolio` | Checks many pairs and accounts for every file, paired or not. |
+| `export_report` | Gives the saved report, as text or as data, to hand to someone else. |
+
+What to know before you use it:
+
+- **Your documents' words reach the assistant's provider.** The server runs
+  on your machine, but what a tool returns goes to the assistant: quotes from
+  the agreement, the words around them, and the record's values. Running
+  locally does not keep those on your machine.
+- **It reads only the folders you name** with `--root`. A path that leaves
+  them is refused.
+- **It saves runs** to `~/.mathlex-isda`, or to the folder given with
+  `--store`: the report, the kept bundle and the kernel's verdict. A run holds
+  text from your agreement. Delete the folder to remove them.
+- **The same two files give the same run.** A changed record is a new run, and
+  the earlier one stays.
+- **An assistant can still misreport a result.** The server tells it to show
+  findings as given and never to say "verified". Read the report itself, which
+  `export_report` gives you, before you rely on anything.
+
 ## What a result means
 
 | Result | Meaning |
@@ -146,6 +218,10 @@ notification_time.party_a.city,USNY
   the status below.
 
 ## Changes
+
+**0.2.0** adds the server for assistants, described above. The commands are
+unchanged but for one thing: `--batch` no longer picks between two agreements
+of the same name. It reports the name as could not run.
 
 **0.1.1** fixes three ways version 0.1.0 could report a Match that its
 evidence did not support. They were found after publication, by keeping a

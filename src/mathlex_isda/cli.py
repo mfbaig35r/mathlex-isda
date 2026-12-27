@@ -10,70 +10,34 @@ import argparse
 import sys
 from pathlib import Path
 
-from mathlex_isda import forms, read, record, report
-from mathlex_isda.bundle import KernelRefusalError
-from mathlex_isda.check import UnexpectedVerdictError, check
-from mathlex_isda.extract import extract
+from mathlex_isda import app, report
+from mathlex_isda.app import CannotRunError
 from mathlex_isda.terms import FORMS
 
 ALL_MATCH, TO_REVIEW, CANNOT_RUN = 0, 1, 2
-AGREEMENTS = (".htm", ".html", ".docx", ".txt", ".pdf")
-RECORDS = (".json", ".csv")
-
-
-class CannotRunError(Exception):
-    """The check cannot run, for a reason to show the person."""
-
-
-def run(
-    agreement_path: Path, record_path: Path, form: str | None, keep: Path | None = None
-) -> report.Report:
-    """One check, with every way it can fail to run turned into one error."""
-    try:
-        agreement = read.read(agreement_path)
-        stated = record.read(record_path)
-        outcome = check(agreement, stated, form or forms.detect(agreement), keep=keep)
-    except (read.UnreadableError, record.RecordError, OSError) as problem:
-        raise CannotRunError(str(problem)) from problem
-    except forms.UnknownFormError as problem:
-        raise CannotRunError(f"{agreement_path.name}: {problem}") from problem
-    except (KernelRefusalError, UnexpectedVerdictError) as fault:
-        raise CannotRunError(f"the kit failed; please report this: {fault}") from fault
-    if not outcome.findings:
-        # Nothing was checked, so there is nothing to report as matching.
-        raise CannotRunError(
-            f"{record_path.name}: the record states no term the kit checks on this form"
-        )
-    return outcome
-
-
-def pairs(folder: Path) -> list[tuple[Path, Path]]:
-    """Every record in a folder that has an agreement of the same name beside
-    it, such as ``annex.json`` and ``annex.pdf``."""
-    found = []
-    for stated in sorted(p for p in folder.rglob("*") if p.suffix.lower() in RECORDS):
-        beside = [stated.with_suffix(suffix) for suffix in AGREEMENTS]
-        agreements = [path for path in beside if path.exists()]
-        if agreements:
-            found.append((agreements[0], stated))
-    return found
 
 
 def batch(folder: Path, form: str | None) -> int:
     """Check every pair in a folder and print one line each, then a summary."""
-    found = pairs(folder)
-    if not found:
+    paired = app.pairing(folder)
+    found = paired.pairs
+    if not found and not paired.unclear:
         sys.stderr.write(
             f"Cannot run the check: {folder} holds no record with an agreement "
             "of the same name beside it\n"
         )
         return CANNOT_RUN
-    tally = {"all match": 0, "to review": 0, "could not run": 0}
+    tally = {"all match": 0, "to review": 0, "could not run": len(paired.unclear)}
+    # A name that could pair two ways is not checked: nothing is chosen for
+    # the person.
+    for unclear, reason in paired.unclear:
+        name = unclear.relative_to(folder).as_posix()
+        sys.stdout.write(f"{name}: could not run: {reason}\n")
     for agreement_path, record_path in found:
         # The same name on every system: forward slashes, as in a URL.
         name = record_path.relative_to(folder).with_suffix("").as_posix()
         try:
-            outcome = run(agreement_path, record_path, form)
+            outcome = app.check_files(agreement_path, record_path, form).report
         except CannotRunError as problem:
             tally["could not run"] += 1
             sys.stdout.write(f"{name}: could not run: {problem}\n")
@@ -85,8 +49,9 @@ def batch(folder: Path, form: str | None) -> int:
         )
         sys.stdout.write(f"{name}: {outcome.form}: {counts or 'no terms'}{about}\n")
     summary = ", ".join(f"{count} {what}" for what, count in tally.items())
-    sys.stdout.write(f"\n{len(found)} pairs: {summary}.\n{report.NOTICE}\n")
-    return ALL_MATCH if tally["all match"] == len(found) else TO_REVIEW
+    total = len(found) + len(paired.unclear)
+    sys.stdout.write(f"\n{total} pairs: {summary}.\n{report.NOTICE}\n")
+    return ALL_MATCH if tally["all match"] == total else TO_REVIEW
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -123,7 +88,9 @@ def main(arguments: list[str] | None = None) -> int:
     if options.agreement is None or options.record is None:
         parser.error("name an agreement and a record, or use --batch FOLDER")
     try:
-        outcome = run(options.agreement, options.record, options.form, options.bundle)
+        outcome = app.check_files(
+            options.agreement, options.record, options.form, options.bundle
+        ).report
     except CannotRunError as problem:
         sys.stderr.write(f"Cannot run the check: {problem}\n")
         return CANNOT_RUN
@@ -144,15 +111,9 @@ def extract_main(arguments: list[str] | None = None) -> int:
     )
     options = parser.parse_args(arguments)
     try:
-        agreement = read.read(options.agreement)
-        draft = extract(agreement, options.form or forms.detect(agreement))
-    except (read.UnreadableError, OSError) as problem:
+        draft, _ = app.draft(options.agreement, options.form)
+    except CannotRunError as problem:
         sys.stderr.write(f"Cannot draft a record: {problem}\n")
-        return CANNOT_RUN
-    except forms.UnknownFormError as problem:
-        sys.stderr.write(
-            f"Cannot draft a record: {options.agreement.name}: {problem}\n"
-        )
         return CANNOT_RUN
     sys.stdout.write(draft.csv())
     for term_id, reason in draft.left_out.items():

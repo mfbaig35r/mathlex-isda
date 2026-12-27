@@ -1,6 +1,6 @@
 [project]
 name = "mathlex-isda"
-version = "0.1.1"
+version = "0.2.0"
 description = "Checks that a data record matches an ISDA Credit Support Annex, using the Mathlex kernel."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -12,12 +12,17 @@ dependencies = [
   "mathlex-kernel @ git+https://github.com/mfbaig35r/mathlex@d1eee6936f51eb2a3fe62aa5e44e3020f9c417f1#subdirectory=kernel",
 ]
 
+# The server for assistants is optional: the commands need only the kernel.
+[project.optional-dependencies]
+mcp = ["mcp>=2.3"]
+
 [project.scripts]
 isda-check = "mathlex_isda.cli:main"
 isda-extract = "mathlex_isda.cli:extract_main"
+mathlex-isda-mcp = "mathlex_isda.mcp:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8"]
+dev = ["pytest>=8", "ruff>=0.8", "mcp>=2.3"]
 
 [build-system]
 requires = ["hatchling>=1.27"]
