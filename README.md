@@ -238,10 +238,14 @@ notification_time.party_a.city,USNY
   are not read.
 - A record drafted by `isda-extract` is not evidence. A check against a draft
   says so and never reports a clean result.
-- It misses terms. On the latest full test, 20 unseen filings chosen by
-  rule, it read 80% of the terms and read three party names wrongly. After a
-  fix, a test of names alone read none wrongly but found only 6 of 19. See
-  the status below.
+- It misses terms. On the latest full test, the sixth, 14 unseen filings
+  chosen by rule, it read 92 of 160 terms (57.5%) and none wrongly. 38 of the
+  68 it did not read are in three annexes it refused. On the annexes whose
+  form it recognised, it read 75.4%.
+- It can read a party's name wrongly. The third test read three wrongly, and
+  the fifth, of names alone, found 16 of 21 and read one wrongly. Both faults
+  are fixed; the second fix has not been measured on unseen filings. See the
+  status below.
 
 ## Changes
 
