@@ -257,6 +257,41 @@ def test_the_summary_counts_what_was_read_and_what_differs():
     assert summary["recognised"] == {"terms": 2, "found_and_read": 2, "percent": 100.0}
 
 
+def test_the_sixth_test_has_run_once_and_its_result_is_kept():
+    """Chosen for the English law forms; it held one English law annex."""
+    fixture = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-6.json").read_text(encoding="utf-8")
+    )
+    summary = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-6-result.json").read_text(encoding="utf-8")
+    )["summary"]
+    assert fixture["status"].startswith("RECORDED")
+    forms_recorded = [annex["form"] for annex in fixture["annexes"]]
+    assert forms_recorded.count("csa-1995-en") == 1
+    assert forms_recorded.count("csa-1994-ny") == 11
+    assert (
+        summary["terms"]
+        == sum(len(annex["values"]) for annex in fixture["annexes"])
+        == 160
+    )
+    assert summary["counts"] == {
+        "Ambiguous": 5,
+        "Match": 92,
+        "Not found": 61,
+        "Not read": 2,
+    }
+    assert summary["recognised"] == {
+        "terms": 122,
+        "found_and_read": 92,
+        "percent": 75.4,
+    }
+    assert (summary["forms_right"], summary["refused_rightly"]) == (9, 1)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "**0 of 160**: met" in readme
+    assert "**92 of 122 (75.4%)**: missed" in readme
+    assert "92 of 160 (57.5%)" in readme
+
+
 SECOND = json.loads(
     (ROOT / "fixtures" / "edgar-heldout-2.json").read_text(encoding="utf-8")
 )

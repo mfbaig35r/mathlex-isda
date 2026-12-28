@@ -16,8 +16,8 @@ It reads four forms:
 | English | 1995 Credit Support Annex (Transfer) | `csa-1995-en` |
 | English | 2016 Credit Support Annex for Variation Margin (Title Transfer) | `csa-2016-vm-en` |
 
-The English law forms are new in 0.3.0 and have had no test on unseen
-agreements yet. See [Status](#status).
+The English law forms are new in 0.3.0. They have been tested on one unseen
+agreement, which is not a measure. See [Status](#status).
 
 This project is independent. It is not endorsed by ISDA or FINOS. Every report
 is a rehearsal: it warrants nothing, and it is not legal advice.
@@ -496,6 +496,48 @@ Half of the exhibits recorded as neither form were read as a 1994 annex. Each
 holds more than one annex, or elections inside a confirmation, which the kit
 cannot yet tell apart from a single annex.
 
+### The sixth test: meant for English law
+
+A sixth test was run once on 2026-12-28, with the kit frozen at commit
+`5b90a1b`. It was meant to measure the English law forms. It did not: the
+search word used to choose the set, "Transferor", does not pick out English
+law annexes. Of the 14 exhibits chosen, a person recorded 11 as the 1994 New
+York annex, one as the 1995 English annex and two as neither. So this is a
+test of the kit on unseen New York annexes after the changes of 0.2.4, 0.2.5
+and 0.3.0, with one English annex in it.
+
+The bar, set before the run: no term read wrongly, and at least 80% of terms
+found and read on the annexes whose form the kit recognised.
+
+| Measure | Result |
+| --- | --- |
+| Terms read wrongly | **0 of 160**: met |
+| Terms found and read, on annexes whose form was recognised | **92 of 122 (75.4%)**: missed |
+| Terms found and read, on every annex | 92 of 160 (57.5%) |
+| Annexes whose form was recognised | 9 of 12 |
+| Other exhibits refused | 1 of 2 |
+
+Where the 68 unread terms are:
+
+- **38 are in three annexes the kit did not recognise.** It refused each one,
+  so nothing in them was checked.
+- **19 are rounding terms the kit did not find,** in four annexes.
+- **5 are Ambiguous,** all in one annex: the minimum transfer amounts, which
+  the kit found stated in more than one place.
+- **6 others:** a party name, a minimum transfer amount and its currency, and
+  an annex date were not found; a ratings-based threshold and one clause that
+  takes an amount to zero were not read.
+
+**The one English law annex** was recognised as the 1995 form. 10 of its 11
+recorded terms matched and the annex date was not found. One annex is not a
+measure of the English forms.
+
+One of the two exhibits recorded as neither form holds more than one annex
+and was read as a 1994 annex, as in earlier tests.
+
+The causes of the unread terms have not been looked at yet. The set is spent
+and will be folded into the development set.
+
 ### The filings the kit has seen
 
 `fixtures/edgar-dev.json` holds the exhibits of all five tests and eight
@@ -508,8 +550,12 @@ with those filings in view.
 ### Not done
 
 - **Measuring the English law forms.** They were built on seven public
-  samples and one filing. A set of English law annexes from public filings,
-  chosen by rule and run once, is needed before any rate can be quoted.
+  samples and one filing. The sixth test was meant to measure them and held
+  only one English law annex. A set chosen by a rule that does pick out
+  English law annexes, and run once, is needed before any rate can be quoted.
+- **Reading more of a New York annex.** The sixth test read 75% of the terms
+  on unseen annexes it recognised, under the 80% target, and did not
+  recognise three of twelve.
 - **Finding party names reliably.** The fifth test found 16 of 21 and read
   one from the wrong place in the exhibit. That fault is fixed, and the fix
   has not been measured on unseen filings.

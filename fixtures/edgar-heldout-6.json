@@ -1,133 +1,360 @@
 {
-  "status": "NOT RECORDED. No expected value has been recorded yet. The kit must not be run on these annexes until a person has recorded every value and changed this line to begin with RECORDED, saying who recorded them and when.",
+  "status": "RECORDED. Values drafted by ChatGPT from the filings and confirmed by the owner on 2026-12-28, before the kit was run on this set. The kit was frozen at commit 5b90a1b. Party B of 2007-1386793 was flagged as uncertain by the drafter and confirmed as recorded.",
   "chosen_by": "scripts/select_heldout.py from 513 search results for \"Elections and Variables\" \"Credit Support Annex\" \"Transferor\", filed 2001-01-01 to 2026-12-01. The rule is in that script. Fewer than the quota were found for 2017 to 2026: 0 of 6.",
   "law": "english",
   "annexes": [
     {
       "id": "2005-1345212",
       "described_as": "EX-4.1, filed 2005-12-08",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1345212/000088237705003484/d401294.htm",
       "sha256": "sha256:cf8c7d14b070c0ba0dca1502064f25d1b9f73bee3c6cfb982069dad9f8cffc46",
-      "values": {},
-      "notes": []
+      "values": {
+        "threshold.party_b": "infinity",
+        "mta.party_a": "50000",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "13:00",
+        "notification_time.party_b": "13:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "No party names, dates, law label or Base Currency in the annex heading or elections. The separate Master is dated 2005-11-23. No B MTA.",
+        "A threshold omitted. “if a Ratings Event has occurred and is continuing, Zero” and otherwise infinity. No rating table.",
+        "MTA and rounding use $ alone."
+      ]
     },
     {
       "id": "2005-1334213",
       "described_as": "EX-4.1, filed 2005-08-12",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1334213/000088237705002137/d358420.htm",
       "sha256": "sha256:38d2831c0ab7ef91b31a86e08090d2d8ce795fbb7ecf689dcd286bea5a2fcc41",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "BARCLAYS BANK PLC",
+        "party_b": "WELLS FARGO BANK, N.A.",
+        "annex_date": "2005-07-28",
+        "threshold.party_b": "infinity",
+        "mta.party_a": "20000",
+        "mta.party_b": "20000",
+        "mta.party_a.currency": "USD",
+        "mta.party_b.currency": "USD",
+        "mta.party_b.zero_on_event": "true",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "B acts solely as trustee for Park Place Securities Inc., Asset-Backed Pass-Through Certificates, Series 2005-WCW3.",
+        "A threshold is “infinity, unless” a Ratings Event continues and A has not otherwise complied with Part 5(a), then zero. Compliance preserves infinity.",
+        "Only a defaulting Secured Party gets zero MTA. Under 13(m)(iii), “Secured Party” … “means only Party B”.",
+        "No rounding, Master date, heading law or Base Currency. The printed-form clause identifies NY."
+      ]
     },
     {
       "id": "2005-1343512",
       "described_as": "EX-4.3, filed 2005-12-05",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1343512/000088237705003426/d388653_ex4-3.htm",
       "sha256": "sha256:2b2d88db179479f5ba527ef85fa963425d307e708cef142353e7065b3ac7ab4f",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "Credit Suisse First Boston International",
+        "party_b": "Home Equity Mortgage Trust 2005-HF1",
+        "annex_date": "2005-11-04",
+        "threshold.party_a": "other",
+        "threshold.party_b": "other",
+        "mta.party_a": "50000",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "notification_time.party_a": "16:00",
+        "notification_time.party_b": "16:00",
+        "notification_time.party_a.city": "GBLO",
+        "notification_time.party_b.city": "GBLO",
+        "resolution_time": "16:00",
+        "resolution_time.city": "GBLO"
+      },
+      "notes": [
+        "Both thresholds say “Not applicable”, coded other. B MTA is inapplicable.",
+        "Return rounds down to $10,000 except when “Party B's Exposure is less than or equal to zero”. Return terms omitted. MTA and rounding use $ alone.",
+        "No Master date, heading law or Base Currency."
+      ]
     },
     {
       "id": "2005-1345657",
       "described_as": "EX-4.1, filed 2005-12-12",
-      "form": null,
+      "form": "other",
       "url": "https://www.sec.gov/Archives/edgar/data/1345657/000110465905060232/a05-21593_1ex4d1.htm",
       "sha256": "sha256:05013f37487e3270526bdadb34bcb30285805d5f566598d4c728e2ea3b266565",
       "values": {},
-      "notes": []
+      "notes": [
+        "Two separate CSA elections headings dated November 30, 2005 name the same parties. Each has its own Paragraph 13."
+      ]
     },
     {
       "id": "2006-1379893",
       "described_as": "EX-99.6, filed 2006-12-04",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1379893/000119312506246016/dex996.htm",
       "sha256": "sha256:ada3d4fee3f61397f8daf615c3be4e476d3f3fcc028534065ba589820a3e9fad",
-      "values": {},
-      "notes": []
+      "values": {
+        "master_date": "2006-11-30",
+        "governing_law": "USNY",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "rounding.delivery.currency": "USD",
+        "rounding.return.currency": "USD",
+        "notification_time.party_a": "10:00",
+        "notification_time.party_b": "10:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "The headings reverse the parties’ order. Barclays Bank PLC is Counterparty and SLM Student Loan Trust 2006-10 is Trust. No A/B mapping, separate annex date or Base Currency.",
+        "Unmapped thresholds are zero for Counterparty and infinity for Trust. Both MTAs start at USD 1,000,000. Counterparty drops to USD 100,000 during a continuing Ratings Collateral Trigger and zero on continuing default or an Additional Termination Event affecting it.",
+        "The printed text jumps from Paragraph 2 to definitions. The elections identify the 1994 CSA."
+      ]
     },
     {
       "id": "2007-1386793",
       "described_as": "EX-4.1, filed 2007-03-15",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1386793/000088237707000771/d612218_ex4-1.htm",
       "sha256": "sha256:a66ae02a4d17861fe3c7fceb13b2f9c8e2b1b162faf27c42dc0726cc018d8b3d",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "Bear Stearns Financial Products Inc.",
+        "party_b": "The Supplemental Interest Trust",
+        "master_date": "2007-01-30",
+        "threshold.party_b": "infinity",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "rounding.delivery.currency": "USD",
+        "rounding.return.currency": "USD",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "B is the trust for Option One Mortgage Loan Trust 2007-FXD1, Asset-Backed Certificates, Series 2007-FXD1. Wells Fargo Bank, N.A. acts solely as Supplemental Interest Trust Trustee.",
+        "A threshold is zero during a Collateral Event continuing for at least 30 days or since execution, or a continuing Required Ratings Downgrade Event, otherwise infinity.",
+        "Both MTAs and currencies omitted. USD 100,000 falls to USD 50,000 if the specified certificate and S&P-rated note balance is below USD 50,000,000 at transfer.",
+        "No heading law, separate annex date or Base Currency. The printed-form clause confirms 1994 NY."
+      ]
     },
     {
       "id": "2007-1397073",
       "described_as": "EX-4.1, filed 2007-05-25",
-      "form": null,
+      "form": "other",
       "url": "https://www.sec.gov/Archives/edgar/data/1397073/000114420407028894/v076895_ex4-1.htm",
       "sha256": "sha256:5c925b85b57631a316dbae73c3e437d9d58cac5edaf917834b6038983419452c",
       "values": {},
-      "notes": []
+      "notes": [
+        "Multiple CSAs. Separate April 30, 2007 headings name Bear Stearns Financial Products Inc. and Lehman Brothers Special Financing Inc. as different Parties A."
+      ]
     },
     {
       "id": "2007-1397976",
       "described_as": "EX-4.1, filed 2007-08-23",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1397976/000114420407046115/v084992_ex4-1.htm",
       "sha256": "sha256:9daa5b43d403b62b030dfb0b61b9e1dd0eff8adc554444e79ded891e9ca1de8a",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "Bear Stearns Financial Products Inc.",
+        "party_b": "HSBC Bank USA, National Association",
+        "master_date": "2007-05-14",
+        "threshold.party_b": "infinity",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "rounding.delivery.currency": "USD",
+        "rounding.return.currency": "USD",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "HSBC acts solely as Supplemental Interest Trust Trustee for the Supplemental Interest Trust relating to SunTrust Acquisition Closed-End Seconds Trust, Series 2007-1, Asset Backed Pass-Through Certificates.",
+        "A threshold is zero during a Collateral Event continuing at least 30 days or since execution, or a continuing Required Ratings Downgrade Event, otherwise infinity.",
+        "Both MTAs and currencies omitted. USD 100,000 falls to USD 50,000 if the specified certificate and S&P/DBRS-rated note balance is below USD 50,000,000 at transfer.",
+        "No separate annex date, heading law or Base Currency. The printed-form clause confirms 1994 NY."
+      ]
     },
     {
       "id": "2006-1357636",
       "described_as": "EX-99.1, filed 2006-05-15",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1357636/000088237706001646/d487350-ex99_1.htm",
       "sha256": "sha256:a8736e289ba463701b8d4e15ebfbfc8dc31260b66902028c64dcbb0005d47363",
-      "values": {},
-      "notes": []
+      "values": {
+        "threshold.party_b": "infinity",
+        "mta.party_a": "100000",
+        "mta.party_b": "100000",
+        "mta.party_a.currency": "USD",
+        "mta.party_b.currency": "USD",
+        "mta.party_b.zero_on_event": "true",
+        "rounding.delivery.amount": "1000",
+        "rounding.return.amount": "1000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "13:00",
+        "notification_time.party_b": "13:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "Exhibit A is marked DRAFT. No heading names, dates, law label or Base Currency. The printed-form clause specifies 1994 NY.",
+        "A threshold changes from infinity to zero if A elects or must post under Part 5(f) after a Moody’s or Fitch downgrade or withdrawal, “unless otherwise agreed by Moody’s and Fitch”.",
+        "The default proviso uses “such party” immediately after B’s MTA. Applied to B only under rule 2. Rounding uses $ alone."
+      ]
     },
     {
       "id": "2008-1429671",
       "described_as": "EX-99.8, filed 2008-04-03",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1429671/000116231808000029/exhibit998.htm",
       "sha256": "sha256:6d5018550c1f50b86bb3c55b598dab22f6808d1dc9b8585fed8ad81dea8cf88b",
-      "values": {},
-      "notes": []
+      "values": {
+        "master_date": "2008-03-28",
+        "governing_law": "USNY",
+        "rounding.delivery.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.delivery.currency": "USD",
+        "rounding.return.amount": "1000",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "Credit Suisse International is Counterparty and Pledgor. SLC Student Loan Trust 2008-1 is Trust and Secured Party. Only the separate confirmation clearly maps A/B.",
+        "Trust threshold is infinity. Counterparty threshold is infinity or zero under the Moody’s and S&P first-trigger tests, including since-execution and 30 or 10 Local Business Day alternatives, respectively.",
+        "Counterparty MTA is USD 100,000 during the ratings trigger, USD 50,000 when the S&P-rated note balance ceases to exceed USD 50 million, and zero on continuing default or an Additional Termination Event affecting it. Paragraph 12 defaults unspecified MTAs to zero.",
+        "Return rounding uses $ alone. No separate annex date or Base Currency."
+      ]
     },
     {
       "id": "2010-107263",
       "described_as": "EX-10.3, filed 2010-10-28",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/107263/000095012310097204/c60750exv10w3.htm",
       "sha256": "sha256:6bc7f4272d3500934ee8d72c198494b924f8af7c3f9f33fa5b27fb0a9e06176c",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_b": "Williams Production RMT Company",
+        "master_date": "2007-02-23",
+        "threshold.party_a": "ratings_table",
+        "mta.party_a": "1000000",
+        "mta.party_a.currency": "USD",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "rounding.delivery.currency": "USD",
+        "rounding.return.currency": "USD",
+        "notification_time.party_a": "10:00",
+        "notification_time.party_b": "10:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "A is blank. B is a Delaware corporation. No separate annex date, heading law, Base Currency, B threshold or B MTA.",
+        "A’s lower rating controls. Tiers are USD 75 million, USD 50 million and zero. No currency assigned to the nonnumeric ratings_table token.",
+        "The notification proviso changes transfer deadlines only."
+      ]
     },
     {
       "id": "2010-1077618",
       "described_as": "EX-4.3, filed 2010-06-30",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1077618/000117891310001714/exhibit_4-3.htm",
       "sha256": "sha256:58e95756c279db4816036a8ab56d5a3ec5316fd938589c740f6834c8bd7a05e5",
-      "values": {},
-      "notes": []
+      "values": {
+        "party_a": "Mazal 485 LLC",
+        "party_b": "Green 485 Holdings LLC",
+        "threshold.party_a": "other",
+        "threshold.party_b": "other",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b.city": "USNY"
+      },
+      "notes": [
+        "Master date has only 2009. No annex date, heading law or Base Currency. The security-interest text carries the 1994 copyright.",
+        "Both thresholds say “Not Applicable”, coded other. MTAs and rounding are inapplicable. Paragraph 13(f) disapplies dispute resolution."
+      ]
     },
     {
       "id": "2015-916530",
       "described_as": "EX-10.27, filed 2015-06-12",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/916530/000119312515221895/d933018dex1027.htm",
       "sha256": "sha256:373c6ab7efcf492427b2bb920e4f4c61ffb87d533ae442b29784ea78f61f8775",
-      "values": {},
-      "notes": []
+      "values": {
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "13:00",
+        "notification_time.party_b": "13:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b.city": "USNY",
+        "resolution_time": "13:00",
+        "resolution_time.city": "USNY"
+      },
+      "notes": [
+        "Schedule A supplies Paragraph 13. No heading names, dates, law label or Base Currency. Cap Provider is Pledgor and Counterparty is Secured Party without A/B mapping.",
+        "Cap Provider thresholds switch from infinity to zero on Moody’s or S&P first-rating failures with 30 or 10 Local Business Day tests respectively and first-day alternatives. Counterparty thresholds are infinite. MTAs are $0 for Cap Provider and infinity for Counterparty.",
+        "Both rounding amounts are blank $[ ] fields. Directions are printed. Neither time default is overridden."
+      ]
     },
     {
       "id": "2012-1171825",
       "described_as": "EX-10.32, filed 2012-08-09",
-      "form": null,
+      "form": "csa-1995-en",
       "url": "https://www.sec.gov/Archives/edgar/data/1171825/000089109212004589/d49416_ex10-32.htm",
       "sha256": "sha256:edfa9aceaf6434c441ae85e7b1b0cc0f386b3fb262d4fe0565b666ff395ba341",
-      "values": {},
-      "notes": []
+      "values": {
+        "annex_date": "2011-10-26",
+        "governing_law": "GBEN",
+        "base_currency": "USD",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "notification_time.party_a": "11:00",
+        "notification_time.party_b": "11:00",
+        "notification_time.party_a.city": "USNY",
+        "notification_time.party_b.city": "USNY"
+      },
+      "notes": [
+        "The heading says “Subject to English Law”. The elections date belongs to the annex. The separate Master schedule bears the same date.",
+        "Goldman Sachs International is GSI and CIT TRS Funding B.V. is Counterparty. No A/B assignment. Both thresholds are zero and both MTAs are $3,000,000. The separate confirmation has a Counterparty haircut exception.",
+        "MTAs and rounding use $ alone. Paragraph 11(e) disapplies dispute resolution. 14:00 is a transfer deadline."
+      ]
     }
   ]
 }
