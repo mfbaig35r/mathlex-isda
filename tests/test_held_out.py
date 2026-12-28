@@ -183,6 +183,28 @@ def test_the_fourth_test_has_run_once_and_its_result_is_kept():
     assert "The kit crashed on one exhibit." in readme
 
 
+def test_the_fifth_test_has_run_once_and_its_result_is_kept():
+    """The bar was no name read wrongly. One was, and the README says so."""
+    fixture = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-5.json").read_text(encoding="utf-8")
+    )
+    result = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-5-result.json").read_text(encoding="utf-8")
+    )
+    assert result["fixture_status"] == fixture["status"]
+    summary = result["summary"]
+    assert (
+        summary["terms"]
+        == sum(len(annex["values"]) for annex in fixture["annexes"])
+        == 21
+    )
+    assert summary["counts"] == {"Match": 16, "Mismatch": 1, "Not found": 4}
+    assert (summary["forms_right"], summary["refused_rightly"]) == (12, 3)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "**1 of 21 (4.8%)**: bar not met" in readme
+    assert "**16 of 21 (76%)**" in readme
+
+
 def test_the_test_refuses_an_annex_with_no_form_or_no_values(tmp_path: Path):
     fixture = recorded()
     fixture["annexes"][0]["form"] = None

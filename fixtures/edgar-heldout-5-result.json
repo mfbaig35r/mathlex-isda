@@ -1,0 +1,188 @@
+{
+  "fixture_status": "RECORDED by Fahad Baig on 2026-12-27. The names were drafted by an AI model from the filings; he confirmed all 21 before the kit was run on these annexes. Agreed before the run: the test passes on names only if none is read wrongly; how many are found is reported, with no target. The kit was frozen at commit a1cca4a.",
+  "summary": {
+    "terms": 21,
+    "counts": {
+      "Match": 16,
+      "Mismatch": 1,
+      "Not found": 4
+    },
+    "found_and_read": 17,
+    "found_and_read_percent": 81.0,
+    "mismatches_to_review": 1,
+    "mismatch_percent": 4.8,
+    "recognised": {
+      "terms": 19,
+      "found_and_read": 17,
+      "percent": 89.5
+    },
+    "forms_right": 12,
+    "refused_rightly": 3
+  },
+  "annexes": [
+    {
+      "id": "2005-1346230",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2005-1346798",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2003-1140096",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {},
+      "problems": []
+    },
+    {
+      "id": "2005-1342594",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2007-1387482",
+      "form": "other",
+      "detected": "csa-1994-ny",
+      "results": {}
+    },
+    {
+      "id": "2007-1396664",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Mismatch",
+        "party_b": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2007-1399244",
+      "form": "other",
+      "detected": "csa-1994-ny",
+      "results": {}
+    },
+    {
+      "id": "2007-1403651",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2007-1401901",
+      "form": "csa-1994-ny",
+      "detected": null,
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found"
+      }
+    },
+    {
+      "id": "2007-1390735",
+      "form": "csa-1994-ny",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2012-1476765",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2009-1178049",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {},
+      "problems": []
+    },
+    {
+      "id": "2009-861459",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found"
+      },
+      "problems": []
+    },
+    {
+      "id": "2011-1349577",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2024-1411579",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2018-1619762",
+      "form": "other",
+      "detected": "csa-1994-ny",
+      "results": {}
+    },
+    {
+      "id": "2017-1428043",
+      "form": "csa-2016-vm-ny",
+      "detected": "csa-2016-vm-ny",
+      "results": {
+        "party_a": "Match",
+        "party_b": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2017-1356115",
+      "form": "csa-1994-ny",
+      "detected": "csa-1994-ny",
+      "results": {
+        "party_a": "Match"
+      },
+      "problems": []
+    },
+    {
+      "id": "2025-1000228",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2022-1587264",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    }
+  ]
+}

@@ -371,6 +371,42 @@ where it should have said it could not read the file. The test counts that
 exhibit's two names as not found. Since the test the kit refuses such a file
 with a reason; it still cannot read it.
 
+### The fifth test: party names again
+
+After the fourth test the kit was changed to read more of the layouts in
+which filings name the parties. A fifth test, run once on 2026-12-27 on 20
+more exhibits chosen by the same rule, measured names only: 21 names that a
+person recorded from the headings. The bar, set before the run, was again that
+none be read wrongly.
+
+| Measure | Result |
+| --- | --- |
+| Names read wrongly | **1 of 21 (4.8%)**: bar not met |
+| Names found and matched | **16 of 21 (76%)** |
+| Annexes whose form was recognised | 12 of 14 |
+| Other exhibits refused | 3 of 6 |
+
+The kit finds far more names than it did: 76% against 32%. But it read one
+wrongly, so the test fails.
+
+**The wrong reading.** One exhibit is a confirmation with the annex after it,
+filed as text that is not split into lines. Its opening sentence names the
+parties, and so does the annex's own heading. The kit took Party A's name from
+the opening sentence, where the filing writes "Bank of America, N.A" with no
+full stop at the end. The annex's heading has the full stop, and so did the
+record. The kit quoted the filing's words exactly, from the wrong place. It
+reported a Mismatch with the note "only punctuation or capitals differ": a
+false alarm on a correct record, and not a false Match. It is still a name
+read from somewhere other than the annex's heading, which the kit must not do.
+
+**The four not found.** Two are in an annex the kit did not recognise, deep
+inside a larger agreement. Two are in a heading whose two columns ran together
+into one line, "BANK and COMPANY," which the kit rightly did not try to split.
+
+Half of the exhibits recorded as neither form were read as a 1994 annex. Each
+holds more than one annex, or elections inside a confirmation, which the kit
+cannot yet tell apart from a single annex.
+
 ### The filings the kit has seen
 
 `fixtures/edgar-dev.json` holds the exhibits of all four tests and eight
@@ -382,7 +418,8 @@ with those filings in view.
 
 ### Not done
 
-- **Finding party names.** The fourth test found 6 of 19.
+- **Finding party names reliably.** The fifth test found 16 of 21 and read
+  one from the wrong place in the exhibit.
 - **Reading a page whose HTML is nested very deeply.** The kit refuses it.
 - **Telling when an exhibit holds more than one annex.** The kit reads such an
   exhibit as one annex.
