@@ -227,6 +227,20 @@ notification_time.party_a.city,USNY
 
 ## Changes
 
+**0.2.4** finds party names in more of the layouts filings use, and fixes the
+fault the fifth held-out test found.
+
+- **More layouts are read**: two columns with ruled lines, a name followed by
+  the capacity a trustee acts in, a name and its role on one line each, and a
+  name with describing words on the lines after it. A name that itself runs
+  over two lines is still not read.
+- **A name comes from the annex and nowhere else.** In a filing whose text is
+  not split into lines, the kit had read a name from the confirmation before
+  the annex. See the fifth test, below.
+- **A blank for a name, and words about a party by its role, are not names.**
+  `[HEDGE COUNTERPARTY]` and "Each Party B specified on Appendix A" had been
+  read as names.
+
 **0.2.3** acts on a second session with an assistant.
 
 - **A currency sign before a blank amount is no longer a Match.** On a form
@@ -403,23 +417,33 @@ read from somewhere other than the annex's heading, which the kit must not do.
 inside a larger agreement. Two are in a heading whose two columns ran together
 into one line, "BANK and COMPANY," which the kit rightly did not try to split.
 
+**Since the test** the fault is fixed. That filing's text is not split into
+lines, so no line was the annex's title alone, and the kit took the whole
+file for the annex. It now finds the title on its own line inside a long
+passage and starts there, and a heading reaches back over short lines only.
+On that exhibit the kit now reads neither name: the annex's own heading
+leaves a bracket off Party B's role, a wording the kit does not read. A
+second exhibit set the same way, which the kit had not recognised, is now
+read, with both names matching. None of this is a measure: the set is spent.
+
 Half of the exhibits recorded as neither form were read as a 1994 annex. Each
 holds more than one annex, or elections inside a confirmation, which the kit
 cannot yet tell apart from a single annex.
 
 ### The filings the kit has seen
 
-`fixtures/edgar-dev.json` holds the exhibits of all four tests and eight
-others, 73 in all, with expected values confirmed by a person. What the kit
+`fixtures/edgar-dev.json` holds the exhibits of all five tests and eight
+others, 93 in all, with expected values confirmed by a person. What the kit
 makes of each is recorded in `fixtures/edgar-dev-results.json`, and a test
-fails if any result changes. On these the kit reads 620 of 721 terms and reads
+fails if any result changes. On these the kit reads 637 of 742 terms and reads
 none wrongly. That figure is not a measure: the kit's patterns were written
 with those filings in view.
 
 ### Not done
 
 - **Finding party names reliably.** The fifth test found 16 of 21 and read
-  one from the wrong place in the exhibit.
+  one from the wrong place in the exhibit. That fault is fixed, and the fix
+  has not been measured on unseen filings.
 - **Reading a page whose HTML is nested very deeply.** The kit refuses it.
 - **Telling when an exhibit holds more than one annex.** The kit reads such an
   exhibit as one annex.

@@ -6,7 +6,7 @@ from __future__ import annotations
 import pytest
 from conftest import RECORD, annex, annex_text, finding, results, run
 
-from mathlex_isda import forms, read
+from mathlex_isda import find, forms, read
 from mathlex_isda.report import Result
 from mathlex_isda.terms import CSA_1994
 
@@ -714,3 +714,58 @@ def test_words_after_a_name_that_the_kit_does_not_know_stay_in_the_quote():
         'differs: check the name (only the agreement has "formerly known as Pier Bank")'
     )
     assert found.quotes[0].text == f"{A}, formerly known as Pier Bank"
+
+
+# --------------------------------------------------------------------------
+# An exhibit whose text is not split into lines
+# --------------------------------------------------------------------------
+
+CONFIRMATION = (
+    "CONFIRMATION. The purpose of this letter agreement is to confirm the terms of "
+    "the transaction entered into between Other Bank N.A (\u201cParty A\u201d) and "
+    "Other Fund LP (\u201cParty B\u201d) on the trade date. "
+) * 3
+
+
+def unsplit_exhibit() -> read.Agreement:
+    """A confirmation, then the annex, each one long passage: the layout of a
+    filing set in fixed-width text. The confirmation names other parties."""
+    titled = annex_text().replace(
+        "CREDIT SUPPORT ANNEX dated as of June 12, 2024 to the Schedule to the",
+        "ANNEX A\n      CREDIT SUPPORT ANNEX\ndated as of June 12, 2024 to the Schedule to the",
+    )
+    schedule = "Schedule of notional amounts. " * 20
+    text = "\n\n".join([CONFIRMATION, schedule, titled.replace("\n\n", "\n")])
+    return read.from_bytes(text.encode(), read.TEXT, "exhibit.txt")
+
+
+def test_a_name_comes_from_the_annex_and_never_from_what_is_before_it():
+    """The fifth held-out test's one wrong reading. With no line that is the
+    title alone, the kit took the whole file for the annex and read a party's
+    name from the confirmation's opening sentence."""
+    agreement = unsplit_exhibit()
+    assert [len(passage.text) > 300 for passage in agreement.passages] == [True] * 3
+    report = run(agreement)
+    assert finding(report, "party_a").quotes[0].text == "Harbor Bank, N.A."
+    assert finding(report, "party_b").quotes[0].text == "Quarry Fund LP"
+    assert results(report) == dict.fromkeys(results(report), "Match")
+    # The parties the confirmation names are not the annex's, whatever a
+    # record says.
+    theirs = run(agreement, party_a="Other Bank N.A", party_b="Other Fund LP")
+    assert finding(theirs, "party_a").result is Result.MISMATCH
+    assert finding(theirs, "party_b").result is Result.MISMATCH
+
+
+def test_a_heading_reaches_back_over_short_lines_only():
+    """Lines of a heading may come before its title. A long passage before
+    them is not one of those lines."""
+    prose = "The parties have entered into the transactions described above. " * 6
+    text = annex_text().replace(
+        "CREDIT SUPPORT ANNEX dated as of June 12, 2024",
+        f"{prose}\n\nExhibit A\n\nCREDIT SUPPORT ANNEX dated as of June 12, 2024",
+    )
+    agreement = read.from_bytes(text.encode(), read.TEXT, "annex.txt")
+    start, _ = find.start_of(agreement)
+    first = find.heading_start(agreement, start)
+    assert agreement.passages[first].text == "Exhibit A"
+    assert results(run(agreement)) == dict.fromkeys(RECORD, "Match")

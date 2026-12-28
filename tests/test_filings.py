@@ -42,10 +42,21 @@ CHECKED = [
 ]
 # Exhibits recorded as neither form that the kit reads as an annex all the
 # same. Each holds more than one annex, which the kit cannot yet tell.
-SEVERAL_ANNEXES = {"2007-1376118", "2007-1399477", "2007-1403779", "2007-1382155"}
+SEVERAL_ANNEXES = {
+    "2007-1376118",
+    "2007-1399477",
+    "2007-1403779",
+    "2007-1382155",
+    "2007-1387482",
+    "2007-1399244",
+}
+# An exhibit recorded as neither form that the kit reads as an annex: a
+# confirmation that changes Paragraph 13 of an annex it holds no copy of.
+ELECTIONS_IN_A_CONFIRMATION = {"2018-1619762"}
 # Annexes the kit does not recognise: two interim annexes inside a
-# confirmation, and a restated Paragraph 13 with no heading of its own.
-NOT_RECOGNISED = {"2008-1344632", "2026-1114483", "2017-1637417"}
+# confirmation, a restated Paragraph 13 with no heading of its own, and a
+# schedule that calls itself a "unilateral CSA schedule".
+NOT_RECOGNISED = {"2008-1344632", "2026-1114483", "2017-1637417", "2007-1390735"}
 # A file the kit refuses: its HTML is nested too deeply for the reader.
 NOT_READ = {"2005-1333140"}
 
@@ -104,9 +115,10 @@ def test_the_form_is_right_except_where_the_kit_is_known_to_fall_short():
         if RECORDED[name]["form"]
         != (None if annex["form"] == "other" else annex["form"])
     }
-    assert wrong == SEVERAL_ANNEXES | NOT_RECOGNISED | NOT_READ
+    read_as_an_annex = SEVERAL_ANNEXES | ELECTIONS_IN_A_CONFIRMATION
+    assert wrong == read_as_an_annex | NOT_RECOGNISED | NOT_READ
     assert all(RECORDED[name]["form"] is None for name in NOT_READ)
-    assert all(RECORDED[name]["form"] == "csa-1994-ny" for name in SEVERAL_ANNEXES)
+    assert all(RECORDED[name]["form"] == "csa-1994-ny" for name in read_as_an_annex)
     assert all(RECORDED[name]["form"] is None for name in NOT_RECOGNISED)
 
 
@@ -143,7 +155,7 @@ WITH_A_MATCH = [
 
 
 def test_most_filings_have_a_term_that_matched():
-    assert len(CHECKED) - len(WITH_A_MATCH) <= 2
+    assert len(CHECKED) - len(WITH_A_MATCH) <= 4
 
 
 @pytest.mark.parametrize("name", WITH_A_MATCH)
