@@ -107,9 +107,11 @@ def test_a_role_is_named_only_as_a_whole_word():
 @pytest.mark.parametrize(
     ("wording", "amount", "currency"),
     [
-        ("EUR 250,000", "Not read", "Mismatch"),
-        ("GBP 250,000", "Not read", "Mismatch"),
-        ("\u00a3250,000", "Not read", "Mismatch"),
+        ("EUR 250,000", "Match", "Mismatch"),
+        ("EURO 250,000", "Match", "Mismatch"),
+        ("GBP 250,000", "Match", "Mismatch"),
+        ("\u00a3250,000", "Match", "Mismatch"),
+        ("SEK 250,000", "Not read", "Not stated"),
         ("\u20ac250,000", "Not read", "Not read"),
         ("250,000", "Match", "Not stated"),
     ],

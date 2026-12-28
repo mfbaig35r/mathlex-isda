@@ -86,3 +86,39 @@ def test_the_2016_form_has_no_threshold():
     claims = terms.definition(terms.CSA_2016_VM)["claims"]
     assert not any(claim.startswith("threshold") for claim in claims)
     assert "threshold.party_a" in terms.definition(terms.CSA_1994)["claims"]
+    english = terms.definition(terms.CSA_2016_VM_EN)["claims"]
+    assert not any(claim.startswith("threshold") for claim in english)
+    assert "threshold.party_a" in terms.definition(terms.CSA_1995_EN)["claims"]
+
+
+def test_the_english_forms_have_the_same_terms_as_the_new_york_ones():
+    for new_york, english in zip(
+        terms.NEW_YORK_FORMS, terms.ENGLISH_FORMS, strict=True
+    ):
+        assert terms.definition(new_york) == terms.definition(english)
+
+
+def test_a_currency_before_an_amount_is_a_whole_word():
+    amount = terms.TERMS["mta.party_a"].readings_on(terms.CSA_1995_EN)
+    read = [
+        words
+        for words in ("EUR 250,000", "EURO 250,000", "Euros 250,000", "GBP250,000")
+        if any(r.spans(words) and r.parts for r in amount)
+    ]
+    assert read == ["EUR 250,000", "EURO 250,000", "Euros 250,000", "GBP250,000"]
+    for words in ("EUROPE 250,000", "EURX 250,000", "SEK 250,000", "A$250,000"):
+        assert not any(r.spans(words) for r in amount), words
+
+
+def test_a_bare_dollar_sign_has_a_reading_under_new_york_law_only():
+    term = terms.TERMS["mta.party_a.currency"]
+
+    def reads(form: str, words: str) -> bool:
+        return any(r.spans(words) and r.parts for r in term.readings_on(form))
+
+    for form in terms.NEW_YORK_FORMS:
+        assert reads(form, "$")
+    for form in terms.ENGLISH_FORMS:
+        assert not reads(form, "$")
+        for words in ("USD", "US$", "U.S.$", "EUR", "EURO", "GBP", "\u00a3"):
+            assert reads(form, words), words

@@ -1,0 +1,143 @@
+{
+  "claims": {
+    "annex_date.day": {
+      "kind": "finance.isda.value"
+    },
+    "annex_date.month": {
+      "kind": "finance.isda.value"
+    },
+    "annex_date.year": {
+      "kind": "finance.isda.value"
+    },
+    "base_currency": {
+      "kind": "finance.isda.value"
+    },
+    "governing_law": {
+      "kind": "finance.isda.value"
+    },
+    "master_date.day": {
+      "kind": "finance.isda.value"
+    },
+    "master_date.month": {
+      "kind": "finance.isda.value"
+    },
+    "master_date.year": {
+      "kind": "finance.isda.value"
+    },
+    "mta.party_a": {
+      "kind": "finance.isda.value"
+    },
+    "mta.party_a.currency": {
+      "kind": "finance.isda.value"
+    },
+    "mta.party_a.zero_on_event": {
+      "kind": "finance.isda.value"
+    },
+    "mta.party_b": {
+      "kind": "finance.isda.value"
+    },
+    "mta.party_b.currency": {
+      "kind": "finance.isda.value"
+    },
+    "mta.party_b.zero_on_event": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_a": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_a.city": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_a.hour": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_a.hour24": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_a.meridiem": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_a.minute": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_b": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_b.city": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_b.hour": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_b.hour24": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_b.meridiem": {
+      "kind": "finance.isda.value"
+    },
+    "notification_time.party_b.minute": {
+      "kind": "finance.isda.value"
+    },
+    "party_a": {
+      "kind": "finance.isda.value"
+    },
+    "party_b": {
+      "kind": "finance.isda.value"
+    },
+    "resolution_time": {
+      "kind": "finance.isda.value"
+    },
+    "resolution_time.city": {
+      "kind": "finance.isda.value"
+    },
+    "resolution_time.hour": {
+      "kind": "finance.isda.value"
+    },
+    "resolution_time.hour24": {
+      "kind": "finance.isda.value"
+    },
+    "resolution_time.meridiem": {
+      "kind": "finance.isda.value"
+    },
+    "resolution_time.minute": {
+      "kind": "finance.isda.value"
+    },
+    "rounding.delivery.amount": {
+      "kind": "finance.isda.value"
+    },
+    "rounding.delivery.currency": {
+      "kind": "finance.isda.value"
+    },
+    "rounding.delivery.direction": {
+      "kind": "finance.isda.value"
+    },
+    "rounding.return.amount": {
+      "kind": "finance.isda.value"
+    },
+    "rounding.return.currency": {
+      "kind": "finance.isda.value"
+    },
+    "rounding.return.direction": {
+      "kind": "finance.isda.value"
+    },
+    "threshold.party_a": {
+      "kind": "finance.isda.value"
+    },
+    "threshold.party_a.currency": {
+      "kind": "finance.isda.value"
+    },
+    "threshold.party_a.zero_on_event": {
+      "kind": "finance.isda.value"
+    },
+    "threshold.party_b": {
+      "kind": "finance.isda.value"
+    },
+    "threshold.party_b.currency": {
+      "kind": "finance.isda.value"
+    },
+    "threshold.party_b.zero_on_event": {
+      "kind": "finance.isda.value"
+    }
+  },
+  "rules": []
+}

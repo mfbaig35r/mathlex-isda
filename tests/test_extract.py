@@ -40,7 +40,7 @@ def test_a_draft_reads_other_wordings_into_the_same_values():
 
 def test_a_draft_leaves_out_what_it_cannot_read_and_says_why():
     draft = extract(
-        annex(mta_a="EUR 250,000", threshold_a="........", notification="at dawn"),
+        annex(mta_a="SEK 250,000", threshold_a="........", notification="at dawn"),
         CSA_1994,
     )
     assert draft.left_out["mta.party_a"] == "wording not read"

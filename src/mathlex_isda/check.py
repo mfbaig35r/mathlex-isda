@@ -63,9 +63,13 @@ def check(
             if term_id not in asked
         ),
     ]
-    places = locate(agreement, list(asked), finder or PatternFinder())
+    finder = finder or PatternFinder()
+    problems += _currencies_left_out(agreement, asked, form, finder)
+    places = locate(agreement, list(asked), finder)
     located = {
-        term_id: _prepare(TERMS[term_id], asked[term_id], places[term_id], agreement)
+        term_id: _prepare(
+            TERMS[term_id], asked[term_id], places[term_id], agreement, form
+        )
         for term_id in asked
     }
     # A term stated in several places is checked in every one of them. A
@@ -106,6 +110,30 @@ def check(
     )
 
 
+def _currencies_left_out(
+    agreement: Agreement, asked: dict[str, str], form: str, finder: Finder
+) -> list[str]:
+    """An amount is checked as a number, and its currency as a term of its
+    own. A record that states the amount and not the currency leaves half of
+    it unchecked: 250,000 matches whether the agreement says dollars or
+    euros. Where the agreement writes a currency there, the report says so.
+    An amount of nothing has no currency worth checking, as in a record."""
+    left_out = []
+    for term_id, value in asked.items():
+        currency = TERMS.get(f"{term_id}.currency")
+        if currency is None or form not in currency.forms or currency.id in asked:
+            continue
+        if not value.isdigit() or int(value) == 0:
+            continue
+        written = finder.find(currency.id, agreement)
+        if any(place.end > place.start for place in written):
+            left_out.append(
+                f"{term_id}: the agreement writes a currency beside this amount "
+                "and the record states none, so the currency was not checked"
+            )
+    return left_out
+
+
 def locate(
     agreement: Agreement, term_ids: list[str], finder: Finder
 ) -> dict[str, list[Found]]:
@@ -114,7 +142,7 @@ def locate(
 
 
 def _prepare(
-    term: Term, value: str, found: list[Found], agreement: Agreement
+    term: Term, value: str, found: list[Found], agreement: Agreement, form: str
 ) -> Located:
     """Decide whether a term can go to the kernel, from where it was found and
     how the agreement words it. The record's value is used only to fill in the
@@ -122,7 +150,7 @@ def _prepare(
     places = tuple(found)
     if not found:
         return Located(places, result=Result.NOT_FOUND)
-    read = [_read(term, value, place, agreement) for place in found]
+    read = [_read(term, value, place, agreement, form) for place in found]
     if len(found) == 1 and isinstance(read[0], Result):
         return Located(places, result=read[0])
     if any(isinstance(reading, Result) for reading in read):
@@ -132,13 +160,13 @@ def _prepare(
 
 
 def _read(
-    term: Term, value: str, place: Found, agreement: Agreement
+    term: Term, value: str, place: Found, agreement: Agreement, form: str
 ) -> tuple[bundle.Citation, ...] | Result:
     """The claims for one place a term is stated, or why there are none."""
     words = _quote(place, agreement).text
     if ODD_SPACE.search(words):
         return Result.NOT_READ
-    for reading in term.readings:
+    for reading in term.readings_on(form):
         spans = reading.spans(words)
         if spans is None:
             continue

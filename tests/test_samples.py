@@ -1,5 +1,6 @@
-"""The nine public samples in scope: each PDF against its own record, then
-with one value changed, then with the agreement reworded.
+"""The sixteen public samples in scope: each PDF against its own record,
+then with one value changed, then with the agreement reworded. Nine are on
+the New York law forms and seven on the English law ones.
 
 Everything not listed in EXPECTED is a Match. Each listed result was checked
 by eye against the PDF's text (docs/REQUIREMENTS.md, section 8)."""
@@ -19,6 +20,7 @@ from mathlex_isda import forms, read, record
 from mathlex_isda.check import check
 from mathlex_isda.record import Record
 from mathlex_isda.report import Report
+from mathlex_isda.terms import ENGLISH_FORMS
 
 LEGACY, VM = "legacy-csa-sample-data", "vm-csa-sample-data"
 NO_PROVISO = {
@@ -79,6 +81,36 @@ EXPECTED: dict[str, dict[str, str]] = {
         "rounding.delivery.currency": "Not stated",
         "rounding.return.currency": "Not stated",
     },
+    # English law. Every amount in these two is written with a bare "$",
+    # which under English law does not say whose dollar it is. The records
+    # say USD; the kit does not say they match. In sample 05 the base
+    # currency is the euro.
+    f"{LEGACY}/02-1995-eng-law-csa": {
+        "mta.party_a.currency": "Not read",
+        "mta.party_b.currency": "Not read",
+        "rounding.delivery.currency": "Not read",
+        "rounding.return.currency": "Not read",
+        **NO_PROVISO,
+    },
+    f"{LEGACY}/05-1995-eng-law-csa": {
+        "threshold.party_a.currency": "Not read",
+        "threshold.party_b.currency": "Not read",
+        "mta.party_a.currency": "Not read",
+        "mta.party_b.currency": "Not read",
+        **NO_PROVISO,
+    },
+    # The proviso follows Party B's amount and speaks of "such party", which
+    # points back at the party just named. The record gives it to both.
+    # Rounding is to "10,000" with no currency beside it.
+    f"{VM}/06-2016-eng-law-vm-csa": {
+        "mta.party_a.zero_on_event": "Not stated",
+        "rounding.delivery.currency": "Not stated",
+        "rounding.return.currency": "Not stated",
+    },
+    f"{VM}/07-2016-eng-law-vm-csa": {},
+    f"{VM}/08-2016-eng-law-vm-csa": {},
+    f"{VM}/09-2016-eng-law-vm-csa": {},
+    f"{VM}/10-2016-eng-law-vm-csa": {},
 }
 PROBLEMS = {
     f"{LEGACY}/04-1994-ny-law-csa": (
@@ -145,8 +177,9 @@ def test_the_known_mismatches_show_both_sides():
 
 
 def test_the_form_of_every_sample_is_detected_or_refused():
-    """All thirty credit support samples: the nine in scope are read as their
-    form, and every other one is refused."""
+    """All thirty credit support samples: the sixteen in scope are read as
+    their form, and every other one is refused: the deeds, the initial margin
+    documents and the custody documents."""
     detected = {}
     for pdf in sorted(SAMPLES.glob("*/*/*.pdf")):
         name = f"{pdf.parent.parent.name}/{pdf.parent.name}"
@@ -156,9 +189,14 @@ def test_the_form_of_every_sample_is_detected_or_refused():
             detected[name] = None
     in_scope = {name: form for name, form in detected.items() if form}
     assert set(in_scope) == set(SAMPLE_NAMES)
-    assert all(
-        ("1994" in name) == (form == "csa-1994-ny") for name, form in in_scope.items()
-    )
+    named = {
+        "1994-ny-law-csa": "csa-1994-ny",
+        "2016-ny-law-vm-csa": "csa-2016-vm-ny",
+        "1995-eng-law-csa": "csa-1995-en",
+        "2016-eng-law-vm-csa": "csa-2016-vm-en",
+    }
+    assert all(form == named[name.split("/")[1][3:]] for name, form in in_scope.items())
+    assert sorted(set(in_scope.values())) == sorted(named.values())
     assert len(detected) >= 30
 
 
@@ -202,15 +240,38 @@ REWORDINGS = {
 }
 
 
+def reworded(name: str, rewording: str) -> Report:
+    agreement, stated, form = loaded(name)
+    text = REWORDINGS[rewording](agreement.data.decode())
+    changed = replace(
+        read.from_bytes(text.encode(), read.TEXT, "layer.txt"), layer=agreement.layer
+    )
+    return check(changed, stated, form)
+
+
+# Under English law, "USD" for "$" is not a harmless rewording: it names the
+# currency that the sign alone does not.
+NAMES_THE_DOLLAR = "n1_usd_for_the_dollar_sign"
+
+
 @pytest.mark.parametrize("rewording", REWORDINGS)
 @pytest.mark.parametrize("name", SAMPLE_NAMES)
 def test_a_reworded_sample_gives_the_same_results(name, rewording):
-    agreement, stated, form = loaded(name)
-    text = REWORDINGS[rewording](agreement.data.decode())
-    reworded = replace(
-        read.from_bytes(text.encode(), read.TEXT, "layer.txt"), layer=agreement.layer
-    )
-    assert results(check(reworded, stated, form)) == expected(name)
+    if rewording == NAMES_THE_DOLLAR and loaded(name)[2] in ENGLISH_FORMS:
+        pytest.skip("not a harmless rewording under English law; tested below")
+    assert results(reworded(name, rewording)) == expected(name)
+
+
+@pytest.mark.parametrize(
+    "name", [f"{LEGACY}/02-1995-eng-law-csa", f"{LEGACY}/05-1995-eng-law-csa"]
+)
+def test_naming_the_dollar_in_an_english_sample_turns_not_read_into_a_match(name):
+    """Change one fact: the agreement now says whose dollar it is."""
+    unread = [term for term, result in EXPECTED[name].items() if result == "Not read"]
+    assert unread
+    assert all(term.endswith(".currency") for term in unread)
+    after = results(reworded(name, NAMES_THE_DOLLAR))
+    assert after == {**expected(name), **dict.fromkeys(unread, "Match")}
 
 
 def test_the_rewordings_change_the_samples():

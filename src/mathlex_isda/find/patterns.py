@@ -20,7 +20,11 @@ from mathlex_isda.terms import PARTIES, ZERO_PROVISOS, one_of
 
 OPEN = "[\u201c\"\u2018']?"
 CLOSE = "[\u201d\"\u2019']?"
-MONEY = r"(?:USD|EUR|GBP|JPY|CHF|U\.S\.\s?\$|US\s?\$|\$|\u20ac|\u00a3)\s?"
+# A currency before an amount, as a whole word: "EURO" is not "EUR" and an "O".
+MONEY = (
+    r"(?:USD|EUROS?|EUR|GBP|JPY|CHF|U\.S\.\s?\$|US\s?\$|\$|\u20ac|\u00a3)"
+    r"(?![A-Za-z])\s?"
+)
 BLANK = r"[.\u2026_]{3,}[.\u2026_ ]*"
 # A number, with any scale words. Not one that runs into a page footer, which a
 # PDF's text can put straight after a line that ends in a currency.
@@ -29,7 +33,8 @@ NUMBER = (
     r"(?:\s(?:thousand|million|billion))*"
 )
 AMOUNT = (
-    rf"(?:{MONEY})?(?:{NUMBER}|zero|nil|{BLANK})|{MONEY}(?=\s|$)"
+    # A currency alone is one with nothing after it, not one before a number.
+    rf"(?:{MONEY})?(?:{NUMBER}|zero|nil|{BLANK})|{MONEY}(?=\s|$)(?!\s*\d)"
     r"|infinity|infinite|unlimited"
 )
 # Words the kit cannot classify: quoted up to the end of the clause.
@@ -109,7 +114,7 @@ LEAD_IN = '[^()\u201c\u201d"]{0,40}?'
 # A role given to one party alone, as an amended Paragraph 1(b) does: "all
 # references in this Annex to the "Secured Party" ... will be to Party A
 # exclusively". Only these roles, and only in these words.
-ROLES = ("Secured Party", "Pledgor")
+ROLES = ("Secured Party", "Pledgor", "Transferee", "Transferor")
 SOLE_ROLE = re.compile(
     rf"references\s+in\s+this\s+Annex\s+to\s+the\s+{QUOTED}"
     rf"(?P<alias>{'|'.join(words(role) for role in ROLES)})\s*{UNQUOTED}"
@@ -181,17 +186,24 @@ def statements(
     return []
 
 
+# The number of an item in a list, "1.   infinity, unless ...". It is not an
+# amount, though it is a number straight after the label.
+LIST_NUMBER = r"\d{1,2}\.[ \t\u00a0]+(?=[A-Za-z(\u201c\"])"
+
+
 def amount_statements(
     agreement: Agreement, flat: Flat, name: str, party: str
 ) -> list[re.Match[str]]:
-    # An amount "if" something is a condition, not an amount: it is quoted
-    # as words. A list may open the words: "(a) the amount set forth ...".
+    # An amount "if" or "unless" something is a condition, not an amount: it
+    # is quoted as words. A list may open the words: "(a) the amount set
+    # forth ...", or "1. infinity, unless ...".
     return statements(
         agreement,
         flat,
         name,
         party,
-        rf"(?:{AMOUNT})(?!\s+if\b)|(?:\([a-z]\)\s)?{PROSE}",
+        rf"(?!{LIST_NUMBER})(?:{AMOUNT})(?!\s+(?:if|unless)\b)"
+        rf"|(?:\([a-z]\)\s|{LIST_NUMBER})?{PROSE}",
     )
 
 
@@ -503,7 +515,10 @@ RULE = re.compile(r"_{3}")
 
 # A heading that puts each name and each role on a line of its own. A role's
 # label may add the other role the party has: ("Party B" or "Secured Party").
-ALSO = rf"(?:\s+or\s+{QUOTED}?(?:Secured\s+Party|Pledgor){UNQUOTED}?)?"
+ALSO = (
+    rf"(?:\s+or\s+{QUOTED}?(?:Secured\s+Party|Pledgor|Transferee|Transferor)"
+    rf"{UNQUOTED}?)?"
+)
 LABEL = {
     role: re.compile(
         rf"\(?\s*{QUOTED}?{words(role)}{UNQUOTED}?{ALSO}\s*\)?[,;.]?", re.I

@@ -30,7 +30,7 @@ from mathlex_isda.app import CannotRunError
 from mathlex_isda.runs import KIT, Json, RefusedError, Workspace
 
 STORE = Path("~/.mathlex-isda")
-Form = Literal["csa-1994-ny", "csa-2016-vm-ny"]
+Form = Literal["csa-1994-ny", "csa-2016-vm-ny", "csa-1995-en", "csa-2016-vm-en"]
 ResultName = Literal[
     "Match", "Mismatch", "Not found", "Not read", "Ambiguous", "Not stated"
 ]
@@ -51,8 +51,9 @@ SAVES = ToolAnnotations(
 )
 
 INSTRUCTIONS = """mathlex-isda checks that a data record matches an ISDA Credit Support
-Annex, term by term, on two New York law forms: the 1994 annex and the 2016 annex for
-variation margin. The kernel decides Match and Mismatch. The other four results (Not found,
+Annex, term by term, on four forms: the 1994 annex and the 2016 annex for variation margin
+under New York law, and the 1995 annex and the 2016 annex for variation margin under
+English law. The kernel decides Match and Mismatch. The other four results (Not found,
 Not read, Ambiguous, Not stated) mean a term never reached the kernel, and say why.
 
 You choose tools and explain results. You never decide a result, and you never state one

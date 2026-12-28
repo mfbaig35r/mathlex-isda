@@ -33,7 +33,7 @@ from mathlex_kernel.core import canonical
 from mathlex_isda import app
 from mathlex_isda.app import CannotRunError
 from mathlex_isda.report import EXPLAINED, NOTICE, Result, render
-from mathlex_isda.terms import FORMS, TERMS
+from mathlex_isda.terms import ENGLISH_FORMS, FORMS, TERMS
 
 Json = dict[str, Any]
 
@@ -216,7 +216,7 @@ class Workspace:
             "record": {k: v for k, v in document["record"].items() if k != "problems"},
             "places": places,
             "locations": LOCATIONS,
-            "limits": _limits(found),
+            "limits": _limits(found, document["form"]),
             "notice": NOTICE,
         }
 
@@ -621,7 +621,7 @@ def _brief(finding: Json) -> Json:
     }
 
 
-def _limits(finding: Json) -> list[str]:
+def _limits(finding: Json, form: str) -> list[str]:
     """What this finding's evidence does not show, for the person reading it."""
     term, limits = finding["finding"], []
     if not any(place["claims"] for place in finding["places"]):
@@ -648,7 +648,10 @@ def _limits(finding: Json) -> list[str]:
         )
     if term.endswith(".currency"):
         limits.append(
-            "On these New York law forms a bare dollar sign is read as United "
+            "On an English law form a bare dollar sign is not read as any "
+            "currency: it does not say whose dollar it is."
+            if form in ENGLISH_FORMS
+            else "On a New York law form a bare dollar sign is read as United "
             "States dollars."
         )
     return limits

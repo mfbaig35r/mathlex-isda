@@ -1308,12 +1308,13 @@
     },
     {
       "id": "2026-1840416",
-      "form": "other",
+      "form": "csa-1995-en",
       "url": "https://www.sec.gov/Archives/edgar/data/1840416/000117184326001590/exh_103.htm",
       "sha256": "sha256:ddd28efc07f0242b18713dfd9b3b501b719e304fb2e7151912ee7312d356e72e",
       "values": {},
       "notes": [
         "The heading and form clause identify the 1995 English-law transfer CSA. Paragraph 5 excludes security interests.",
+        "Recorded as other while the kit did not read English law. Relabelled csa-1995-en on 2026-12-28, on the note above; no expected values were recorded for it.",
         "From the third held-out set, tested once on 2026-12-27 and then moved here."
       ]
     },

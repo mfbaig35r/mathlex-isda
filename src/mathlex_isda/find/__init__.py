@@ -86,7 +86,7 @@ TITLE_LINE = re.compile(
 )
 # The line that opens an annex's elections, on its own.
 ELECTIONS = re.compile(
-    r"\s*(?:paragraph\s+13\.?\s*[-\u2013\u2014:.]?\s*)?elections\s+and\s+variables\.?\s*",
+    r"\s*(?:paragraph\s+1[13]\.?\s*[-\u2013\u2014:.]?\s*)?elections\s+and\s+variables\.?\s*",
     re.I,
 )
 BEFORE_TITLE, AFTER_TITLE = 8, 25
@@ -104,7 +104,8 @@ def starts_of(agreement: Agreement) -> tuple[list[int], bool]:
     An annex may be the whole file, or sit inside a larger document. It is
     found by its own lines: each title, "Credit Support Annex", that comes
     before its elections, or failing that the line that opens the elections,
-    "Paragraph 13. Elections and Variables". With neither, the passage that
+    "Paragraph 13. Elections and Variables", or Paragraph 11 in an English
+    law annex. With neither, the passage that
     holds the title on a line of its own, and failing that the top. A full
     form can carry its title twice: once at its head and once more before the
     elections."""

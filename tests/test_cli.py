@@ -62,9 +62,9 @@ def test_a_file_that_cannot_be_read_exits_2(tmp_path: Path, capsys):
 
 
 def test_another_form_exits_2_with_the_reason(tmp_path: Path, capsys):
-    text = annex_text(law="English Law")
+    text = annex_text(law="Irish Law")
     assert main(files(tmp_path, text)) == 2
-    assert "this looks like an English law document" in capsys.readouterr().err
+    assert "this looks like an Irish law document" in capsys.readouterr().err
 
 
 def test_form_overrides_a_heading_that_does_not_say(tmp_path: Path, capsys):
@@ -88,18 +88,17 @@ def test_batch_checks_every_pair_and_summarises(tmp_path: Path, capsys):
     (tmp_path / "deals" / "good" / "annex.txt").rename(
         tmp_path / "deals" / "good" / "record.txt"
     )
-    other = tmp_path / "deals" / "english"
+    other = tmp_path / "deals" / "irish"
     other.mkdir()
     (other / "record.csv").write_text("term,value\nmta.party_a,5\n")
-    (other / "record.txt").write_text(annex_text(law="English Law"), encoding="utf-8")
+    (other / "record.txt").write_text(annex_text(law="Irish Law"), encoding="utf-8")
     (tmp_path / "deals" / "lonely.csv").write_text("term,value\n")
     assert main(["--batch", str(tmp_path / "deals")]) == 1
     out = capsys.readouterr().out
     assert "good/record: csa-1994-ny: 26 Match\n" in out
     assert "wrong/record: csa-1994-ny: 25 Match, 1 Mismatch\n" in out
     assert (
-        "english/record: could not run: record.txt: this looks like an English law"
-        in out
+        "irish/record: could not run: record.txt: this looks like an Irish law" in out
     )
     assert "3 pairs: 1 all match, 1 to review, 1 could not run." in out
     assert "lonely" not in out

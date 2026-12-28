@@ -53,7 +53,7 @@ def extract(agreement: Agreement, form: str, finder: Finder | None = None) -> Dr
     for term in TERMS.values():
         if form not in term.forms:
             continue
-        value, reason = _read(term, agreement, finder)
+        value, reason = _read(term, agreement, finder, form)
         if value is None:
             left_out[term.id] = reason
         else:
@@ -63,13 +63,15 @@ def extract(agreement: Agreement, form: str, finder: Finder | None = None) -> Dr
     return Draft(source, values, left_out)
 
 
-def _read(term: Term, agreement: Agreement, finder: Finder) -> tuple[str | None, str]:
+def _read(
+    term: Term, agreement: Agreement, finder: Finder, form: str
+) -> tuple[str | None, str]:
     found = finder.find(term.id, agreement)
     if len(found) != 1:
         return None, "not found" if not found else "stated in more than one place"
     place = found[0]
     words = agreement.passages[place.passage].text[place.start : place.end]
-    for reading in term.readings:
+    for reading in term.readings_on(form):
         spans = reading.spans(words)
         if spans is None:
             continue

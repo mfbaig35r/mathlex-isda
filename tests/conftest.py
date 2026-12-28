@@ -151,7 +151,9 @@ def planted(term_id: str, value: str) -> list[str]:
             f"{year}-{month % 12 + 1:02}-{day:02}",
             f"{year}-{month:02}-{day % 28 + 1:02}",
         ]
-    if kind == "city" or term_id == "governing_law":
+    if term_id == "governing_law":
+        return ["GBEN" if value == "USNY" else "USNY", "GBLO"]
+    if kind == "city":
         return ["GBLO" if value == "USNY" else "USNY", "GBEN"]
     if term_id == "base_currency" or kind == "currency":
         return ["EUR" if value == "USD" else "USD"]

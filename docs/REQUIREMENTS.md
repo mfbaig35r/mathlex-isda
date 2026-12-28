@@ -1,6 +1,6 @@
 # Mathlex ISDA kit: requirements
 
-A free, open-source kit that checks an ISDA Credit Support Annex (CSA) against a data record of its terms, using the Mathlex kernel. Version 1 covers New York law annexes: the 1994 form and the 2016 variation margin form.
+A free, open-source kit that checks an ISDA Credit Support Annex (CSA) against a data record of its terms, using the Mathlex kernel. Version 1 covers New York law annexes: the 1994 form and the 2016 variation margin form. Since 0.3.0 it also reads the two English law title transfer annexes: the 1995 form and the 2016 variation margin form.
 
 Written December 25, 2026. Numbers marked *proposed* are targets to confirm, not commitments.
 
@@ -24,7 +24,7 @@ Input: an agreement (HTML, Word, text or PDF) and a record (JSON in the Common D
 ### Not in version 1
 
 - Eligible collateral tables, haircuts and concentration limits
-- English law documents, initial margin annexes, full Schedules and confirmations
+- Credit Support Deeds, initial margin annexes, full Schedules and confirmations (English law annexes were out of version 1 and were added in 0.3.0)
 - Legal advice, or any view on whether a term is acceptable
 - Any server, account or hosted service
 
@@ -68,7 +68,7 @@ mathlex-isda/
 | Document | The record, rendered as plain text, one `term: value` per paragraph |
 | Source | The agreement. HTML, Word and text are read by the kernel. A PDF goes in as a text layer, with the original's hash |
 | Claim | One term: its place in the record, its place in the agreement, the quoted words, and the conversion |
-| Document type | One per form: `finance.isda.csa-1994-ny`, `finance.isda.csa-2016-vm-ny` |
+| Document type | One per form: `finance.isda.csa-1994-ny`, `finance.isda.csa-2016-vm-ny`, `finance.isda.csa-1995-en`, `finance.isda.csa-2016-vm-en` |
 | Rule | A check across terms, such as the master agreement date not being after the annex date |
 | Authority | `rehearsal` only. Every report must say it warrants nothing |
 
@@ -297,6 +297,13 @@ Stop after each step, show the results and wait for approval.
     A **fifth held-out set, for names only** (chosen 2026-12-27, `fixtures/edgar-heldout-5.json`) measured the layouts added after the fourth test, with the kit frozen at commit `a1cca4a`. Run once on 2026-12-27: 16 of 21 names matched (the fourth test: 6 of 19), 4 not found, and 1 read wrongly, so the bar of no name read wrongly was not met. The wrong reading was taken from a confirmation's opening sentence and not from the annex's heading, in an exhibit filed as text that is not split into lines. Section 3 is why this is a fault and not a detail: a name must come from the annex.
 10. **Version 0.1.1** (2026-12-27). A review after publication found three ways to get a Match that the evidence did not support: a clause that takes an amount to zero for a reason that is no default, or that is about another amount; a record in another currency; and a record with no terms. All three are fixed, and `tests/test_one_fact.py` holds the method that found them: keep the record fixed, change one fact that matters in the agreement, and require the result to change. The held-out tests above were run before these fixes.
     **Version 0.2.5** (2026-12-27). A reviewer found a fifth false Match by the same method: a condition turned round. See the note on `zero_on_event` above. The general lesson is about where meaning is established. The kernel confirms that quoted words are in the document and equal the record after conversion. What a clause means beyond its quoted words is the kit's reading, so each such reading must be a closed set of shapes, tested against wordings that say the opposite.
+    **Version 0.3.0** (2026-12-28). Two English law forms: the 1995 Credit Support Annex (Transfer) and the 2016 Credit Support Annex for Variation Margin (Title Transfer). Decisions:
+    - **Same terms.** The English forms' elections, in Paragraph 11, are the terms the kit already checks. Nothing the kit checks is about how the collateral is held, so title transfer needs no term of its own. Thresholds stay off both variation margin forms.
+    - **A form is recognised by its own heading,** "Subject to English Law". Any other mention of English law proves nothing: a Master Agreement's printed text makes one. A title transfer annex that does not name its law is refused, because the Irish and French law annexes use the same words. Deeds, initial margin documents and Irish, French and Japanese law annexes stay refused.
+    - **A bare "$" has no reading under English law** (owner's decision, 2026-12-28). It does not say whose dollar it is. The currency is reported as Not read; "USD" and "US$" are read. This is the first term whose readings differ by form (`Term.on_form`).
+    - **An amount is its number; its currency is its own term.** Amounts after any currency on the closed list are now read on every form. Because a number alone matches in any currency, a record that states a positive amount and not its currency, where the agreement writes one, gets a problem in the report and is never clean.
+    - **A list number is not an amount, and an amount "unless" something is a condition.** Both were found on real English law filings and fixed in the shared finder. Each has tests.
+    - **Not measured.** Built on seven public samples and one filing from the development set. No held-out test of English law annexes has been run; the README says so. A set chosen by rule from public filings is the next step before any rate is quoted.
 11. **Version 0.2.0** (2026-12-27). A server for assistants, over the Model Context Protocol, on the person's own machine. Its rules:
     - **The assistant decides nothing.** The server's tools call the functions the commands call (`app.py`, `runs.py`). No tool accepts a result or a value to assert. Section 3 holds unchanged: the finder never sees record values and the kernel decides.
     - **A check is saved as a run.** Its name comes from the two files' contents, the form asked for and the kit's version. Later questions are answered from the saved run and never by reading the files again. A run keeps the bundle and verdict of every kernel check behind it, including the further bundles for a term stated in several places.
@@ -322,4 +329,4 @@ Use the default if there is no answer.
 
 - Say "checks that a record matches the agreement". Do not say "verified", "certified" or "legally correct".
 - Say the kit is independent and not endorsed by ISDA or FINOS. Do not use ISDA's logo.
-- State the limits: listed terms only, New York law forms only, and no view on any other wording.
+- State the limits: listed terms only, the four forms only, and no view on any other wording.

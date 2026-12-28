@@ -1,6 +1,6 @@
 {
   "package": "finance.isda",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "imports": [],
   "kinds": "kinds.json",
   "types": [
@@ -11,6 +11,14 @@
     {
       "name": "finance.isda.csa-2016-vm-ny",
       "definition": "csa-2016-vm-ny.json"
+    },
+    {
+      "name": "finance.isda.csa-1995-en",
+      "definition": "csa-1995-en.json"
+    },
+    {
+      "name": "finance.isda.csa-2016-vm-en",
+      "definition": "csa-2016-vm-en.json"
     }
   ]
 }

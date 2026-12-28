@@ -29,7 +29,14 @@ NO_READING = "no reading"
 
 CSA_1994 = "csa-1994-ny"
 CSA_2016_VM = "csa-2016-vm-ny"
-FORMS = (CSA_1994, CSA_2016_VM)
+# The English law annexes transfer title. Their elections are the same terms.
+CSA_1995_EN = "csa-1995-en"
+CSA_2016_VM_EN = "csa-2016-vm-en"
+NEW_YORK_FORMS = (CSA_1994, CSA_2016_VM)
+ENGLISH_FORMS = (CSA_1995_EN, CSA_2016_VM_EN)
+FORMS = (*NEW_YORK_FORMS, *ENGLISH_FORMS)
+# The forms that have a Threshold. The variation margin forms have none.
+WITH_THRESHOLD = (CSA_1994, CSA_1995_EN)
 
 PARTIES = {"party_a": "Party A", "party_b": "Party B"}
 FLAGS = re.IGNORECASE | re.ASCII
@@ -142,12 +149,17 @@ CITIES = {
     "singapore": "SGSI",
     "sydney": "AUSY",
     "toronto": "CATO",
+    "brussels": "BEBR",
+    "madrid": "ESMA",
+    "athens": "GRAT",
+    "bangkok": "THBA",
+    "casablanca": "MACA",
 }
 LAWS = {"new york law": "USNY", "english law": "GBEN"}
 DIRECTIONS = {"up": "Up", "down": "Down"}
-# The currency written before an amount. In these New York law forms a bare
-# dollar sign is United States dollars. The euro sign is left out: the
-# kernel's lower-casing does not reach it, so it has no conversion.
+# The currency written before an amount. In a New York law form a bare dollar
+# sign is United States dollars. The euro sign is left out: the kernel's
+# lower-casing does not reach it, so it has no conversion.
 AMOUNT_CURRENCIES = {
     "$": "USD",
     "usd": "USD",
@@ -156,10 +168,21 @@ AMOUNT_CURRENCIES = {
     "u.s.$": "USD",
     "u.s. $": "USD",
     "eur": "EUR",
+    "euro": "EUR",
+    "euros": "EUR",
     "gbp": "GBP",
     "\u00a3": "GBP",
     "jpy": "JPY",
     "chf": "CHF",
+}
+# In an English law form a bare dollar sign does not say whose dollar it is:
+# such an annex is as likely to be in another currency as in United States
+# dollars. So there the sign alone has no reading, and is reported Not read.
+BARE_DOLLAR = "$"
+ENGLISH_AMOUNT_CURRENCIES = {
+    wording: code
+    for wording, code in AMOUNT_CURRENCIES.items()
+    if wording != BARE_DOLLAR
 }
 ZEROS = {"zero": "0", "nil": "0"}
 INFINITIES = {"infinity": "infinity", "infinite": "infinity", "unlimited": "infinity"}
@@ -215,9 +238,10 @@ AMOUNT_NAMES = (
 # How many decimals a scaled amount may have and still be a whole amount.
 SCALES = {"thousand": (1_000, 3), "million": (1_000_000, 6), "billion": (10**9, 9)}
 
-# The kit reads United States dollar amounts only. Another currency before an
-# amount has no reading, so that amount is Not read.
-DOLLARS = rf"(?:USD|U\.S\.{SP}?\$|US{SP}?\$|\$){SP}?"
+# The currency that may stand before an amount: one from the closed list, as
+# a whole word. The amount's own reading is its number; the currency is a
+# term of its own, read from the same list.
+DOLLARS = rf"(?:{one_of(AMOUNT_CURRENCIES)})(?![A-Za-z]){SP}?"
 BLANK = "[.\u2026_\\s\u00a0]*"
 
 
@@ -451,6 +475,12 @@ class Term:
     shape: re.Pattern[str]
     looks_like: str
     forms: tuple[str, ...] = FORMS
+    # Where a form reads the term from a different list of wordings.
+    on_form: tuple[tuple[str, tuple[Reading, ...]], ...] = ()
+
+    def readings_on(self, form: str) -> tuple[Reading, ...]:
+        """The readings this term has on a form."""
+        return dict(self.on_form).get(form, self.readings)
 
     def claim_ids(self) -> list[str]:
         ids = {
@@ -465,8 +495,21 @@ def _term(
     shape: str,
     looks_like: str,
     forms: tuple[str, ...] = FORMS,
+    on_form: tuple[tuple[str, tuple[Reading, ...]], ...] = (),
 ) -> Term:
-    return Term(term_id, readings, re.compile(shape), looks_like, forms)
+    return Term(term_id, readings, re.compile(shape), looks_like, forms, on_form)
+
+
+def _currency_term(term_id: str, forms: tuple[str, ...] = FORMS) -> Term:
+    """The currency written before an amount, as each form reads it."""
+    english = looked_up(ENGLISH_AMOUNT_CURRENCIES)
+    return _term(
+        term_id,
+        looked_up(AMOUNT_CURRENCIES),
+        *CURRENCY_SHAPE,
+        forms=forms,
+        on_form=tuple((form, english) for form in ENGLISH_FORMS if form in forms),
+    )
 
 
 AMOUNT_SHAPE = (r"0|[1-9]\d*", "a whole amount, such as 250000")
@@ -503,12 +546,8 @@ def _terms() -> list[Term]:
         _term(
             "rounding.return.direction", looked_up(DIRECTIONS), r"Up|Down", "Up or Down"
         ),
-        _term(
-            "rounding.delivery.currency", looked_up(AMOUNT_CURRENCIES), *CURRENCY_SHAPE
-        ),
-        _term(
-            "rounding.return.currency", looked_up(AMOUNT_CURRENCIES), *CURRENCY_SHAPE
-        ),
+        _currency_term("rounding.delivery.currency"),
+        _currency_term("rounding.return.currency"),
         _term("resolution_time", TIME_READINGS, *TIME_SHAPE),
         _term("resolution_time.city", looked_up(CITIES), *CODE_SHAPE),
     ]
@@ -519,24 +558,17 @@ def _terms() -> list[Term]:
                 f"threshold.{party}",
                 (*AMOUNT_READINGS, INFINITY_READING, BLANK_AMOUNT),
                 *THRESHOLD_SHAPE,
-                forms=(CSA_1994,),
+                forms=WITH_THRESHOLD,
             ),
             _term(
                 f"threshold.{party}.zero_on_event",
                 flag_readings("Threshold"),
                 *FLAG_SHAPE,
-                forms=(CSA_1994,),
+                forms=WITH_THRESHOLD,
             ),
-            _term(
-                f"threshold.{party}.currency",
-                looked_up(AMOUNT_CURRENCIES),
-                *CURRENCY_SHAPE,
-                forms=(CSA_1994,),
-            ),
+            _currency_term(f"threshold.{party}.currency", WITH_THRESHOLD),
             _term(f"mta.{party}", (*AMOUNT_READINGS, BLANK_AMOUNT), *AMOUNT_SHAPE),
-            _term(
-                f"mta.{party}.currency", looked_up(AMOUNT_CURRENCIES), *CURRENCY_SHAPE
-            ),
+            _currency_term(f"mta.{party}.currency"),
             _term(
                 f"mta.{party}.zero_on_event",
                 flag_readings("Minimum Transfer Amount"),

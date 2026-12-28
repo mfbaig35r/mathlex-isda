@@ -7,8 +7,17 @@ A Credit Support Annex sets how two trading parties exchange collateral. The
 same terms are usually also held as data in another system. This kit answers
 one question: does the data match the signed agreement?
 
-It reads two forms, both under New York law: the 1994 Credit Support Annex and
-the 2016 Credit Support Annex for Variation Margin.
+It reads four forms:
+
+| Law | Form | Name in the kit |
+| --- | --- | --- |
+| New York | 1994 Credit Support Annex | `csa-1994-ny` |
+| New York | 2016 Credit Support Annex for Variation Margin | `csa-2016-vm-ny` |
+| English | 1995 Credit Support Annex (Transfer) | `csa-1995-en` |
+| English | 2016 Credit Support Annex for Variation Margin (Title Transfer) | `csa-2016-vm-en` |
+
+The English law forms are new in 0.3.0 and have had no test on unseen
+agreements yet. See [Status](#status).
 
 This project is independent. It is not endorsed by ISDA or FINOS. Every report
 is a rehearsal: it warrants nothing, and it is not legal advice.
@@ -211,14 +220,20 @@ notification_time.party_a.city,USNY
 
 ## Limits
 
-- The listed terms only, on the two New York law forms only. The kit gives no
-  view on any other wording.
-- United States dollar amounts in whole dollars. Any other amount is reported
-  as Not read, and its currency is checked as a term of its own.
+- The listed terms only, on the four forms only. The kit gives no view on any
+  other wording.
+- Whole amounts, in a currency from the kit's list. An amount is checked as a
+  number and its currency as a term of its own. Where a record states an
+  amount and not its currency, and the agreement writes one, the report says
+  the currency was not checked and the result is never clean.
+- Under English law a bare "$" is not read as any currency, because it does
+  not say whose dollar it is. "USD" and "US$" are read. Under New York law a
+  bare "$" is read as United States dollars.
 - A record with no term the kit checks cannot be checked: the command says so
   and exits with 2. A check of nothing is never reported as a success.
-- Eligible collateral, haircuts, English law documents, initial margin
-  documents, Schedules and confirmations are not read.
+- Eligible collateral, haircuts, Credit Support Deeds, Irish, French and
+  Japanese law annexes, initial margin documents, Schedules and confirmations
+  are not read.
 - A record drafted by `isda-extract` is not evidence. A check against a draft
   says so and never reports a clean result.
 - It misses terms. On the latest full test, 20 unseen filings chosen by
@@ -227,6 +242,36 @@ notification_time.party_a.city,USNY
   the status below.
 
 ## Changes
+
+**0.3.0** reads two English law forms: the 1995 Credit Support Annex
+(Transfer) and the 2016 Credit Support Annex for Variation Margin (Title
+Transfer). Their elections are the same terms as the New York forms.
+
+- **What it was built on.** Seven public sample annexes and one annex from a
+  public filing. On the seven samples, 156 of 175 terms match, none is wrong,
+  and 19 are reported as Not read or Not stated, each for a reason given in
+  `tests/test_samples.py`. This is what the kit was built against. It is not
+  a measure: no English law annex the kit has not seen has been tested.
+- **A bare "$" is not read under English law.** Two of the samples write
+  every amount with a bare "$", and one of those has the euro as its base
+  currency. Their records say USD. The kit reports those eight currencies as
+  Not read; it does not say they match.
+- **Amounts in other currencies are read.** "EUR 10,000" and "GBP 250,000"
+  were Not read as amounts. The number is now read, on every form, and the
+  currency stays a term of its own. To keep that safe, a record that states
+  such an amount without its currency now gets a problem in the report.
+- **Three faults in the shared finder,** found on two real English law
+  filings and fixed for every form:
+  - the number of a list item, "1. infinity, unless ...", was read as an
+    amount of 1;
+  - an amount followed by "unless" was read as that amount, as "if" already
+    was not;
+  - a currency before such an amount was reported as a blank.
+  None of the three changed a result on the 93 development filings.
+- **English law is recognised by the form's own heading,** "Subject to English
+  Law", not by any mention of English law. A Master Agreement's printed text
+  mentions it in passing, and one filing was first recognised on that alone.
+- Five cities added to the list: Athens, Bangkok, Brussels, Casablanca, Madrid.
 
 **0.2.5** fixes a fifth false Match, found by a reviewer by the same method as
 the first three: keep the record fixed and change one fact in the agreement.
@@ -323,7 +368,8 @@ except one term that was Not stated and is now a Match.
 
 ## Status
 
-Built: every term on nine public samples, with the known differences between
+Built: every term on sixteen public samples (nine New York law, seven English
+law), with the known differences between
 those samples' PDFs and records found; planted errors and reworded agreements
 as tests; batch mode; record drafting.
 
@@ -461,6 +507,9 @@ with those filings in view.
 
 ### Not done
 
+- **Measuring the English law forms.** They were built on seven public
+  samples and one filing. A set of English law annexes from public filings,
+  chosen by rule and run once, is needed before any rate can be quoted.
 - **Finding party names reliably.** The fifth test found 16 of 21 and read
   one from the wrong place in the exhibit. That fault is fixed, and the fix
   has not been measured on unseen filings.

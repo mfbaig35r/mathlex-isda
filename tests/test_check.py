@@ -77,7 +77,7 @@ def test_a_term_stated_twice_is_never_a_match_for_a_wrong_record():
 
 
 def test_a_term_stated_twice_is_ambiguous_when_one_place_cannot_be_read():
-    assert finding(run(twice("EUR 250,000")), "mta.party_a").result is Result.AMBIGUOUS
+    assert finding(run(twice("SEK 250,000")), "mta.party_a").result is Result.AMBIGUOUS
 
 
 def test_each_further_place_is_kept_as_a_bundle_of_its_own(tmp_path: Path):
@@ -91,7 +91,7 @@ def test_each_further_place_is_kept_as_a_bundle_of_its_own(tmp_path: Path):
     [
         ("mta_a", "$250,000.50", "mta.party_a", "$250,000.50"),
         ("mta_a", "$2,50,000", "mta.party_a", "$2,50,000"),
-        ("mta_a", "EUR 250,000", "mta.party_a", "EUR 250,000"),
+        ("mta_a", "SEK 250,000", "mta.party_a", "SEK 250,000"),
         ("mta_a", "\u20ac250,000", "mta.party_a", "\u20ac250,000"),
         (
             "threshold_a",
