@@ -501,73 +501,180 @@ LEADERS = re.compile(r"\.{3}")
 # A ruled line to write on. It is never a name.
 RULE = re.compile(r"_{3}")
 
-# A heading that puts each name and each role on a line of its own.
+# A heading that puts each name and each role on a line of its own. A role's
+# label may add the other role the party has: ("Party B" or "Secured Party").
+ALSO = rf"(?:\s+or\s+{QUOTED}?(?:Secured\s+Party|Pledgor){UNQUOTED}?)?"
 LABEL = {
-    role: re.compile(rf"\(?\s*{QUOTED}?{words(role)}{UNQUOTED}?\s*\)?[,;.]?", re.I)
+    role: re.compile(
+        rf"\(?\s*{QUOTED}?{words(role)}{UNQUOTED}?{ALSO}\s*\)?[,;.]?", re.I
+    )
+    for role in PARTIES.values()
+}
+# A name and its role on one line: BANK OF AMERICA, N.A. ("Party A"). The role
+# is in brackets and in quotation marks, and the name holds neither.
+ON_ONE_LINE = {
+    role: re.compile(
+        rf"(?:between\s+)?(?P<name>[^()\[\]\u201c\u201d\"\u2026_]{{2,400}}?)\s*"
+        rf"\(\s*{QUOTED}{words(role)}{UNQUOTED}{ALSO}\s*\)[,;.]?(?:\s*and)?",
+        re.I,
+    )
     for role in PARTIES.values()
 }
 JOINER = re.compile(r"[.\u2026_\s]*(?:and|between)[.\u2026_\s]*", re.I)
 OPENS_THE_LIST = re.compile(r"(?:.*\s)?between:?", re.I | re.S)
 ASIDE = re.compile(r"\(.*\)", re.S)
 NAME_LENGTH = 200
+# The most lines a name and the words that describe it may take.
+BLOCK_LENGTH = 6
 LEADING_JOINER = re.compile(r"(?:and|between)\s+", re.I)
+PLAIN_AND = re.compile(r"\s*and\s*", re.I)
+# A name's place in a heading: its line, and where it starts and ends there.
+Place = tuple[int, int, int]
 
 
 def _is_name(text: str) -> bool:
-    """A line that can be a party's name: not a role, a joining word, an
-    aside in brackets, or a fill-in line."""
+    """A line that can open with a party's name: not a role, a joining word,
+    an aside in brackets, or a fill-in line."""
     plain = not any(label.fullmatch(text) for label in LABEL.values())
-    plain = plain and not JOINER.fullmatch(text) and not OPENS_THE_LIST.fullmatch(text)
+    plain = plain and not JOINER.fullmatch(text)
+    plain = plain and not OPENS_THE_LIST.fullmatch(text.strip())
     return (
         plain
         and not ASIDE.fullmatch(text)
         and not LEADERS.search(text)
         and not RULE.search(text)
         and re.search("[A-Za-z]", text) is not None
-        and (2 <= len(text.strip()) <= NAME_LENGTH)
     )
 
 
-def names_on_their_own_lines(flat: Flat) -> dict[str, int]:
-    """Each party's name where the heading sets names and roles on lines of
-    their own. Two layouts are read, and nothing else:
+def _name_in(
+    lines: list[str], block: list[int], within: tuple[int, int] | None = None
+) -> Place | None:
+    """The name a block of lines opens with, or None when the block does not
+    show where the name ends.
+
+    A block is the lines between two markers, such as "between" and "and". One
+    line is a name, less any words that describe the party. More than one line
+    is a name only when the words after the first line's name are of that
+    describing kind, from the closed list: "an unlimited company incorporated
+    under the laws of England", "not in its individual capacity". A name that
+    itself runs over two lines is not read, because a quote cannot cross
+    lines and half a name is a wrong name."""
+    if not block or len(block) > BLOCK_LENGTH:
+        return None
+    first = lines[block[0]]
+    low, high = within or (0, len(first))
+    if not _is_name(first[low:high]):
+        return None
+    begin = low + len(first[low:high]) - len(first[low:high].lstrip())
+    joined_by = LEADING_JOINER.match(first, begin, high)
+    begin = joined_by.end() if joined_by else begin
+    own = first[begin:high].rstrip()
+    rest = " ".join(lines[k].strip() for k in block[1:])
+    words_after = f"{own} {rest}" if rest else own
+    stop = name_end(words_after, 0, len(words_after))
+    if stop > len(own) or not 2 <= stop <= NAME_LENGTH:
+        return None
+    return block[0], begin, begin + stop
+
+
+def names_on_their_own_lines(flat: Flat) -> dict[str, Place]:
+    """Each party's name where the heading sets names and roles on lines.
+    These layouts are read, and nothing else:
 
         between / NAME / (role) / and / NAME / (role)        one after another
         between / NAME / and / NAME / (role) / (role)        in two columns
+        NAME (role) / NAME (role)                            each on one line
 
-    A name counts only when the line before it shows where it starts: the
-    word that opens the list, the "and" between the two, or the other party's
-    role. So a name that runs over two lines is not read."""
-    lines = [text for _, text in flat.passages]
-    at = {
-        role: next((i for i, line in enumerate(lines) if label.fullmatch(line)), None)
-        for role, label in LABEL.items()
-    }
-    a, b = at["Party A"], at["Party B"]
-    if a is None or b is None or a >= b:
-        return {}
+    A name counts only when the lines around it show where it starts: the
+    word that opens the list, the "and" between the two, or a role. Words that
+    describe the party may follow the name, on its line or the next ones. A
+    ruled line to sign on is left out before the lines are read."""
+    kept = [
+        (number, text)
+        for number, (_, text) in enumerate(flat.passages)
+        if not (RULE.search(text) and not re.search("[A-Za-z]", text))
+    ]
+    lines = [text for _, text in kept]
+
+    def first(patterns: dict[str, re.Pattern[str]], role: str) -> int | None:
+        hits = (
+            k for k, line in enumerate(lines) if patterns[role].fullmatch(line.strip())
+        )
+        return next(hits, None)
 
     def opened(i: int) -> bool:
-        return i >= 0 and OPENS_THE_LIST.fullmatch(lines[i]) is not None
+        return i >= 0 and OPENS_THE_LIST.fullmatch(lines[i].strip()) is not None
 
     def joined(i: int) -> bool:
         return i >= 0 and JOINER.fullmatch(lines[i]) is not None
 
-    found: dict[str, int] = {}
-    if b == a + 1:
-        # Two columns: the two names are the last two lines before the roles.
+    def marker_before(i: int, *also: int | None) -> int | None:
+        """The nearest line above that shows a name starts after it."""
+        for k in range(i - 1, max(-1, i - BLOCK_LENGTH - 2), -1):
+            if opened(k) or joined(k) or k in also:
+                return k
+        return None
+
+    roles = list(LABEL)
+    at = {role: first(LABEL, role) for role in roles}
+    same = {role: first(ON_ONE_LINE, role) for role in roles}
+    blocks: dict[str, tuple[list[int], tuple[int, int] | None]] = {}
+    for role in roles:
+        line = same[role]
+        if line is not None:
+            match = ON_ONE_LINE[role].fullmatch(lines[line].strip())
+            offset = len(lines[line]) - len(lines[line].lstrip())
+            if match is not None:
+                span = (offset + match.start("name"), offset + match.end("name"))
+                blocks[role] = ([line], span)
+    a, b = at["Party A"], at["Party B"]
+    if a is not None and b == a + 1 and not blocks:
+        # Two columns: both names come before both roles.
         before = [i for i in range(a) if not ASIDE.fullmatch(lines[i])]
-        candidates = [i for i in before if not joined(i)][-2:]
-        if len(candidates) == 2 and all(_is_name(lines[i]) for i in candidates):
-            first, second = candidates
-            between = [i for i in before if first < i < second]
-            if opened(first - 1) and all(joined(i) for i in between):
-                found = {"Party A": first, "Party B": second}
-        return found
-    if _is_name(lines[a - 1]) and (opened(a - 2) or joined(a - 2)):
-        found["Party A"] = a - 1
-    if _is_name(lines[b - 1]) and (joined(b - 2) or b - 2 == a):
-        found["Party B"] = b - 1
+        last_two = [i for i in before if not joined(i)][-2:]
+        between = [i for i in before if last_two and last_two[0] < i < last_two[-1]]
+        if (
+            len(last_two) == 2
+            and opened(last_two[0] - 1)
+            and all(joined(i) for i in between)
+        ):
+            blocks = {
+                "Party A": ([last_two[0]], None),
+                "Party B": ([last_two[1]], None),
+            }
+        else:
+            # A name with words that describe it, over more than one line:
+            # between / NAME ... / and / NAME ... / (role) / (role).
+            # The "and" is the word alone, never one among dots to fill in.
+            joins = [i for i in range(a) if PLAIN_AND.fullmatch(lines[i])]
+            opens = [i for i in range(joins[-1]) if opened(i)] if joins else []
+            one_and = opens and not any(opens[-1] < i for i in joins[:-1])
+            if one_and and opens[-1] + 1 < joins[-1] < a - 1:
+                # Each party has lines of its own, so neither is the other's.
+                blocks = {
+                    "Party A": (list(range(opens[-1] + 1, joins[-1])), None),
+                    "Party B": (list(range(joins[-1] + 1, a)), None),
+                }
+    elif a is not None and b is not None and a == b + 1 and not blocks:
+        # Two columns with the roles the other way round. Which name is whose
+        # is not shown, so neither is read.
+        blocks = {}
+    else:
+        other = {"Party A": "Party B", "Party B": "Party A"}
+        for role in roles:
+            label = at[role]
+            if role in blocks or label is None:
+                continue
+            marker = marker_before(label, at[other[role]], same[other[role]])
+            if marker is not None and marker + 1 < label:
+                blocks[role] = (list(range(marker + 1, label)), None)
+    found: dict[str, Place] = {}
+    for role, (block, within) in blocks.items():
+        place = _name_in(lines, block, within)
+        if place is not None:
+            line, begin, stop = place
+            found[role] = (kept[line][0], begin, stop)
     return found
 
 
@@ -581,25 +688,39 @@ def name_found(flat: Flat, start: int, end: int) -> Found | None:
     return Found(place.passage, place.start, stop) if stop > place.start else None
 
 
+# Words that are never a party's name: a blank in square brackets for a name
+# to be filled in, and words that speak of a party by its role, as in "Each
+# Party B specified on Appendix A".
+NOT_A_NAME = re.compile(r"[\[\]]|\bPart(?:y|ies)\s+[AB]\b", re.I)
+
+
 def names_in(flat: Flat, party: str) -> Iterator[Found | None]:
-    """A party's name in one heading."""
+    """A party's name in one heading, unless the words there are no name."""
+    texts = dict(flat.passages)
+    for place in _names_in(flat, party):
+        named = place and texts[place.passage][place.start : place.end]
+        yield None if named and NOT_A_NAME.search(named) else place
+
+
+def _names_in(flat: Flat, party: str) -> Iterator[Found | None]:
     for pattern in (NAME_THEN_ROLE, NAMES_THEN_ROLES):
         matches = list(pattern.finditer(flat.text))
-        for match in matches:
-            if not LEADERS.search(match.group("party_a") + match.group("party_b")):
-                yield name_found(flat, *match.span(party))
-        if matches:
+        places = [
+            name_found(flat, *match.span(party))
+            for match in matches
+            if not LEADERS.search(match.group("party_a") + match.group("party_b"))
+        ]
+        if any(place is not None for place in places):
+            yield from places
             return
-    line = names_on_their_own_lines(flat).get(PARTIES[party])
-    if line is not None:
-        index, text = flat.passages[line]
-        stripped = text.strip()
-        start = text.index(stripped)
-        # The joining word may share the name's line: "and QUARRY FUND LP".
-        joined = LEADING_JOINER.match(text, start)
-        begin = joined.end() if joined else start
-        stop = name_end(text, begin, start + len(stripped))
-        yield Found(index, begin, stop) if stop > begin else None
+        if matches:
+            # Matched, but the name runs over a line and cannot be quoted
+            # whole. The lines may still show where the name itself ends.
+            break
+    place = names_on_their_own_lines(flat).get(PARTIES[party])
+    if place is not None:
+        line, begin, stop = place
+        yield Found(flat.passages[line][0], begin, stop)
 
 
 def party_name(party: str) -> Find:

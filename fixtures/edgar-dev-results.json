@@ -128,7 +128,6 @@
   "2005-1339264": {
     "form": "csa-1994-ny",
     "not_matched": {
-      "party_b": "Not found",
       "threshold.party_a": "Not found",
       "mta.party_a": "Not read",
       "mta.party_b": "Not read",
@@ -143,6 +142,7 @@
     },
     "notes": {
       "party_a": "capitals differ",
+      "party_b": "capitals differ",
       "mta.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
     }
   },
@@ -157,11 +157,11 @@
   "2007-1400900": {
     "form": "csa-1994-ny",
     "not_matched": {
-      "party_a": "Not found",
-      "party_b": "Not found",
       "threshold.party_a.zero_on_event": "Ambiguous"
     },
-    "notes": {}
+    "notes": {
+      "party_b": "the agreement adds: not in its individual capacity but solely in its capacity as Securities Administrator"
+    }
   },
   "2006-1382799": {
     "form": "csa-1994-ny",
@@ -190,16 +190,15 @@
   "2006-1381109": {
     "form": "csa-1994-ny",
     "not_matched": {
-      "party_a": "Not found",
       "party_b": "Not found"
     },
-    "notes": {}
+    "notes": {
+      "party_a": "capitals differ"
+    }
   },
   "2007-1226006": {
     "form": "csa-1994-ny",
     "not_matched": {
-      "party_a": "Not found",
-      "party_b": "Not found",
       "threshold.party_a.zero_on_event": "Not stated",
       "threshold.party_b": "Not found",
       "notification_time.party_a": "Not read",
@@ -207,6 +206,8 @@
       "resolution_time": "Not read"
     },
     "notes": {
+      "party_a": "capitals differ",
+      "party_b": "capitals differ",
       "threshold.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
     }
   },
@@ -323,13 +324,14 @@
   "2004-1307448": {
     "form": "csa-1994-ny",
     "not_matched": {
-      "party_a": "Not found",
-      "party_b": "Not found",
       "annex_date": "Not found",
       "threshold.party_a": "Not read",
       "threshold.party_b": "Not read"
     },
-    "notes": {}
+    "notes": {
+      "party_a": "capitals differ",
+      "party_b": "capitals differ"
+    }
   },
   "2005-1101295": {
     "form": "csa-1994-ny",
@@ -345,8 +347,6 @@
   "2005-1328812": {
     "form": "csa-1994-ny",
     "not_matched": {
-      "party_a": "Not found",
-      "party_b": "Not found",
       "threshold.party_a": "Not read",
       "threshold.party_b": "Not read"
     },
@@ -354,11 +354,10 @@
   },
   "2007-1382129": {
     "form": "csa-1994-ny",
-    "not_matched": {
-      "party_a": "Not found",
-      "party_b": "Not found"
-    },
-    "notes": {}
+    "not_matched": {},
+    "notes": {
+      "party_b": "the agreement adds: not in its individual capacity but as Trustee on behalf of the Trust created under the Pooling and Servicing Agreement in respect of the CMALT"
+    }
   },
   "2007-1399477": {
     "form": "csa-1994-ny",
@@ -378,11 +377,11 @@
   "2007-1399161": {
     "form": "csa-1994-ny",
     "not_matched": {
-      "party_a": "Not found",
-      "party_b": "Not found",
       "threshold.party_a.zero_on_event": "Ambiguous"
     },
-    "notes": {}
+    "notes": {
+      "party_b": "the agreement adds: not in its individual capacity but solely as Trustee on behalf of Asset Backed Securities Corporation Home Equity Loan Trust, Series AMQ 2007-HE2, created under"
+    }
   },
   "2007-1385492": {
     "form": "csa-1994-ny",
@@ -393,10 +392,10 @@
   },
   "2011-1061198": {
     "form": "csa-1994-ny",
-    "not_matched": {
-      "party_b": "Not found"
-    },
-    "notes": {}
+    "not_matched": {},
+    "notes": {
+      "party_b": "capitals differ; the agreement adds: a Delaware statutory trust"
+    }
   },
   "2010-1477336": {
     "form": "csa-1994-ny",
@@ -451,6 +450,115 @@
   },
   "2021-1327068": {
     "form": "csa-2016-vm-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2005-1333140": {
+    "form": null,
+    "not_matched": {},
+    "notes": {}
+  },
+  "2005-1174852": {
+    "form": null,
+    "not_matched": {},
+    "notes": {}
+  },
+  "2005-1329952": {
+    "form": "csa-1994-ny",
+    "not_matched": {
+      "party_a": "Not found",
+      "party_b": "Not found"
+    },
+    "notes": {}
+  },
+  "2005-1344666": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2007-1408752": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {
+      "party_b": "the agreement adds: NOT IN ITS INDIVIDUAL CAPACITY BUT SOLELY AS TRUSTEE ON BEHALF OF THE SUPPLEMENTAL INTEREST TRUST RELATING TO THE LEHMAN XS TRUST MORTGAGE PASS-THROUGH CERTIFIC"
+    }
+  },
+  "2007-1382155": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2007-1397987": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2006-1355696": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2007-1129068": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2007-1403577": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {
+      "party_b": "the agreement adds: NOT IN ITS INDIVIDUAL CAPACITY, BUT SOLELY AS TRUSTEE ON BEHALF OF THE SUPPLEMENTAL INTEREST TRUST, LEHMAN XS TRUST MORTGAGE PASS-THROUGH CERTIFICATES, SERIES 2"
+    }
+  },
+  "2009-1332815": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2013-9631": {
+    "form": null,
+    "not_matched": {},
+    "notes": {}
+  },
+  "2011-1346757": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2014-1579412": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2017-1637417": {
+    "form": null,
+    "not_matched": {},
+    "notes": {}
+  },
+  "2017-1561660": {
+    "form": null,
+    "not_matched": {},
+    "notes": {}
+  },
+  "2022-1376227": {
+    "form": "csa-2016-vm-ny",
+    "not_matched": {
+      "party_a": "Not found"
+    },
+    "notes": {}
+  },
+  "2017-1000275": {
+    "form": null,
+    "not_matched": {},
+    "notes": {}
+  },
+  "2017-1504886": {
+    "form": "csa-2016-vm-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2026-1114483": {
+    "form": null,
     "not_matched": {},
     "notes": {}
   }

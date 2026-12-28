@@ -309,14 +309,155 @@ def test_a_name_that_runs_over_two_lines_is_not_read():
     "lines",
     [
         [A, "between", B, "............ and ............", ROLE_A, ROLE_B],
-        ["between", A, "of the first part", "and", B, ROLE_A, ROLE_B],
         ["between", A, "and", B, ROLE_B, ROLE_A],
+        ["between", A, "and", ROLE_A, ROLE_B],
     ],
 )
 def test_a_heading_laid_out_another_way_is_not_guessed_at(lines):
     report = run(heading(*lines))
     assert finding(report, "party_a").result is Result.NOT_FOUND
     assert finding(report, "party_b").result is Result.NOT_FOUND
+
+
+RULED = "_" * 40
+CAPACITY = (
+    ", not in its individual capacity but solely as Trustee on behalf of the "
+    "Supplemental Interest Trust relating to the Example Mortgage Loan Trust, "
+    "Mortgage Pass-Through Certificates, Series 2007-1, created under the Pooling "
+    "and Servicing Agreement dated as of June 1, 2007"
+)
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        # Two columns, with a ruled line above each role.
+        ["between", A, "and", B, RULED, ROLE_A, RULED, ROLE_B],
+        # The capacity a trustee acts in, on the name's own long line.
+        ["between", A, "and", B + CAPACITY, ROLE_A, ROLE_B],
+        ["between", A, ROLE_A, "and", B + CAPACITY, ROLE_B],
+        # A name and its role on one line each.
+        [f"{A} {ROLE_A}", f"{B} {ROLE_B}"],
+        [f"between {A} {ROLE_A},", "and", f"{B}, a Delaware statutory trust {ROLE_B}"],
+        # Words that describe the party, on the lines after its name.
+        [
+            "between",
+            A + ",",
+            "an unlimited company incorporated",
+            "under the laws of England and Wales",
+            ROLE_A,
+            "and",
+            B,
+            ROLE_B,
+        ],
+        [
+            "between",
+            A,
+            "and",
+            B + ", not in its",
+            "individual capacity, but solely as Trustee",
+            "of the Example Trust",
+            ROLE_A,
+            ROLE_B,
+        ],
+        # The role's label adds the other role the party has.
+        [
+            "between",
+            A,
+            "and",
+            B,
+            ROLE_A,
+            "(\u201cParty B\u201d or \u201cSecured Party\u201d)",
+        ],
+        # "between" with the line's break still on it.
+        ["between ", A, "and", B, ROLE_A, ROLE_B],
+        # The role in the same sentence as the first name, the second over lines.
+        [
+            f"between {A} {ROLE_A},",
+            "and",
+            B + ",",
+            "a New York common law trust",
+            ROLE_B,
+        ],
+    ],
+)
+def test_layouts_that_filings_use_for_the_parties(lines):
+    report = run(heading(*lines))
+    for term, name in (("party_a", A), ("party_b", B)):
+        found = finding(report, term)
+        assert found.result is Result.MATCH, (term, found)
+        assert found.quotes[0].text == name
+    wrong = run(heading(*lines), party_a="Harbor Bank", party_b="Quarry Fund LLP")
+    assert finding(wrong, "party_a").result is Result.MISMATCH
+    assert finding(wrong, "party_b").result is Result.MISMATCH
+
+
+def test_what_a_long_line_adds_after_a_name_is_shown_and_not_quoted():
+    found = finding(
+        run(heading("between", A, "and", B + CAPACITY, ROLE_A, ROLE_B)), "party_b"
+    )
+    assert found.quotes[0].text == B
+    assert found.note.startswith("the agreement adds: not in its individual capacity")
+
+
+@pytest.mark.parametrize(
+    ("lines", "unread"),
+    [
+        # A name that itself runs over two lines: half a name is a wrong name.
+        (
+            [
+                "between",
+                A,
+                "and",
+                "QUARRY FUND,",
+                "SERIES 2007-1",
+                RULED,
+                ROLE_A,
+                RULED,
+                ROLE_B,
+            ],
+            "party_b",
+        ),
+        (["between", "HARBOR", "BANK, N.A.", B, "and", ROLE_A, ROLE_B], "party_a"),
+        # A blank for a name to be filled in.
+        (
+            [
+                "between",
+                "[HEDGE COUNTERPARTY], a [_______] " + ROLE_A,
+                "and",
+                f"{B} {ROLE_B}",
+            ],
+            "party_a",
+        ),
+        (
+            ["between", "[Harbor Bank Trust 20[ ]-[ ]]", ROLE_A, "and", B, ROLE_B],
+            "party_a",
+        ),
+        # Words about a party by its role.
+        (
+            [
+                "between",
+                A,
+                ROLE_A,
+                "and",
+                "Each Party B specified on Appendix A to this Agreement, severally and not jointly",
+                ROLE_B,
+            ],
+            "party_b",
+        ),
+    ],
+)
+def test_words_that_are_not_a_name_are_not_read_as_one(lines, unread):
+    report = run(heading(*lines))
+    assert finding(report, unread).result is Result.NOT_FOUND
+
+
+def test_one_name_that_is_not_shown_does_not_spoil_the_other():
+    """Words the kit does not know after Party A's name leave that name unread.
+    Party B's still stands between "and" and the roles."""
+    report = run(heading("between", A, "of the first part", "and", B, ROLE_A, ROLE_B))
+    assert finding(report, "party_a").result is Result.NOT_FOUND
+    assert finding(report, "party_b").result is Result.MATCH
 
 
 def test_brackets_that_are_not_the_role_and_words_that_open_the_role():
@@ -492,8 +633,11 @@ def test_a_ruled_line_is_never_a_name():
     report = run(
         heading("between", A, "and", "QUARRY", "FUND LP", rule, ROLE_A, rule, ROLE_B)
     )
-    assert finding(report, "party_a").result is Result.NOT_FOUND
+    # The ruled lines are left out. Party A's name stands between "between"
+    # and "and"; Party B's runs over two lines, so it is not read.
+    assert finding(report, "party_a").result is Result.MATCH
     assert finding(report, "party_b").result is Result.NOT_FOUND
+    assert "_" not in finding(report, "party_a").quotes[0].text
 
 
 @pytest.mark.parametrize(

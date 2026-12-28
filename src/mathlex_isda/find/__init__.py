@@ -148,7 +148,7 @@ def body(agreement: Agreement) -> Flat:
 # quoted up to these words, and a report shows them beside the name.
 AFTER_A_NAME = re.compile(
     r"""[,;]?\s+(?:
-        established\s+(?:as|under|in)\b
+        (?:established|created)\s+(?:as|under|in|pursuant\s+to)\b
       | (?:duly\s+)?(?:organi[sz]ed|incorporated|formed|chartered)\s+(?:and\s+existing\s+)?(?:under|in|as)\b
       | an?\s+(?:[A-Za-z.]+\s+){0,4}?(?:corporation|company|partnership|trust|bank|
             association|society|division|branch|fund)\b

@@ -1,5 +1,5 @@
 {
-  "status": "CHECKED. Drafted by one AI model, reviewed line by line against the filings by a second, and then confirmed by Fahad Baig on 2026-12-26, who went through both reviews and agreed. Each value is what the filing says; the notes record conditions the values do not capture. The last five annexes were the first held-out set: recorded by Fahad Baig on 2026-12-26, tested once, and then added here. The 20 after those were the second held-out set: recorded by Fahad Baig on 2026-12-26, tested once, and then added here. The 20 after those were the third held-out set: recorded by Fahad Baig on 2026-12-27, tested once, and then added here.",
+  "status": "CHECKED. Drafted by one AI model, reviewed line by line against the filings by a second, and then confirmed by Fahad Baig on 2026-12-26, who went through both reviews and agreed. Each value is what the filing says; the notes record conditions the values do not capture. The last five annexes were the first held-out set: recorded by Fahad Baig on 2026-12-26, tested once, and then added here. The 20 after those were the second held-out set: recorded by Fahad Baig on 2026-12-26, tested once, and then added here. The 20 after those were the third held-out set: recorded by Fahad Baig on 2026-12-27, tested once, and then added here. The 20 after those were the fourth held-out set, of party names only: recorded by Fahad Baig on 2026-12-27, tested once, and then added here.",
   "annexes": [
     {
       "id": "wells-hawaii-2025",
@@ -1380,6 +1380,230 @@
         "Appendix A lists United States Oil Fund, L.P. and United States Natural Gas Fund, LP as separate Party Bs, severally. No single party_b. United States Commodity Funds LLC signs as general partner.",
         "A continuing Event of Default or Potential Event of Default resets the affected party’s MTA. Resolution is next Local Business Day.",
         "From the third held-out set, tested once on 2026-12-27 and then moved here."
+      ]
+    },
+    {
+      "id": "2005-1333140",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1333140/000088237705001959/d354908.htm",
+      "sha256": "sha256:997f518517805060096052f237af776ad1d9476b4ec5d650281e176ce174cb96",
+      "values": {
+        "party_a": "BARCLAYS BANK PLC",
+        "party_b": "WELLS FARGO BANK, N.A."
+      },
+      "notes": [
+        "Party B capacity omitted “, NOT IN ITS INDIVIDUAL CAPACITY, BUT SOLELY AS TRUSTEE FOR OPTION ONE MORTGAGE LOAN TRUST 2005-3, ASSET-BACKED CERTIFICATES, SERIES 2005-3”."
+      ]
+    },
+    {
+      "id": "2005-1174852",
+      "form": "other",
+      "url": "https://www.sec.gov/Archives/edgar/data/1174852/000095013605002259/file013.htm",
+      "sha256": "sha256:d6f4ea7b9f6771ecc9d2d22822f7f036f7de83ff35af6a0c868d977204d8620b",
+      "values": {},
+      "notes": [
+        "Paragraph 5 transfers title and disclaims a security interest. The elections are in Paragraph 11."
+      ]
+    },
+    {
+      "id": "2005-1329952",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1329952/000110465905040050/a05-14761_1ex99d2.htm",
+      "sha256": "sha256:7b44d431e62a0c702fd951781559495cc85e914578f7660aeb086e4385e2e1f1",
+      "values": {
+        "party_a": "MORGAN STANLEY CAPITAL SERVICES INC.",
+        "party_b": "FIELDSTONE MORTGAGE INVESTMENT TRUST, SERIES 2005-2"
+      },
+      "notes": [
+        "The series is part of the trust name. Exhibit A gives Paragraph 13 before the printed body of the same annex."
+      ]
+    },
+    {
+      "id": "2005-1344666",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1344666/000095013605008272/file013.htm",
+      "sha256": "sha256:71a96575b967ab8c0e785ed8bdb0e417f991ef0dd8a6f78cafae6a519fea5b1e",
+      "values": {},
+      "notes": [
+        "The Class A-4FL Paragraph 13 heading names neither party. The notice addresses and role definitions do not supply heading names."
+      ]
+    },
+    {
+      "id": "2007-1408752",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1408752/000114420407049588/v087727_ex99-13.htm",
+      "sha256": "sha256:5f69c3879cc175cd8575f62e223cd6bf12cdbf1e19932fa491c40e37a6594d0b",
+      "values": {
+        "party_a": "SWISS RE FINANCIAL PRODUCTS CORPORATION",
+        "party_b": "U.S. BANK NATIONAL ASSOCIATION"
+      },
+      "notes": [
+        "Party B capacity excerpt “, NOT IN ITS INDIVIDUAL CAPACITY BUT SOLELY AS TRUSTEE ON BEHALF OF THE SUPPLEMENTAL INTEREST TRUST RELATING TO THE LEHMAN XS TRUST MORTGAGE PASS-THROUGH CERTIFICATES,”. The series identifier that follows is 2007-16N."
+      ]
+    },
+    {
+      "id": "2007-1382155",
+      "form": "other",
+      "url": "https://www.sec.gov/Archives/edgar/data/1382155/000088237707000492/d593200_ex4-1.htm",
+      "sha256": "sha256:39cc6df1ae12b8a8696bc909c3e04ecbcf610c996e270124ab0b335fcf72b4e9",
+      "values": {},
+      "notes": [
+        "Two separate Annex A elections apply to confirmations 4320401 and 4320339. The headings name the same parties."
+      ]
+    },
+    {
+      "id": "2007-1397987",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1397987/000116231807000562/f991ccsa.htm",
+      "sha256": "sha256:bc65327fd0fef099f6bc8878fe8acad747013ad15f39804c3a12b4b0555daad0",
+      "values": {
+        "party_a": "CREDIT SUISSE INTERNATIONAL",
+        "party_b": "THE SUPPLEMENTAL INTEREST TRUST"
+      },
+      "notes": [
+        "I treated “CREATED UNDER THE POOLING AND SERVICING AGREEMENT FOR HOME EQUITY ASSET TRUST 2007-3” as a description of how the trust was created."
+      ]
+    },
+    {
+      "id": "2006-1355696",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1355696/000116231806001625/jpmac2006wmc1swapschedule829.htm",
+      "sha256": "sha256:568ae9ea45baea1f435e58411ee442ead971f91e3bbe14b01d4b8a3c36015316",
+      "values": {},
+      "notes": [
+        "The heading uses Morgan and Counterparty. The annex maps them to Pledgor and Secured Party but never assigns Party A or Party B."
+      ]
+    },
+    {
+      "id": "2007-1129068",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1129068/000095013407006023/a25430a2exv4w7.htm",
+      "sha256": "sha256:8e26aa9a1e1ee824a825879b4d6cdd982c2f2f8d05d76daf1cdaa29df8b999cf",
+      "values": {},
+      "notes": [
+        "Party A is blank. Party B is an incomplete template name, “Nissan Auto Receivables ___Owner Trust”."
+      ]
+    },
+    {
+      "id": "2007-1403577",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403577/000114420407036803/v080969_ex99-3.htm",
+      "sha256": "sha256:edd569caed4cb8095b04292e0d3764ba28404e707eb582118b6932417c7d7a7b",
+      "values": {
+        "party_a": "ABN AMRO BANK N.V.",
+        "party_b": "LASALLE BANK NATIONAL ASSOCIATION"
+      },
+      "notes": [
+        "Party B capacity omitted “, NOT IN ITS INDIVIDUAL CAPACITY, BUT SOLELY AS TRUSTEE ON BEHALF OF THE SUPPLEMENTAL INTEREST TRUST, LEHMAN XS TRUST MORTGAGE PASS-THROUGH CERTIFICATES, SERIES 2007-10H”."
+      ]
+    },
+    {
+      "id": "2009-1332815",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1332815/000119312509105708/dex109.htm",
+      "sha256": "sha256:7255546fad2b9a9c82b9e03f60ab8552f190dd624be5cce7a7996bd695651151",
+      "values": {
+        "party_a": "GMAC Investment Management LLC",
+        "party_b": "Residential Funding Company, LLC"
+      },
+      "notes": []
+    },
+    {
+      "id": "2013-9631",
+      "form": "other",
+      "url": "https://www.sec.gov/Archives/edgar/data/9631/000089109213006380/e54586_ex4-16.htm",
+      "sha256": "sha256:ee175814eb367f0ba2347d4fd4f8badad13acc6c39d0201f09231b64b37f70b9",
+      "values": {},
+      "notes": [
+        "Paragraph 5 transfers title and disclaims a security interest. Paragraph 11 contains the elections."
+      ]
+    },
+    {
+      "id": "2011-1346757",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1346757/000090342311000619/tiles8k20051-ex101_1229.htm",
+      "sha256": "sha256:3e476efc5bf0909b56a899c17c845c0aeaf69adbb759c27e8d07c9cb1f2e8146",
+      "values": {
+        "party_a": "MORGAN STANLEY CAPITAL SERVICES LLC",
+        "party_b": "TILES TRUST NO. 2005-1"
+      },
+      "notes": []
+    },
+    {
+      "id": "2014-1579412",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1579412/000119312514259301/d752364dex101.htm",
+      "sha256": "sha256:8afbaf4bf51ed431b1c5e91a1fa7f3afa643cb4a2a515f70aa3d7e5cc27600b9",
+      "values": {
+        "party_a": "Citibank, N.A.",
+        "party_b": "Center City Funding LLC"
+      },
+      "notes": []
+    },
+    {
+      "id": "2017-1637417",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1637417/000119312517312445/d458465dex99k6.htm",
+      "sha256": "sha256:099a259c4d8728e088dc30978318a172ae573140de4b4c54df4655910a100c53",
+      "values": {},
+      "notes": [
+        "The restated Paragraph 13 has no party names in its heading. I excluded the names on the signature page."
+      ]
+    },
+    {
+      "id": "2017-1561660",
+      "form": "other",
+      "url": "https://www.sec.gov/Archives/edgar/data/1561660/000095010317011501/dp83184_ex1001.htm",
+      "sha256": "sha256:c57ffb989d58f3d4a5da82b7ab04b8b258120108cc3aada295bd9d4d427e49f6",
+      "values": {},
+      "notes": [
+        "The credit and guaranty agreement lists CSA documents for three wind projects but includes no CSA text."
+      ]
+    },
+    {
+      "id": "2022-1376227",
+      "form": "csa-2016-vm-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1376227/000117120022000269/i22345_ex10-13.htm",
+      "sha256": "sha256:0d14e3328f066cc2647ab3f4e31047fdc8a23d129000d7335825e0f67f215401",
+      "values": {
+        "party_a": "Societe Generale"
+      },
+      "notes": [
+        "The heading names Societe Generale opposite the Party Bs. The annex’s Party A notice provision confirms the role.",
+        "The heading refers to multiple Party Bs acting severally under Appendix A. I found only Schedule Appendix I, which lists United States Natural Gas Fund, L.P and United States Oil Fund, L.P. I did not substitute that list for Appendix A."
+      ]
+    },
+    {
+      "id": "2017-1000275",
+      "form": "other",
+      "url": "https://www.sec.gov/Archives/edgar/data/1000275/000121465917005733/ex4_17.htm",
+      "sha256": "sha256:17cc0c1662fc49114ac524166d7459b70518dca98cd718c2c6da040a00d8d162",
+      "values": {},
+      "notes": [
+        "Paragraph 5 transfers title and disclaims a security interest. Paragraph 11 contains the elections."
+      ]
+    },
+    {
+      "id": "2017-1504886",
+      "form": "csa-2016-vm-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1504886/000119312517254020/d425229dex1003.htm",
+      "sha256": "sha256:26be0d36478bc0b4866455d423ae006e60156b57fc05c637133d2b90fb1fd2ba",
+      "values": {
+        "party_a": "JPMORGAN CHASE BANK, N.A.",
+        "party_b": "CMF WILLOWBRIDGE MASTER FUND L.P."
+      },
+      "notes": [
+        "The VM form and its Paragraph 13 elections repeat the same parties and agreement date."
+      ]
+    },
+    {
+      "id": "2026-1114483",
+      "form": "csa-1994-ny",
+      "url": "https://www.sec.gov/Archives/edgar/data/1114483/000114036126039472/ef20083243_ex99-3.htm",
+      "sha256": "sha256:8f142cf40ffdb40e1d674e47f39acc411f80fd76034b0fc7aa0048f6396cd463",
+      "values": {},
+      "notes": [
+        "The confirmation incorporates the 1994 New York CSA body and supplies Paragraph 13 elections pending a separate annex. Its collateral terms use Dealer and Counterparty without an A/B mapping. The SEC IM Supplement modifies the CSA."
       ]
     }
   ]

@@ -42,9 +42,12 @@ CHECKED = [
 ]
 # Exhibits recorded as neither form that the kit reads as an annex all the
 # same. Each holds more than one annex, which the kit cannot yet tell.
-SEVERAL_ANNEXES = {"2007-1376118", "2007-1399477", "2007-1403779"}
-# An annex the kit does not recognise: an interim annex inside a confirmation.
-NOT_RECOGNISED = {"2008-1344632"}
+SEVERAL_ANNEXES = {"2007-1376118", "2007-1399477", "2007-1403779", "2007-1382155"}
+# Annexes the kit does not recognise: two interim annexes inside a
+# confirmation, and a restated Paragraph 13 with no heading of its own.
+NOT_RECOGNISED = {"2008-1344632", "2026-1114483", "2017-1637417"}
+# A file the kit refuses: its HTML is nested too deeply for the reader.
+NOT_READ = {"2005-1333140"}
 
 pytestmark = pytest.mark.skipif(
     not all((FILINGS / f"{name}.htm").exists() for name in ANNEXES),
@@ -101,7 +104,8 @@ def test_the_form_is_right_except_where_the_kit_is_known_to_fall_short():
         if RECORDED[name]["form"]
         != (None if annex["form"] == "other" else annex["form"])
     }
-    assert wrong == SEVERAL_ANNEXES | NOT_RECOGNISED
+    assert wrong == SEVERAL_ANNEXES | NOT_RECOGNISED | NOT_READ
+    assert all(RECORDED[name]["form"] is None for name in NOT_READ)
     assert all(RECORDED[name]["form"] == "csa-1994-ny" for name in SEVERAL_ANNEXES)
     assert all(RECORDED[name]["form"] is None for name in NOT_RECOGNISED)
 
@@ -129,7 +133,20 @@ def test_what_a_filing_adds_after_a_name_is_shown_beside_the_match():
     )
 
 
-@pytest.mark.parametrize("name", CHECKED)
+# Exhibits where at least one term matched. Some record only the parties'
+# names, and on a few of those the kit finds neither.
+WITH_A_MATCH = [
+    name
+    for name in CHECKED
+    if set(ANNEXES[name]["values"]) - set(RECORDED[name]["not_matched"])
+]
+
+
+def test_most_filings_have_a_term_that_matched():
+    assert len(CHECKED) - len(WITH_A_MATCH) <= 2
+
+
+@pytest.mark.parametrize("name", WITH_A_MATCH)
 def test_a_planted_error_is_caught_on_every_term_that_matched(name):
     """Every matched term is given a wrong value at once: some filings are
     large, and one check of each is enough to show each error is caught. The

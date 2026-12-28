@@ -32,11 +32,13 @@ def stated(annex: dict) -> Record:
 
 def result(annex: dict, filings: Path) -> dict:
     """The form detected, and each term that did not match, with any note."""
-    agreement = read.read(filings / f"{annex['id']}.htm")
     try:
+        agreement = read.read(filings / f"{annex['id']}.htm")
         detected: str | None = forms.detect(agreement)
-    except forms.UnknownFormError:
-        detected = None
+    except (read.UnreadableError, forms.UnknownFormError):
+        # A file the kit refuses to read is recorded as one it does not
+        # recognise: nothing in it was checked.
+        return {"form": None, "not_matched": {}, "notes": {}}
     if detected is None or not annex["values"] or detected != annex["form"]:
         return {"form": detected, "not_matched": {}, "notes": {}}
     report = check(agreement, stated(annex), detected)

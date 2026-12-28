@@ -373,10 +373,10 @@ with a reason; it still cannot read it.
 
 ### The filings the kit has seen
 
-`fixtures/edgar-dev.json` holds the exhibits of all three tests and eight
-others, 53 in all, with expected values confirmed by a person. What the kit
+`fixtures/edgar-dev.json` holds the exhibits of all four tests and eight
+others, 73 in all, with expected values confirmed by a person. What the kit
 makes of each is recorded in `fixtures/edgar-dev-results.json`, and a test
-fails if any result changes. On these the kit reads 590 of 702 terms and reads
+fails if any result changes. On these the kit reads 620 of 721 terms and reads
 none wrongly. That figure is not a measure: the kit's patterns were written
 with those filings in view.
 
