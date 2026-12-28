@@ -45,6 +45,11 @@ ALLOWED = "https://www.sec.gov/Archives/edgar/data/"
 PAUSE = 1.0
 
 
+def file_name(annex: dict) -> str:
+    """The name an exhibit is kept under: a plain text exhibit stays text."""
+    return annex["id"] + (".txt" if annex["url"].lower().endswith(".txt") else ".htm")
+
+
 def fetch(url: str) -> bytes:
     if not url.startswith(ALLOWED):
         raise ValueError(f"not an SEC filing address: {url}")
@@ -68,7 +73,7 @@ def main() -> int:
     target.mkdir(parents=True, exist_ok=True)
     failed = recorded = 0
     for annex in fixture["annexes"]:
-        path = target / f"{annex['id']}.htm"
+        path = target / file_name(annex)
         if not path.exists():
             try:
                 path.write_bytes(fetch(annex["url"]))

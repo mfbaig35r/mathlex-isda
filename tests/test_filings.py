@@ -60,8 +60,14 @@ NOT_RECOGNISED = {"2008-1344632", "2026-1114483", "2007-1390735"}
 # A file the kit refuses: its HTML is nested too deeply for the reader.
 NOT_READ = {"2005-1333140"}
 
+
+def file_name(annex: dict) -> str:
+    """The name an exhibit is kept under: a plain text exhibit stays text."""
+    return annex["id"] + (".txt" if annex["url"].lower().endswith(".txt") else ".htm")
+
+
 pytestmark = pytest.mark.skipif(
-    not all((FILINGS / f"{name}.htm").exists() for name in ANNEXES),
+    not all((FILINGS / file_name(annex)).exists() for annex in ANNEXES.values()),
     reason="filings not fetched: run scripts/fetch_edgar.py",
 )
 
@@ -78,7 +84,7 @@ dev_snapshot = script("dev_snapshot")
 
 @cache
 def loaded(name: str) -> tuple[read.Agreement, str]:
-    agreement = read.read(FILINGS / f"{name}.htm")
+    agreement = read.read(FILINGS / file_name(ANNEXES[name]))
     return agreement, forms.detect(agreement)
 
 
@@ -99,7 +105,9 @@ def test_the_recorded_results_cover_every_filing():
 
 @pytest.mark.parametrize("name", ANNEXES)
 def test_the_file_is_the_one_the_fixture_was_read_from(name):
-    digest = hashlib.sha256((FILINGS / f"{name}.htm").read_bytes()).hexdigest()
+    digest = hashlib.sha256(
+        (FILINGS / file_name(ANNEXES[name])).read_bytes()
+    ).hexdigest()
     assert f"sha256:{digest}" == ANNEXES[name]["sha256"]
 
 

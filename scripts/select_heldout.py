@@ -2,6 +2,7 @@
 
     python scripts/select_heldout.py heldout-2
     python scripts/select_heldout.py heldout-6 english
+    python scripts/select_heldout.py heldout-7 english-heading
 
 Asks the SEC's full-text search for exhibits that contain both "Elections and
 Variables" and "Credit Support Annex", and chooses among them by the rule
@@ -13,7 +14,10 @@ so nobody building the kit sees the set.
 
 The rule, so that the choice owes nothing to what the kit can read:
 
-1. Exhibits only (EX-...), .htm files only.
+1. Exhibits only (EX-...), .htm files only. With "english-heading", plain
+   text exhibits (.txt) too, the search is for "Credit Support Annex" and
+   "Subject to English Law" alone, and rule 5 has no quota: there are too
+   few of these annexes to leave any out.
 2. Nothing from a filer that already has an annex in any fixture, or that is
    named in docs/REQUIREMENTS.md.
 3. One exhibit for each filer: the first in the order below.
@@ -43,7 +47,21 @@ SEARCH = "https://efts.sec.gov/LATEST/search-index"
 QUERY = '"Elections and Variables" "Credit Support Annex"'
 # The same, for annexes that transfer title. The word is in the form's
 # printed text, so it does not depend on anything the parties elected.
-QUERIES = {None: QUERY, "english": f'{QUERY} "Transferor"'}
+# "english" chose the sixth set and missed: the word is also in filings
+# around New York annexes, and 11 of its 14 exhibits were New York annexes.
+# "english-heading" asks for the words of the English forms' own heading. On
+# the 107 filings whose forms are known it finds 4, of which 3 are English
+# law annexes, where "english" finds 40, of which 2 are.
+QUERIES = {
+    None: QUERY,
+    "english": f'{QUERY} "Transferor"',
+    "english-heading": '"Credit Support Annex" "Subject to English Law"',
+}
+# The file kinds a set may hold, where it is more than web pages.
+KINDS = {"english-heading": (".htm", ".txt")}
+# Sets that take every exhibit the rule allows, with no quota for a period.
+EVERY = {"english-heading"}
+EVERYTHING = "No quota was applied: every exhibit the rule allows was taken."
 DATES = ("2001-01-01", "2026-12-01")
 QUOTAS = {(2001, 2005): 4, (2006, 2008): 6, (2009, 2016): 4, (2017, 2026): 6}
 USER_AGENT = "mathlex-isda/0.1.0"
@@ -96,7 +114,13 @@ def known_filers() -> set[str]:
     return {cik.lstrip("0") for text in texts for cik in FILING.findall(text)}
 
 
-def choose(hits: list[dict], known: set[str]) -> list[dict]:
+def choose(
+    hits: list[dict],
+    known: set[str],
+    kinds: tuple[str, ...] = (".htm",),
+    quotas: dict | None = None,
+) -> list[dict]:
+    quotas = QUOTAS if quotas is None else quotas
     ordered = sorted(
         hits, key=lambda hit: hashlib.sha256(hit["_id"].encode()).hexdigest()
     )
@@ -110,9 +134,9 @@ def choose(hits: list[dict], known: set[str]) -> list[dict]:
         period = next((p for p in QUOTAS if p[0] <= year <= p[1]), None)
         if (
             period is None
-            or len(taken[period]) >= QUOTAS[period]
+            or len(taken[period]) >= quotas[period]
             or not source["file_type"].startswith("EX-")
-            or not name.lower().endswith(".htm")
+            or not name.lower().endswith(kinds)
             or filers & seen
         ):
             continue
@@ -132,12 +156,15 @@ def choose(hits: list[dict], known: set[str]) -> list[dict]:
     return [annex for period in QUOTAS for annex in taken[period]]
 
 
-def short_of(annexes: list[dict]) -> str:
+def short_of(annexes: list[dict], quotas: dict | None = None) -> str:
     """Which periods gave fewer exhibits than their quota, in words."""
+    quotas = QUOTAS if quotas is None else quotas
+    if float("inf") in quotas.values():
+        return f" {EVERYTHING}"
     years = [int(annex["id"][:4]) for annex in annexes]
     short = [
         f"{low} to {high}: {found} of {quota}"
-        for (low, high), quota in QUOTAS.items()
+        for (low, high), quota in quotas.items()
         if (found := sum(low <= year <= high for year in years)) < quota
     ]
     return f" Fewer than the quota were found for {'; '.join(short)}." if short else ""
@@ -150,7 +177,9 @@ def main() -> int:
         or not re.fullmatch(r"heldout-\d+", sys.argv[1])
         or law not in QUERIES
     ):
-        sys.stderr.write("usage: select_heldout.py heldout-N [english]\n")
+        sys.stderr.write(
+            "usage: select_heldout.py heldout-N [english|english-heading]\n"
+        )
         return 2
     target = ROOT / "fixtures" / f"edgar-{sys.argv[1]}.json"
     if target.exists():
@@ -158,15 +187,16 @@ def main() -> int:
         return 2
     wanted = QUERIES[law]
     hits = all_hits(wanted)
-    annexes = choose(hits, known_filers())
+    quotas = dict.fromkeys(QUOTAS, float("inf")) if law in EVERY else QUOTAS
+    annexes = choose(hits, known_filers(), KINDS.get(law, (".htm",)), quotas)
     fixture = {
         "status": "NOT RECORDED. No expected value has been recorded yet. The kit must "
         "not be run on these annexes until a person has recorded every value and "
         "changed this line to begin with RECORDED, saying who recorded them and when.",
         "chosen_by": f"scripts/select_heldout.py from {len(hits)} search results for "
         f"{wanted}, filed {DATES[0]} to {DATES[1]}. The rule is in that script."
-        + short_of(annexes),
-        **({"law": law} if law else {}),
+        + short_of(annexes, quotas),
+        **({"law": "english"} if law else {}),
         "annexes": annexes,
     }
     text = json.dumps(fixture, indent=2, ensure_ascii=False) + "\n"

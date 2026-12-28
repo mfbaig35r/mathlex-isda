@@ -40,7 +40,7 @@ def recorded() -> dict:
 
 def fetched(folder: Path) -> Path:
     for annex in HELD_OUT["annexes"]:
-        (folder / f"{annex['id']}.htm").write_text("<p>x</p>")
+        (folder / held_out.file_name(annex)).write_text("<p>x</p>")
     return folder
 
 
@@ -223,7 +223,7 @@ def test_a_names_only_set_may_have_an_annex_that_names_no_party(tmp_path: Path):
 
 
 def test_the_test_refuses_files_that_are_not_fetched(tmp_path: Path):
-    with pytest.raises(held_out.NotReadyError, match="--held-out"):
+    with pytest.raises(held_out.NotReadyError, match="--set"):
         held_out.ready(recorded(), tmp_path, tmp_path / "result.json")
 
 
@@ -321,9 +321,11 @@ def test_an_unspent_held_out_set_shares_no_filer_with_anything_seen():
         filers = [FILER.search(annex["url"]).group(1) for annex in fixture["annexes"]]
         # Twenty, unless the search held too few for a period's quota and
         # the fixture says so.
+        # A set that takes every exhibit its rule allows says that instead.
         short = "Fewer than the quota" in fixture["chosen_by"]
+        every = "No quota was applied" in fixture["chosen_by"]
         assert len(filers) == len(set(filers)), name
-        assert len(filers) == 20 or (short and len(filers) >= 10), name
+        assert len(filers) == 20 or ((short or every) and len(filers) >= 10), name
         seen = everything + "".join(
             text for other, text in fixtures.items() if other != name
         )

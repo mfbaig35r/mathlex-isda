@@ -1,0 +1,115 @@
+{
+  "status": "NOT RECORDED. No expected value has been recorded yet. The kit must not be run on these annexes until a person has recorded every value and changed this line to begin with RECORDED, saying who recorded them and when.",
+  "chosen_by": "scripts/select_heldout.py from 77 search results for \"Credit Support Annex\" \"Subject to English Law\", filed 2001-01-01 to 2026-12-01. The rule is in that script. No quota was applied: every exhibit the rule allows was taken.",
+  "law": "english",
+  "annexes": [
+    {
+      "id": "2005-1108834",
+      "described_as": "EX-10, filed 2005-12-16",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1108834/000120864605000593/ex10-8.txt",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2003-1209398",
+      "described_as": "EX-10, filed 2003-01-06",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1209398/000120864603000003/e10-1.txt",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2007-1378096",
+      "described_as": "EX-10, filed 2007-03-09",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1378096/000120864607000158/ex10-1.txt",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2007-1394660",
+      "described_as": "EX-10, filed 2007-04-10",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1394660/000120864607000223/ex10_3-4.txt",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2006-1136894",
+      "described_as": "EX-10.1, filed 2006-04-13",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1136894/000090514806003271/efc6-0727_exh101.txt",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2006-1375880",
+      "described_as": "EX-10, filed 2006-09-21",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1375880/000120864606000514/ex10-3.txt",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2006-800344",
+      "described_as": "EX-99.49, filed 2006-01-13",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/800344/000119312506006137/dex9949.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2007-1118916",
+      "described_as": "EX-10, filed 2007-03-07",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1118916/000120864607000147/ex10-3.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2008-1389129",
+      "described_as": "EX-10.37, filed 2008-08-12",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1389129/000119312508174909/dex1037.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2025-1829726",
+      "described_as": "EX-99.3, filed 2025-12-31",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1829726/000090266425005444/p25-2538exhibit99_3.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2017-1308106",
+      "described_as": "EX-4.37, filed 2017-04-26",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1308106/000162828017004290/tgpexhibit437bahrain.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    },
+    {
+      "id": "2024-814052",
+      "described_as": "EX-99.4, filed 2024-08-02",
+      "form": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/814052/000095010324011521/dp215887_ex9904.htm",
+      "sha256": null,
+      "values": {},
+      "notes": []
+    }
+  ]
+}

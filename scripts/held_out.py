@@ -32,6 +32,11 @@ ROOT = Path(__file__).resolve().parents[1]
 READ = ("Match", "Mismatch")
 
 
+def file_name(annex: dict) -> str:
+    """The name an exhibit is kept under: a plain text exhibit stays text."""
+    return annex["id"] + (".txt" if annex["url"].lower().endswith(".txt") else ".htm")
+
+
 class NotReadyError(Exception):
     """The test cannot run yet, or must not run again."""
 
@@ -59,9 +64,9 @@ def ready(fixture: dict, filings: Path, result: Path) -> None:
         # names no party: its form is still tested.
         if annex["form"] != "other" and not annex["values"] and not names_only:
             raise NotReadyError(f"{name}: no expected values are recorded")
-        if not (filings / f"{name}.htm").exists():
+        if not (filings / file_name(annex)).exists():
             raise NotReadyError(
-                f"{name}: not fetched: run scripts/fetch_edgar.py --held-out"
+                f"{name}: not fetched: run scripts/fetch_edgar.py --set <set>"
             )
 
 
@@ -71,7 +76,7 @@ def one(annex: dict, filings: Path) -> dict:
     stated = from_csv("\n".join(lines) + "\n")
     outcome = {"id": annex["id"], "form": annex["form"], "detected": None}
     try:
-        agreement = read.read(filings / f"{annex['id']}.htm")
+        agreement = read.read(filings / file_name(annex))
     except read.UnreadableError as problem:
         # The kit cannot read the file at all: every recorded term is a miss.
         missed = dict.fromkeys(stated.values, "Not found")

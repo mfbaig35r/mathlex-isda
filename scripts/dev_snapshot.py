@@ -25,6 +25,11 @@ RESULTS = ROOT / "fixtures" / "edgar-dev-results.json"
 FILINGS = ROOT / ".samples" / "edgar"
 
 
+def file_name(annex: dict) -> str:
+    """The name an exhibit is kept under: a plain text exhibit stays text."""
+    return annex["id"] + (".txt" if annex["url"].lower().endswith(".txt") else ".htm")
+
+
 def stated(annex: dict) -> Record:
     rows = (f'{term},"{value}"' for term, value in annex["values"].items())
     return from_csv("\n".join(["term,value", *rows]) + "\n")
@@ -33,7 +38,7 @@ def stated(annex: dict) -> Record:
 def result(annex: dict, filings: Path) -> dict:
     """The form detected, and each term that did not match, with any note."""
     try:
-        agreement = read.read(filings / f"{annex['id']}.htm")
+        agreement = read.read(filings / file_name(annex))
         detected: str | None = forms.detect(agreement)
     except (read.UnreadableError, forms.UnknownFormError):
         # A file the kit refuses to read is recorded as one it does not

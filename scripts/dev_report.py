@@ -25,6 +25,11 @@ from mathlex_isda.record import Record, from_csv
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def file_name(annex: dict) -> str:
+    """The name an exhibit is kept under: a plain text exhibit stays text."""
+    return annex["id"] + (".txt" if annex["url"].lower().endswith(".txt") else ".htm")
+
+
 def as_record(annex: dict) -> Record:
     """The fixture's expected values as a record."""
     rows = (f'{term},"{value}"' for term, value in annex["values"].items())
@@ -42,7 +47,7 @@ def main() -> int:
     sys.stdout.write(f"{fixture['status']}\n")
     for annex in fixture["annexes"]:
         sys.stdout.write(f"\n===== {annex['id']} ({annex['url']})\n")
-        path = options.folder / f"{annex['id']}.htm"
+        path = options.folder / file_name(annex)
         if not path.exists():
             sys.stdout.write("not fetched: run scripts/fetch_edgar.py\n")
             continue
