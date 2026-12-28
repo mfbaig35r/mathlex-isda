@@ -48,7 +48,7 @@ annex_date: Mismatch. Record: 2024-06-10
 ...
 23 terms checked: 20 Match, 1 Mismatch, 2 Not stated.
   Mismatch: the agreement states a different value.
-  Not stated: the agreement refers to the term but sets no value.
+  Not stated: the agreement sets no value for the term: a blank, or no clause that the kit found. The note says which.
 This is a rehearsal. It checks that a record matches the agreement for the terms listed, and warrants nothing.
 ```
 
@@ -166,7 +166,7 @@ A party's name is checked as the name alone. Where the agreement goes on to
 describe the party or the capacity it acts in, the report shows those words
 beside the result: `party_b: Match (the agreement adds: not in its individual
 capacity but solely as trustee)`. Capitals do not count.
-| Not stated | The agreement refers to the term but sets no value |
+| Not stated | The agreement sets no value for the term: a blank, or no clause that the kit found. A note says which |
 
 Four things hold for every report:
 
@@ -226,6 +226,16 @@ notification_time.party_a.city,USNY
   the status below.
 
 ## Changes
+
+**0.2.3** acts on a second session with an assistant.
+
+- **A currency sign before a blank amount is no longer a Match.** On a form
+  that prints "$" before a row of dots, the currency was reported as matching
+  for an amount that was never filled in.
+- **Not stated is described as what it is**: no value set, either a blank or
+  no clause that the kit found. Where a clause is missing, the note also says
+  whether the record claims there is one.
+- **An exported report names the two files**, not only their addresses.
 
 **0.2.2** finishes what that session asked for.
 

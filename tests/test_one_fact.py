@@ -282,7 +282,22 @@ def test_not_stated_says_whether_a_clause_is_absent_or_a_value_is_blank():
     )
     clause = finding(report, "mta.party_a.zero_on_event")
     assert clause.result is Result.NOT_STATED
-    assert clause.note == "the agreement has no such clause for this party"
+    assert clause.note == (
+        "the kit found no such clause for this party, and the record says there is none"
+    )
+    claimed = finding(
+        run(annex(), mta__party_a__zero_on_event="true"), "mta.party_a.zero_on_event"
+    )
+    assert claimed.result is Result.NOT_STATED
+    assert claimed.note == (
+        "the kit found no such clause for this party, but the record says there is one"
+    )
+    # A currency sign printed before a blank is not the currency of an amount.
+    printed = finding(report, "mta.party_a.currency")
+    assert (printed.result, printed.note) == (
+        Result.NOT_STATED,
+        "the amount it belongs to is blank",
+    )
     currency = finding(report, "threshold.party_a.currency")
     assert currency.result is Result.NOT_STATED
     assert currency.note == "the amount is written with no currency beside it"

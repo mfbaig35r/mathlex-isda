@@ -15,6 +15,7 @@ from mathlex_isda.find import Flat, Found, name_end
 from mathlex_isda.find import body as body_of
 from mathlex_isda.find import headings as headings_of
 from mathlex_isda.read import Agreement
+from mathlex_isda.terms import BLANK as NO_VALUE
 from mathlex_isda.terms import PARTIES, ZERO_PROVISOS, one_of
 
 OPEN = "[\u201c\"\u2018']?"
@@ -262,9 +263,14 @@ def clause_around(
 CURRENCY_TOKEN = re.compile(MONEY.removesuffix(r"\s?"), re.IGNORECASE)
 
 
+NOTHING_WRITTEN = re.compile(NO_VALUE)
+
+
 def currency_of(amount_finder: Find) -> Find:
     """The currency written before an amount. Where the amount has none, the
-    empty place before it: the agreement states no currency there."""
+    empty place before it: the agreement states no currency there. The same
+    where the amount is a blank: a dollar sign printed before a row of dots
+    is part of the form, not the currency of an amount the parties agreed."""
 
     def find(agreement: Agreement) -> Iterator[Found | None]:
         for found in amount_finder(agreement):
@@ -272,7 +278,8 @@ def currency_of(amount_finder: Find) -> Find:
                 continue
             text = agreement.passages[found.passage].text
             token = CURRENCY_TOKEN.match(text, found.start, found.end)
-            end = token.end() if token else found.start
+            blank = token and NOTHING_WRITTEN.fullmatch(text, token.end(), found.end)
+            end = token.end() if token and not blank else found.start
             yield Found(found.passage, found.start, end)
 
     return find

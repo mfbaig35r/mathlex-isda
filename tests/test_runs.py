@@ -446,7 +446,7 @@ def test_a_report_is_exported_with_its_scope_and_limits(workspace):
     run = workspace.check("annex.txt", "record.csv")["run"]
     text = workspace.export(run)
     assert text["document_text"].startswith(
-        f"Run: {run}\nKit: {KIT}\nForm: csa-1994-ny\n"
+        f"Run: {run}\nKit: {KIT}\nAgreement file: annex.txt\nRecord file: record.csv\nForm: csa-1994-ny\n"
     )
     assert NOTICE in text["document_text"]
     # The same bytes on every system, so the same address.
@@ -493,11 +493,11 @@ def test_the_demonstration_on_public_sample_02(samples, tmp_path):
     assert [(f["finding"], f["note"]) for f in unresolved["findings"]] == [
         (
             "mta.party_a.zero_on_event",
-            "the agreement has no such clause for this party",
+            "the kit found no such clause for this party, and the record says there is none",
         ),
         (
             "mta.party_b.zero_on_event",
-            "the agreement has no such clause for this party",
+            "the kit found no such clause for this party, and the record says there is none",
         ),
     ]
     assert (

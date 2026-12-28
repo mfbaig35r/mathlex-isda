@@ -142,7 +142,10 @@ class Workspace:
                 media_type = _media_type(agreement_path, checked.agreement.media_type)
                 document = _document(run_id, checked, names, media_type, form, scratch)
                 _write(scratch / FORMATS["json"], document)
-                heading = f"Run: {run_id}\nKit: {KIT}\n"
+                heading = (
+                    f"Run: {run_id}\nKit: {KIT}\n"
+                    f"Agreement file: {names[0]}\nRecord file: {names[1]}\n"
+                )
                 _save(scratch / FORMATS["text"], heading + render(found))
                 scratch.replace(home)
         finally:

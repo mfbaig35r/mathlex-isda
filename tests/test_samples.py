@@ -64,6 +64,12 @@ EXPECTED: dict[str, dict[str, str]] = {
         "mta.party_b": "Not stated",
         "rounding.delivery.amount": "Not stated",
         "rounding.return.amount": "Not stated",
+        # The form prints "$" before each blank. That is no currency of an
+        # amount the parties agreed, so it is not a Match.
+        "mta.party_a.currency": "Not stated",
+        "mta.party_b.currency": "Not stated",
+        "rounding.delivery.currency": "Not stated",
+        "rounding.return.currency": "Not stated",
         **VM_NO_PROVISO,
     },
     f"{VM}/04-2016-ny-law-vm-csa": VM_NO_PROVISO,
@@ -126,6 +132,11 @@ def test_the_known_mismatches_show_both_sides():
     times = {f.term: f for f in baseline(f"{VM}/03-2016-ny-law-vm-csa").findings}
     assert times["resolution_time"].record_value == "01:00"
     assert times["resolution_time"].quotes[0].text == "1:00 p.m."
+    assert times["mta.party_a.currency"].note == "the amount it belongs to is blank"
+    # The record says the amount falls to zero on an event; no clause was found.
+    assert times["mta.party_a.zero_on_event"].note == (
+        "the kit found no such clause for this party, but the record says there is one"
+    )
     names = {f.term: f for f in baseline(f"{LEGACY}/01-1994-ny-law-csa").findings}
     assert (
         names["party_a"].note

@@ -143,7 +143,7 @@
     },
     "notes": {
       "party_a": "capitals differ",
-      "mta.party_a.zero_on_event": "the agreement has no such clause for this party"
+      "mta.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
     }
   },
   "2004-1282663": {
@@ -207,7 +207,7 @@
       "resolution_time": "Not read"
     },
     "notes": {
-      "threshold.party_a.zero_on_event": "the agreement has no such clause for this party"
+      "threshold.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
     }
   },
   "2011-1524769": {
@@ -219,7 +219,7 @@
       "threshold.party_a.zero_on_event": "Not stated"
     },
     "notes": {
-      "threshold.party_a.zero_on_event": "the agreement has no such clause for this party"
+      "threshold.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
     }
   },
   "2010-1059142": {
@@ -317,7 +317,7 @@
     "notes": {
       "party_a": "capitals differ",
       "party_b": "capitals differ",
-      "mta.party_a.zero_on_event": "the agreement has no such clause for this party"
+      "mta.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
     }
   },
   "2004-1307448": {
@@ -407,8 +407,8 @@
     "notes": {
       "party_a": "capitals differ",
       "party_b": "capitals differ",
-      "threshold.party_a.zero_on_event": "the agreement has no such clause for this party",
-      "mta.party_a.zero_on_event": "the agreement has no such clause for this party"
+      "threshold.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one",
+      "mta.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
     }
   },
   "2010-1434804": {

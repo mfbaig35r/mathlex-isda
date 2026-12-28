@@ -17,7 +17,7 @@ Input: an agreement (HTML, Word, text or PDF) and a record (JSON in the Common D
 | Not found | The record has a value and the finder could not locate the term |
 | Not read | The finder located the term, but its wording has no conversion; show the quote |
 | Ambiguous | More than one candidate, and they do not all match the record; show each |
-| Not stated | The agreement refers to the term but sets no value |
+| Not stated | The agreement sets no value for the term: a blank, or no clause that the kit found. A note says which |
 
 **Success for version 1:** someone outside the project installs it, runs it on a public sample in under 10 minutes, and gets a correct report.
 

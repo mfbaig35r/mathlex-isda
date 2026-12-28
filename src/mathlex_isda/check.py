@@ -20,7 +20,7 @@ from mathlex_isda.find.patterns import PatternFinder
 from mathlex_isda.read import Agreement
 from mathlex_isda.record import Record
 from mathlex_isda.report import Finding, Quote, Report, Result
-from mathlex_isda.terms import TERMS, Json, Term
+from mathlex_isda.terms import AMOUNT_CURRENCIES, TERMS, Json, Term
 
 MISMATCH_CODE = "core.claim.value"
 TEXT_LAYER = "text_layer"
@@ -171,7 +171,7 @@ def _finding(
     quotes = tuple(_quote(found, agreement) for found in located.found)
     if located.result is not None:
         unstated = located.result is Result.NOT_STATED
-        note = _unstated(term_id) if unstated else ""
+        note = _unstated(term_id, value, located.found, agreement) if unstated else ""
         return Finding(term_id, located.result, value, quotes, note=note)
     parts = [
         [decided[number][citation.claim_id] for citation in citations]
@@ -230,12 +230,24 @@ def _decided(verdict: dict[str, Json]) -> dict[str, tuple[Result, bool]]:
     return decided
 
 
-def _unstated(term_id: str) -> str:
-    """Why a term is Not stated. An optional clause the agreement does not
-    have is a different thing from a blank where a value belongs."""
+def _unstated(
+    term_id: str, value: str, found: tuple[Found, ...], agreement: Agreement
+) -> str:
+    """Why a term is Not stated. An optional clause the kit did not find is a
+    different thing from a blank where a value belongs. The record's value
+    is used only to say whether the record agrees with the silence."""
     if term_id.endswith(".zero_on_event"):
-        return "the agreement has no such clause for this party"
+        claims_one = value == "true"
+        return "the kit found no such clause for this party, " + (
+            "but the record says there is one"
+            if claims_one
+            else "and the record says there is none"
+        )
     if term_id.endswith(".currency"):
+        place = found[0]
+        after = agreement.passages[place.passage].text[place.end :].lower()
+        if after.startswith(tuple(AMOUNT_CURRENCIES)):
+            return "the amount it belongs to is blank"
         return "the amount is written with no currency beside it"
     return "the agreement leaves this blank"
 

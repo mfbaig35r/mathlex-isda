@@ -232,7 +232,7 @@ class Part:
 @dataclass(frozen=True)
 class Reading:
     """One way an agreement may word a term. With no parts, the wording is a
-    blank: the agreement refers to the term but sets no value."""
+    blank: the agreement sets no value for the term."""
 
     wording: re.Pattern[str]
     parts: tuple[Part, ...]
