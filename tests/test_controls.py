@@ -18,9 +18,9 @@ DEFAULT_CURRENCY = "United States Dollars, unless otherwise specified here: {}"
 def control(term: str, wrong: str, no_currency: str = "", **wording: str) -> None:
     """The reworded annex still matches, and a wrong record is still caught.
     An amount written with no currency before it leaves its currency term
-    Not stated: the agreement says nothing to check the record's against."""
+    No currency found: the agreement says nothing to check the record's against."""
     agreement = annex(**wording)
-    unstated = {f"{no_currency}.currency": "Not stated"} if no_currency else {}
+    unstated = {f"{no_currency}.currency": "No currency found"} if no_currency else {}
     assert results(run(agreement)) == {**ALL_MATCH, **unstated}
     assert (
         finding(run(agreement, **{term.replace(".", "__"): wrong}), term).result

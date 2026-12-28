@@ -55,9 +55,9 @@ party_b: Match, from PDF text. Record: Next Energy LLC
 annex_date: Mismatch. Record: 2024-06-10
     agreement: "January 30 2023" (body p 2, characters 64 to 79)
 ...
-23 terms checked: 20 Match, 1 Mismatch, 2 Not stated.
+23 terms checked: 20 Match, 1 Mismatch, 2 No clause found.
   Mismatch: the agreement states a different value.
-  Not stated: the agreement sets no value for the term: a blank, or no clause that the kit found. The note says which.
+  No clause found: the kit found no such clause for this party; the note says whether the record claims there is one.
 This is a rehearsal. It checks that a record matches the agreement for the terms listed, and warrants nothing.
 ```
 
@@ -171,12 +171,14 @@ What to know before you use it:
 | Not found | The kit could not locate the term in the agreement |
 | Not read | The kit located the term, but does not read its wording; the words are quoted |
 | Ambiguous | The agreement states the term in more than one place, and the places do not all match the record; each is shown |
+| Blank | The agreement has a place for this value and it is not filled in |
+| No clause found | The kit found no such clause for this party. A note says whether the record claims there is one |
+| No currency found | The kit found no currency it knows beside the amount |
 
 A party's name is checked as the name alone. Where the agreement goes on to
 describe the party or the capacity it acts in, the report shows those words
 beside the result: `party_b: Match (the agreement adds: not in its individual
 capacity but solely as trustee)`. Capitals do not count.
-| Not stated | The agreement sets no value for the term: a blank, or no clause that the kit found. A note says which |
 
 Four things hold for every report:
 
@@ -242,6 +244,19 @@ notification_time.party_a.city,USNY
   the status below.
 
 ## Changes
+
+**0.4.0** replaces the result Not stated with three, after another session with
+an assistant.
+
+- **Blank**: the agreement has a place for the value and it is not filled in.
+- **No clause found**: the kit found no such clause for this party. The note
+  says whether the record claims there is one, which is the case to look at.
+- **No currency found**: the kit found no currency it knows beside the amount.
+- **What this changes for you.** Anything that looks for "Not stated" in the
+  JSON report must look for the three new names. No term moves to or from
+  Match or Mismatch. Runs saved by an earlier version keep the result they
+  were saved with and can still be read. The published held-out results below
+  also keep the name they were recorded with.
 
 **0.3.1** fixes what the sixth held-out test showed. See
 [the sixth test](#the-sixth-test-meant-for-english-law).

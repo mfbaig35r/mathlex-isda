@@ -462,6 +462,24 @@ def test_a_report_is_exported_with_its_scope_and_limits(workspace):
         workspace.export(run, "pdf")
 
 
+def test_a_run_saved_with_the_earlier_result_can_still_be_asked_about(workspace):
+    """Before 0.4.0 three results were one, "Not stated". Those runs are kept."""
+    run = workspace.check("annex.txt", "record.csv")["run"]
+    path = Path(workspace.export(run, "json")["path"])
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    saved["findings"][0] |= {"result": "Not stated", "places": []}
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    term = saved["findings"][0]["finding"]
+    (found,) = [
+        f
+        for f in workspace.findings(run, unresolved=True)["findings"]
+        if f["finding"] == term
+    ]
+    assert found["result"] == "Not stated"
+    assert "sets no value" in found["meaning"]
+    assert "sets no value" in workspace.evidence(run, term)["limits"][0]
+
+
 # --------------------------------------------------------------------------
 # The demonstration, on a public sample
 # --------------------------------------------------------------------------
@@ -478,7 +496,7 @@ def test_the_demonstration_on_public_sample_02(samples, tmp_path):
     assert checked["form"] == "csa-2016-vm-ny"
     assert checked["agreement"]["read_from"] == "PDF text"
     assert checked["agreement"]["media_type"] == "application/pdf"
-    assert checked["counts"] == {"Match": 20, "Mismatch": 1, "Not stated": 2}
+    assert checked["counts"] == {"Match": 20, "Mismatch": 1, "No clause found": 2}
     date = workspace.evidence(checked["run"], "annex_date")
     assert date["record_value"] == "2024-06-10"
     assert date["places"][0]["document_text"] == "January 30 2023"
@@ -493,11 +511,11 @@ def test_the_demonstration_on_public_sample_02(samples, tmp_path):
     assert [(f["finding"], f["note"]) for f in unresolved["findings"]] == [
         (
             "mta.party_a.zero_on_event",
-            "the kit found no such clause for this party, and the record says there is none",
+            "the record says there is none",
         ),
         (
             "mta.party_b.zero_on_event",
-            "the kit found no such clause for this party, and the record says there is none",
+            "the record says there is none",
         ),
     ]
     assert (

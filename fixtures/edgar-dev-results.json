@@ -132,7 +132,7 @@
       "threshold.party_a": "Not found",
       "mta.party_a": "Not read",
       "mta.party_b": "Not read",
-      "mta.party_a.zero_on_event": "Not stated",
+      "mta.party_a.zero_on_event": "No clause found",
       "rounding.delivery.amount": "Not found",
       "rounding.delivery.direction": "Not found",
       "rounding.return.amount": "Not found",
@@ -144,7 +144,7 @@
     "notes": {
       "party_a": "capitals differ",
       "party_b": "capitals differ",
-      "mta.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
+      "mta.party_a.zero_on_event": "the record says there is one"
     }
   },
   "2004-1282663": {
@@ -178,14 +178,12 @@
     "form": "csa-1994-ny",
     "not_matched": {
       "annex_date": "Not found",
-      "rounding.delivery.amount": "Not stated",
-      "rounding.return.amount": "Not stated"
+      "rounding.delivery.amount": "Blank",
+      "rounding.return.amount": "Blank"
     },
     "notes": {
       "party_a": "capitals differ",
-      "party_b": "capitals differ",
-      "rounding.delivery.amount": "the agreement leaves this blank",
-      "rounding.return.amount": "the agreement leaves this blank"
+      "party_b": "capitals differ"
     }
   },
   "2006-1381109": {
@@ -200,7 +198,7 @@
   "2007-1226006": {
     "form": "csa-1994-ny",
     "not_matched": {
-      "threshold.party_a.zero_on_event": "Not stated",
+      "threshold.party_a.zero_on_event": "No clause found",
       "threshold.party_b": "Not found",
       "notification_time.party_a": "Not read",
       "notification_time.party_b": "Not read",
@@ -209,7 +207,7 @@
     "notes": {
       "party_a": "capitals differ",
       "party_b": "capitals differ",
-      "threshold.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
+      "threshold.party_a.zero_on_event": "the record says there is one"
     }
   },
   "2011-1524769": {
@@ -218,10 +216,10 @@
       "party_a": "Not found",
       "party_b": "Not found",
       "threshold.party_a": "Not read",
-      "threshold.party_a.zero_on_event": "Not stated"
+      "threshold.party_a.zero_on_event": "No clause found"
     },
     "notes": {
-      "threshold.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
+      "threshold.party_a.zero_on_event": "the record says there is one"
     }
   },
   "2010-1059142": {
@@ -280,17 +278,12 @@
   "2025-1654238": {
     "form": "csa-1994-ny",
     "not_matched": {
-      "threshold.party_a": "Not stated",
-      "threshold.party_b": "Not stated",
-      "mta.party_a": "Not stated",
-      "mta.party_b": "Not stated"
+      "threshold.party_a": "Blank",
+      "threshold.party_b": "Blank",
+      "mta.party_a": "Blank",
+      "mta.party_b": "Blank"
     },
-    "notes": {
-      "threshold.party_a": "the agreement leaves this blank",
-      "threshold.party_b": "the agreement leaves this blank",
-      "mta.party_a": "the agreement leaves this blank",
-      "mta.party_b": "the agreement leaves this blank"
-    }
+    "notes": {}
   },
   "2025-72903": {
     "form": null,
@@ -311,7 +304,7 @@
       "threshold.party_a": "Not found",
       "mta.party_a": "Not read",
       "mta.party_b": "Not read",
-      "mta.party_a.zero_on_event": "Not stated",
+      "mta.party_a.zero_on_event": "No clause found",
       "notification_time.party_a": "Not read",
       "notification_time.party_b": "Not read",
       "resolution_time": "Not read"
@@ -319,7 +312,7 @@
     "notes": {
       "party_a": "capitals differ",
       "party_b": "capitals differ",
-      "mta.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
+      "mta.party_a.zero_on_event": "the record says there is one"
     }
   },
   "2004-1307448": {
@@ -401,14 +394,14 @@
   "2010-1477336": {
     "form": "csa-1994-ny",
     "not_matched": {
-      "threshold.party_a.zero_on_event": "Not stated",
-      "mta.party_a.zero_on_event": "Not stated"
+      "threshold.party_a.zero_on_event": "No clause found",
+      "mta.party_a.zero_on_event": "No clause found"
     },
     "notes": {
       "party_a": "capitals differ",
       "party_b": "capitals differ",
-      "threshold.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one",
-      "mta.party_a.zero_on_event": "the kit found no such clause for this party, but the record says there is one"
+      "threshold.party_a.zero_on_event": "the record says there is one",
+      "mta.party_a.zero_on_event": "the record says there is one"
     }
   },
   "2010-1434804": {

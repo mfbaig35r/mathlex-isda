@@ -80,7 +80,7 @@ def test_rounding_as_filings_word_it(sentence):
     agreement = annex(rounding=sentence)
     # "10,000 units of Base Currency" writes no currency beside the amount.
     unstated = dict.fromkeys(
-        ("rounding.delivery.currency", "rounding.return.currency"), "Not stated"
+        ("rounding.delivery.currency", "rounding.return.currency"), "No currency found"
     )
     assert results(run(agreement)) == {
         **ALL_MATCH,
@@ -251,21 +251,19 @@ def test_a_proviso_about_a_party_covers_both_parties():
 
 def test_a_proviso_about_such_party_covers_only_the_party_just_named():
     report = run(annex(mta_b=SUCH_PARTY), mta__party_a__zero_on_event="true")
-    assert finding(report, ZERO_A).result is Result.NOT_STATED
+    assert finding(report, ZERO_A).result is Result.NO_CLAUSE
     assert finding(report, ZERO_B).result is Result.MATCH
 
 
 def test_a_proviso_naming_one_party_covers_only_that_party():
     """The invented annex's own proviso names Party B."""
     report = run(annex(), mta__party_a__zero_on_event="true")
-    assert finding(report, ZERO_A).result is Result.NOT_STATED
+    assert finding(report, ZERO_A).result is Result.NO_CLAUSE
 
 
 def test_a_proviso_about_a_party_does_not_cross_to_another_term():
     report = run(annex(mta_b=ANY_PARTY), threshold__party_a__zero_on_event="true")
-    assert (
-        finding(report, "threshold.party_a.zero_on_event").result is Result.NOT_STATED
-    )
+    assert finding(report, "threshold.party_a.zero_on_event").result is Result.NO_CLAUSE
 
 
 def heading(*lines: str) -> read.Agreement:

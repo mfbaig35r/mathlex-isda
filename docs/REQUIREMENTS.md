@@ -17,7 +17,9 @@ Input: an agreement (HTML, Word, text or PDF) and a record (JSON in the Common D
 | Not found | The record has a value and the finder could not locate the term |
 | Not read | The finder located the term, but its wording has no conversion; show the quote |
 | Ambiguous | More than one candidate, and they do not all match the record; show each |
-| Not stated | The agreement sets no value for the term: a blank, or no clause that the kit found. A note says which |
+| Blank | The agreement has a place for this value and it is not filled in |
+| No clause found | The kit found no such clause for this party. A note says whether the record claims there is one |
+| No currency found | The kit found no currency it knows beside the amount |
 
 **Success for version 1:** someone outside the project installs it, runs it on a public sample in under 10 minutes, and gets a correct report.
 
@@ -122,7 +124,7 @@ Limits of the term list as built, each a miss and never a wrong reading:
 - **United States dollar amounts only.** An amount written in another currency is Not read. Since 0.1.1 the currency written before an amount is a term of its own (`mta.party_a.currency` and the like), so a record in another currency is a Mismatch and not a silent Match.
 - **Whole amounts only.** An amount with cents, in the record or the agreement, is not checked.
 - **A ratings table is Not read.** The words are quoted for a person.
-- **`zero_on_event` is checked only when a clause is found.** Since 0.1.1 the kit quotes the whole clause and reads it only when the clause names an event from a closed list (a default, a termination, a fall in credit standing) and takes this amount, for this party, to zero. A clause that takes the amount to zero for another reason, or that is about another amount, is Not read. A clause counts for a party when it follows that party's amount, or when it is about "a party" and follows the other party's; one that names only the other party does not. With no clause, the result is Not stated, whatever the record says, because the kernel cannot be shown an absence. The kernel is shown the words "shall be zero"; that the clause is about this amount and such an event is the kit's reading, which the report shows in full. Since 0.2.5 a trigger named somewhere in the clause is not enough: "if no Event of Default has occurred, the amount shall be zero" names one and means the opposite. The clause is read only in a closed set of shapes (a word that opens a condition, then the event, then zero; zero, then the condition; or "unless EVENT, in which case zero") with no word of negation or exception inside. A fall in credit standing stated in the negative, such as "does not have a Credit Rating", is a trigger whole. Every other wording is Not read.
+- **`zero_on_event` is checked only when a clause is found.** Since 0.1.1 the kit quotes the whole clause and reads it only when the clause names an event from a closed list (a default, a termination, a fall in credit standing) and takes this amount, for this party, to zero. A clause that takes the amount to zero for another reason, or that is about another amount, is Not read. A clause counts for a party when it follows that party's amount, or when it is about "a party" and follows the other party's; one that names only the other party does not. With no clause, the result is No clause found, whatever the record says, because the kernel cannot be shown an absence. The kernel is shown the words "shall be zero"; that the clause is about this amount and such an event is the kit's reading, which the report shows in full. Since 0.2.5 a trigger named somewhere in the clause is not enough: "if no Event of Default has occurred, the amount shall be zero" names one and means the opposite. The clause is read only in a closed set of shapes (a word that opens a condition, then the event, then zero; zero, then the condition; or "unless EVENT, in which case zero") with no word of negation or exception inside. A fall in credit standing stated in the negative, such as "does not have a Credit Rating", is a trigger whole. Every other wording is Not read.
 - **No rules across terms yet.** The document types define claims and no rules.
 
 Rules for reading them:
@@ -230,7 +232,7 @@ In the nine samples in scope, the kit must report these. They are the only misma
 
 The third follows from a reading rule decided on 2026-12-26: a proviso about "a party… that party" covers both parties, wherever it is written. A proviso about "such party" points back at the party just named and covers that party only.
 
-Also expected: `03-2016` has blank amounts in the PDF, so its transfer amounts and rounding are Not stated. `04-1994` lists Party 1 twice for notification time, which the record reader must flag. Party names in `01-1994` are shortened in the record ("Zenith Capital Holdings" against "Zenith Capital Holdings Ltd."), so names need a decision (section 10).
+Also expected: `03-2016` has blank amounts in the PDF, so its transfer amounts and rounding are Blank. `04-1994` lists Party 1 twice for notification time, which the record reader must flag. Party names in `01-1994` are shortened in the record ("Zenith Capital Holdings" against "Zenith Capital Holdings Ltd."), so names need a decision (section 10).
 
 ### Negative controls
 

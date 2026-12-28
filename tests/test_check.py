@@ -160,16 +160,16 @@ def test_words_with_a_space_the_kernel_does_not_fold_are_not_read():
         ("master_date", "__________", "master_date"),
     ],
 )
-def test_a_blank_is_not_stated(slot, wording, term):
-    assert finding(run(annex(**{slot: wording})), term).result is Result.NOT_STATED
+def test_a_blank_is_reported_as_blank(slot, wording, term):
+    assert finding(run(annex(**{slot: wording})), term).result is Result.BLANK
 
 
-def test_no_proviso_after_an_amount_is_not_stated_whatever_the_record_says():
+def test_no_proviso_after_an_amount_is_no_clause_whatever_the_record_says():
     for value in ("true", "false"):
         found = finding(
             run(annex(), mta__party_a__zero_on_event=value), "mta.party_a.zero_on_event"
         )
-        assert found.result is Result.NOT_STATED
+        assert found.result is Result.NO_CLAUSE
         assert found.quotes[0].text == ""
 
 

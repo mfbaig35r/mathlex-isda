@@ -120,7 +120,7 @@ def test_dollars_named_in_full_are_read_under_english_law(wording):
         ("\u00a3250,000", "Mismatch"),
         ("USD 250,000", "Mismatch"),
         ("$250,000", "Not read"),
-        ("250,000", "Not stated"),
+        ("250,000", "No currency found"),
     ],
 )
 def test_another_currency_for_the_same_number_is_never_all_clear(wording, result):

@@ -94,7 +94,7 @@ def test_a_proviso_that_names_only_the_other_party_is_not_this_partys():
     found = finding(
         run(changed("with respect to Party B", "with respect to Party A")), ZERO_B
     )
-    assert found.result is Result.NOT_STATED
+    assert found.result is Result.NO_CLAUSE
     assert found.quotes[0].text == ""
 
 
@@ -111,9 +111,9 @@ def test_a_role_is_named_only_as_a_whole_word():
         ("EURO 250,000", "Match", "Mismatch"),
         ("GBP 250,000", "Match", "Mismatch"),
         ("\u00a3250,000", "Match", "Mismatch"),
-        ("SEK 250,000", "Not read", "Not stated"),
+        ("SEK 250,000", "Not read", "No currency found"),
         ("\u20ac250,000", "Not read", "Not read"),
-        ("250,000", "Match", "Not stated"),
+        ("250,000", "Match", "No currency found"),
     ],
 )
 def test_the_same_number_in_another_currency_is_never_all_clear(
@@ -272,37 +272,39 @@ def test_a_mismatch_checked_in_parts_says_which_parts_differ():
     assert finding(run(annex(), mta__party_a="1"), "mta.party_a").note == ""
 
 
-def test_not_stated_says_whether_a_clause_is_absent_or_a_value_is_blank():
+def test_the_three_kinds_of_silence_are_three_results():
     report = run(
         annex(mta_a="$ ............", threshold_a="5,000,000"),
         mta__party_a__zero_on_event="false",
     )
     blank = finding(report, "mta.party_a")
-    assert (blank.result, blank.note) == (
-        Result.NOT_STATED,
-        "the agreement leaves this blank",
-    )
+    assert (blank.result, blank.note) == (Result.BLANK, "")
     clause = finding(report, "mta.party_a.zero_on_event")
-    assert clause.result is Result.NOT_STATED
-    assert clause.note == (
-        "the kit found no such clause for this party, and the record says there is none"
+    assert (clause.result, clause.note) == (
+        Result.NO_CLAUSE,
+        "the record says there is none",
     )
     claimed = finding(
         run(annex(), mta__party_a__zero_on_event="true"), "mta.party_a.zero_on_event"
     )
-    assert claimed.result is Result.NOT_STATED
-    assert claimed.note == (
-        "the kit found no such clause for this party, but the record says there is one"
-    )
-    # A currency sign printed before a blank is not the currency of an amount.
-    printed = finding(report, "mta.party_a.currency")
-    assert (printed.result, printed.note) == (
-        Result.NOT_STATED,
-        "the amount it belongs to is blank",
+    assert (claimed.result, claimed.note) == (
+        Result.NO_CLAUSE,
+        "the record says there is one",
     )
     currency = finding(report, "threshold.party_a.currency")
-    assert currency.result is Result.NOT_STATED
-    assert currency.note == "the amount is written with no currency beside it"
+    assert (currency.result, currency.note) == (Result.NO_CURRENCY, "")
+
+
+@pytest.mark.parametrize("wording", ["$ ............", "$", "__________", "......"])
+def test_the_currency_of_a_blank_amount_is_blank_too(wording):
+    """With or without a sign printed before it, no amount was filled in."""
+    report = run(annex(mta_a=wording))
+    assert finding(report, "mta.party_a").result is Result.BLANK
+    printed = finding(report, "mta.party_a.currency")
+    assert (printed.result, printed.note) == (
+        Result.BLANK,
+        "the amount it belongs to is blank",
+    )
 
 
 def test_a_report_names_the_terms_the_record_does_not_state(tmp_path: Path, capsys):

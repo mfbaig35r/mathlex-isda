@@ -24,7 +24,7 @@ from mathlex_isda.terms import ENGLISH_FORMS
 
 LEGACY, VM = "legacy-csa-sample-data", "vm-csa-sample-data"
 NO_PROVISO = {
-    f"{term}.{party}.zero_on_event": "Not stated"
+    f"{term}.{party}.zero_on_event": "No clause found"
     for term in ("threshold", "mta")
     for party in ("party_a", "party_b")
 }
@@ -36,8 +36,8 @@ EXPECTED: dict[str, dict[str, str]] = {
         "party_b": "Mismatch",
         "base_currency": "Not found",
         "threshold.party_a": "Not read",
-        "threshold.party_a.zero_on_event": "Not stated",
-        "mta.party_a.zero_on_event": "Not stated",
+        "threshold.party_a.zero_on_event": "No clause found",
+        "mta.party_a.zero_on_event": "No clause found",
     },
     f"{LEGACY}/04-1994-ny-law-csa": {"base_currency": "Not found", **NO_PROVISO},
     # The PDF says "3 million million" for Party B, and repeats a label before
@@ -48,7 +48,7 @@ EXPECTED: dict[str, dict[str, str]] = {
         "threshold.party_a.zero_on_event": "Mismatch",
         "threshold.party_b": "Not read",
         "mta.party_b": "Not read",
-        "mta.party_b.currency": "Not stated",
+        "mta.party_b.currency": "No currency found",
     },
     # The names sit in a fill-in line the PDF's text scrambles.
     f"{LEGACY}/08-1994-ny-law-csa": {
@@ -62,24 +62,24 @@ EXPECTED: dict[str, dict[str, str]] = {
     # The PDF's amounts are blank.
     f"{VM}/03-2016-ny-law-vm-csa": {
         "resolution_time": "Mismatch",
-        "mta.party_a": "Not stated",
-        "mta.party_b": "Not stated",
-        "rounding.delivery.amount": "Not stated",
-        "rounding.return.amount": "Not stated",
+        "mta.party_a": "Blank",
+        "mta.party_b": "Blank",
+        "rounding.delivery.amount": "Blank",
+        "rounding.return.amount": "Blank",
         # The form prints "$" before each blank. That is no currency of an
         # amount the parties agreed, so it is not a Match.
-        "mta.party_a.currency": "Not stated",
-        "mta.party_b.currency": "Not stated",
-        "rounding.delivery.currency": "Not stated",
-        "rounding.return.currency": "Not stated",
+        "mta.party_a.currency": "Blank",
+        "mta.party_b.currency": "Blank",
+        "rounding.delivery.currency": "Blank",
+        "rounding.return.currency": "Blank",
         **VM_NO_PROVISO,
     },
     f"{VM}/04-2016-ny-law-vm-csa": VM_NO_PROVISO,
     # Rounding is to a multiple of "10,000 units of Base Currency", so no
     # currency is written beside the amount.
     f"{VM}/05-2016-ny-law-vm-csa": {
-        "rounding.delivery.currency": "Not stated",
-        "rounding.return.currency": "Not stated",
+        "rounding.delivery.currency": "No currency found",
+        "rounding.return.currency": "No currency found",
     },
     # English law. Every amount in these two is written with a bare "$",
     # which under English law does not say whose dollar it is. The records
@@ -103,9 +103,9 @@ EXPECTED: dict[str, dict[str, str]] = {
     # points back at the party just named. The record gives it to both.
     # Rounding is to "10,000" with no currency beside it.
     f"{VM}/06-2016-eng-law-vm-csa": {
-        "mta.party_a.zero_on_event": "Not stated",
-        "rounding.delivery.currency": "Not stated",
-        "rounding.return.currency": "Not stated",
+        "mta.party_a.zero_on_event": "No clause found",
+        "rounding.delivery.currency": "No currency found",
+        "rounding.return.currency": "No currency found",
     },
     f"{VM}/07-2016-eng-law-vm-csa": {},
     f"{VM}/08-2016-eng-law-vm-csa": {},
@@ -166,9 +166,7 @@ def test_the_known_mismatches_show_both_sides():
     assert times["resolution_time"].quotes[0].text == "1:00 p.m."
     assert times["mta.party_a.currency"].note == "the amount it belongs to is blank"
     # The record says the amount falls to zero on an event; no clause was found.
-    assert times["mta.party_a.zero_on_event"].note == (
-        "the kit found no such clause for this party, but the record says there is one"
-    )
+    assert times["mta.party_a.zero_on_event"].note == ("the record says there is one")
     names = {f.term: f for f in baseline(f"{LEGACY}/01-1994-ny-law-csa").findings}
     assert (
         names["party_a"].note

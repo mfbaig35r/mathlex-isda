@@ -7,8 +7,7 @@ kernel check behind it. Its name comes from the two files' contents, the form
 asked for and the kit's version, so the same inputs give the same run.
 
 Nothing here decides a result. Match and Mismatch are the kernel's, kept as
-the kernel gave them; the other four are the kit's reasons a term never
-reached the kernel.
+the kernel gave them; the others are the kit's reasons a term was not settled.
 
 Every value that comes from a file is named for what it is: ``document_text``
 for the agreement's words, ``record_value`` for the record's. They are data
@@ -43,7 +42,13 @@ DRAFT_ID = re.compile(r"draft-[0-9a-f]{16}")
 # How a saved draft is named where a record's path would go.
 DRAFT = "draft:"
 DECIDED = (Result.MATCH.value, Result.MISMATCH.value)
-UNRESOLVED = tuple(result.value for result in Result if result.value not in DECIDED)
+# Runs saved before 0.4.0 hold one result where there are now three. A saved run
+# is given back as it was saved, so its result keeps the meaning it had.
+MEANINGS = {
+    **EXPLAINED,
+    "Not stated": "the agreement sets no value for the term: a blank, or no "
+    "clause that the kit found. The note says which",
+}
 # Characters of the passage kept on each side of a quote.
 CONTEXT = 300
 PAGE = 40
@@ -167,9 +172,13 @@ class Workspace:
             raise RefusedError(
                 f"not a result: {', '.join(unknown)}. Results: {allowed}"
             )
-        wanted = {*(results or ()), *(UNRESOLVED if unresolved else ())}
+        everything = not results and not unresolved
         chosen = [
-            f for f in document["findings"] if not wanted or f["result"] in wanted
+            f
+            for f in document["findings"]
+            if everything
+            or f["result"] in (results or ())
+            or (unresolved and f["result"] not in DECIDED)
         ]
         pages = max(1, math.ceil(len(chosen) / PAGE))
         if not 1 <= page <= pages:
@@ -208,7 +217,7 @@ class Workspace:
             "kit": document["kit"],
             "finding": finding,
             "result": found["result"],
-            "meaning": EXPLAINED[found["result"]],
+            "meaning": MEANINGS[found["result"]],
             "record_value": found["record_value"],
             "note": found["note"],
             "read_from": found["read_from"],
@@ -609,7 +618,7 @@ def _brief(finding: Json) -> Json:
     return {
         "finding": finding["finding"],
         "result": finding["result"],
-        "meaning": EXPLAINED[finding["result"]],
+        "meaning": MEANINGS[finding["result"]],
         "record_value": finding["record_value"],
         "note": finding["note"],
         "read_from": finding["read_from"],
@@ -627,7 +636,7 @@ def _limits(finding: Json, form: str) -> list[str]:
     if not any(place["claims"] for place in finding["places"]):
         limits.append(
             "No claim went to the kernel for this term, so the kernel decided "
-            f"nothing about it: {EXPLAINED[finding['result']]}."
+            f"nothing about it: {MEANINGS[finding['result']]}."
         )
     if finding["read_from"]:
         limits.append(

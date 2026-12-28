@@ -21,8 +21,10 @@ EXPLAINED = {
     "Not read": "the kit located the term but does not read its wording",
     "Ambiguous": "the agreement states the term in more than one place, and the "
     "places do not all match the record",
-    "Not stated": "the agreement sets no value for the term: a blank, or no "
-    "clause that the kit found. The note says which",
+    "Blank": "the agreement has a place for this value and it is not filled in",
+    "No clause found": "the kit found no such clause for this party; the note "
+    "says whether the record claims there is one",
+    "No currency found": "the kit found no currency it knows beside the amount",
 }
 
 
@@ -32,7 +34,9 @@ class Result(StrEnum):
     NOT_FOUND = "Not found"
     NOT_READ = "Not read"
     AMBIGUOUS = "Ambiguous"
-    NOT_STATED = "Not stated"
+    BLANK = "Blank"
+    NO_CLAUSE = "No clause found"
+    NO_CURRENCY = "No currency found"
 
 
 @dataclass(frozen=True)

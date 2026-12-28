@@ -24,6 +24,8 @@ from mathlex_isda.terms import AMOUNT_CURRENCIES, TERMS, Json, Term
 
 MISMATCH_CODE = "core.claim.value"
 TEXT_LAYER = "text_layer"
+# A place left to fill in: a row of dots or a line, or nothing at all.
+UNFILLED = re.compile(r"\s*(?:[._\u2026]|$)")
 # Space the kernel's normalizations do not fold. Words holding any are not read.
 ODD_SPACE = re.compile(r"[^\S \t\n\u00a0]")
 NAMES = ("party_a", "party_b")
@@ -171,7 +173,7 @@ def _read(
         if spans is None:
             continue
         if not reading.parts:
-            return Result.NOT_STATED
+            return _unset(term.id, place, agreement)
         return tuple(
             bundle.Citation(
                 part.claim_id(term.id),
@@ -198,8 +200,7 @@ def _finding(
 ) -> Finding:
     quotes = tuple(_quote(found, agreement) for found in located.found)
     if located.result is not None:
-        unstated = located.result is Result.NOT_STATED
-        note = _unstated(term_id, value, located.found, agreement) if unstated else ""
+        note = _silence(term_id, value, located.result)
         return Finding(term_id, located.result, value, quotes, note=note)
     parts = [
         [decided[number][citation.claim_id] for citation in citations]
@@ -258,26 +259,31 @@ def _decided(verdict: dict[str, Json]) -> dict[str, tuple[Result, bool]]:
     return decided
 
 
-def _unstated(
-    term_id: str, value: str, found: tuple[Found, ...], agreement: Agreement
-) -> str:
-    """Why a term is Not stated. An optional clause the kit did not find is a
-    different thing from a blank where a value belongs. The record's value
-    is used only to say whether the record agrees with the silence."""
+def _unset(term_id: str, place: Found, agreement: Agreement) -> Result:
+    """Which kind of silence a place holds. A blank where a value belongs, an
+    optional clause the kit did not find and an amount with no currency beside
+    it are different things to a person. The record's value plays no part."""
     if term_id.endswith(".zero_on_event"):
-        claims_one = value == "true"
-        return "the kit found no such clause for this party, " + (
-            "but the record says there is one"
-            if claims_one
-            else "and the record says there is none"
-        )
+        return Result.NO_CLAUSE
     if term_id.endswith(".currency"):
-        place = found[0]
-        after = agreement.passages[place.passage].text[place.end :].lower()
-        if after.startswith(tuple(AMOUNT_CURRENCIES)):
-            return "the amount it belongs to is blank"
-        return "the amount is written with no currency beside it"
-    return "the agreement leaves this blank"
+        after = agreement.passages[place.passage].text[place.end :]
+        # The finder quotes a currency only beside an amount that is filled
+        # in, so one printed here stands before a blank.
+        printed = after.lower().startswith(tuple(AMOUNT_CURRENCIES))
+        if not printed and not UNFILLED.match(after):
+            return Result.NO_CURRENCY
+    return Result.BLANK
+
+
+def _silence(term_id: str, value: str, result: Result) -> str:
+    """What to add where the agreement sets no value: whether the record
+    agrees that there is no clause, and what is blank when it is not the term
+    itself."""
+    if result is Result.NO_CLAUSE:
+        return f"the record says there is {'one' if value == 'true' else 'none'}"
+    if result is Result.BLANK and term_id.endswith(".currency"):
+        return "the amount it belongs to is blank"
+    return ""
 
 
 def _after(found: Found, agreement: Agreement) -> str:
