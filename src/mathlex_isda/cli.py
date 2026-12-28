@@ -33,6 +33,12 @@ def batch(folder: Path, form: str | None) -> int:
     for unclear, reason in paired.unclear:
         name = unclear.relative_to(folder).as_posix()
         sys.stdout.write(f"{name}: could not run: {reason}\n")
+    for agreement_path, record_path in paired.nearly_alike:
+        names = " and ".join(
+            path.relative_to(folder).as_posix()
+            for path in (agreement_path, record_path)
+        )
+        sys.stdout.write(f"{names}: {app.NEARLY_ALIKE}\n")
     for agreement_path, record_path in found:
         # The same name on every system: forward slashes, as in a URL.
         name = record_path.relative_to(folder).with_suffix("").as_posix()

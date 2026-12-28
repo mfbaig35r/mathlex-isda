@@ -127,7 +127,10 @@ def test_the_known_mismatches_show_both_sides():
     assert times["resolution_time"].record_value == "01:00"
     assert times["resolution_time"].quotes[0].text == "1:00 p.m."
     names = {f.term: f for f in baseline(f"{LEGACY}/01-1994-ny-law-csa").findings}
-    assert names["party_a"].note == "differs: check the name"
+    assert (
+        names["party_a"].note
+        == 'differs: check the name (only the agreement has "Ltd.")'
+    )
 
 
 def test_the_form_of_every_sample_is_detected_or_refused():

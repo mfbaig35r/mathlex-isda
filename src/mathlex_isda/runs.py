@@ -61,7 +61,9 @@ LEVELS = {
 }
 LOCATIONS = (
     "A location counts paragraphs and characters of the text the kit read. "
-    '"body p 2" is the third paragraph, counting from 0, not a page.'
+    '"body p 2" is the third paragraph, counting from 0, not a page. "PDF page" '
+    "counts the pages of the file from 1, so it can differ from a number printed "
+    "on the page."
 )
 DRAFT_NOTICE = (
     "This draft is unreviewed. It was read from the agreement, so it proves "
@@ -453,6 +455,15 @@ class Workspace:
             "records_alone": [
                 name(path) for path in paired.records_alone if not ours(path)
             ],
+            "names_nearly_alike": [
+                {
+                    "agreement": name(agreement),
+                    "record": name(stated),
+                    "note": app.NEARLY_ALIKE,
+                }
+                for agreement, stated in paired.nearly_alike
+                if not ours(stated)
+            ],
         }
         return asked, outside
 
@@ -493,6 +504,7 @@ def _document(
                 {
                     "document_text": quote.text,
                     "location": quote.location,
+                    "page": quote.page,
                     "path": list(quote.path),
                     "start": quote.start,
                     "end": quote.end,

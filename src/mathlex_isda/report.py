@@ -42,11 +42,14 @@ class Quote:
     path: tuple[str | int, ...]
     start: int
     end: int
+    # The page of the PDF, when the agreement is one.
+    page: int | None = None
 
     @property
     def location(self) -> str:
         where = " ".join(str(step) for step in self.path)
-        return f"{where}, characters {self.start} to {self.end}"
+        page = f"PDF page {self.page}, " if self.page else ""
+        return f"{page}{where}, characters {self.start} to {self.end}"
 
 
 @dataclass(frozen=True)
@@ -152,6 +155,7 @@ def as_json(report: Report) -> str:
                         "path": list(quote.path),
                         "start": quote.start,
                         "end": quote.end,
+                        "page": quote.page,
                     }
                     for quote in finding.quotes
                 ],

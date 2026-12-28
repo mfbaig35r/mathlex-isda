@@ -181,7 +181,7 @@ def test_a_proviso_belongs_to_the_party_it_follows():
 def test_a_name_that_only_adds_an_ending_is_a_mismatch_with_a_note():
     found = finding(run(annex(), party_b="Quarry Fund"), "party_b")
     assert found.result is Result.MISMATCH
-    assert found.note == "differs: check the name"
+    assert found.note == 'differs: check the name (only the agreement has "LP")'
     other = finding(run(annex(), party_b="Granite Fund LP"), "party_b")
     assert (other.result, other.note) == (Result.MISMATCH, "")
 
@@ -231,7 +231,22 @@ def test_a_name_that_differs_only_in_capitals_is_a_match_and_says_so():
     wrong = finding(run(annex(party_a="HARBOR BANC, N.A.")), "party_a")
     assert (wrong.result, wrong.note) == (Result.MISMATCH, "")
     ending = finding(run(annex(party_a="HARBOR BANK")), "party_a")
-    assert (ending.result, ending.note) == (Result.MISMATCH, "differs: check the name")
+    assert (ending.result, ending.note) == (
+        Result.MISMATCH,
+        'differs: check the name (only the record has "N.A.")',
+    )
+
+
+@pytest.mark.parametrize(
+    ("record", "agreement", "said"),
+    [
+        ("Pier Bank", "Pier Bank, Ltd.", 'only the agreement has "Ltd."'),
+        ("Pier Bank Ltd", "Pier Bank Ltd.", "only punctuation or capitals differ"),
+        ("Pier Bank", "Pier Banking", "the endings differ"),
+    ],
+)
+def test_how_a_name_differs_is_said_in_its_own_words(record, agreement, said):
+    assert checking._name_difference(record, agreement) == said
 
 
 def test_capitals_still_matter_for_every_other_term():

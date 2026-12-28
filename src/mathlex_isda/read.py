@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from html.parser import HTMLParser
 from importlib import metadata
 from pathlib import Path
@@ -45,6 +45,8 @@ class Passage:
 
     path: tuple[str | int, ...]
     text: str
+    # The page of the PDF it is on, counting the file's pages from 1.
+    page: int | None = None
 
 
 @dataclass(frozen=True)
@@ -170,11 +172,35 @@ def _without_repeated_ids(original: bytes, name: str) -> Agreement:
 
 def layer_text(extracted: str) -> str:
     """Turn ``pdftotext`` output into the text layer the bundle carries."""
-    cleaned = REFUSED.sub(" ", extracted.replace("\r\n", "\n").replace("\f", "\n\n"))
-    paragraphs = (" ".join(block.split()) for block in re.split(r"\n[ \t]*\n", cleaned))
-    # A line that starts with # would be read as a heading; a space prevents it.
-    kept = (f" {p}" if p.startswith("#") else p for p in paragraphs if p)
-    return "\n\n".join(kept) + "\n"
+    return "\n\n".join(text for _, text in paged(extracted)) + "\n"
+
+
+def paged(extracted: str) -> list[tuple[int, str]]:
+    """The paragraphs of ``pdftotext`` output, each with its page. A form feed
+    ends a page, and so ends a paragraph."""
+    paragraphs = []
+    for page, words in enumerate(extracted.replace("\r\n", "\n").split("\f"), 1):
+        for block in re.split(r"\n[ \t]*\n", REFUSED.sub(" ", words)):
+            text = " ".join(block.split())
+            if text:
+                # A line that starts with # would be read as a heading; a
+                # space prevents it.
+                paragraphs.append((page, f" {text}" if text[0] == "#" else text))
+    return paragraphs
+
+
+def with_pages(
+    passages: tuple[Passage, ...], paragraphs: list[tuple[int, str]]
+) -> tuple[Passage, ...]:
+    """The passages with their pages. Where the kernel's paragraphs are not
+    exactly the ones extracted, no page is given: none is better than a wrong one."""
+    read = [passage.text.strip() for passage in passages]
+    if read != [text.strip() for _, text in paragraphs]:
+        return passages
+    return tuple(
+        replace(passage, page=page)
+        for passage, (page, _) in zip(passages, paragraphs, strict=True)
+    )
 
 
 def _read_pdf(path: Path) -> Agreement:
@@ -190,7 +216,8 @@ def _read_pdf(path: Path) -> Agreement:
     )
     if extracted.returncode != 0:
         raise UnreadableError(f"{path.name}: pdftotext could not read this PDF")
-    data = layer_text(extracted.stdout.decode("utf-8", "replace")).encode()
+    words = extracted.stdout.decode("utf-8", "replace")
+    data = layer_text(words).encode()
     layer = Layer(
         of=canonical.content_address(original),
         engine="pdftotext",
@@ -203,7 +230,7 @@ def _read_pdf(path: Path) -> Agreement:
             f"{path.name}: this PDF has no text, so it is probably a scan. "
             "The kit does not read scanned pages."
         )
-    return agreement
+    return replace(agreement, passages=with_pages(agreement.passages, paged(words)))
 
 
 def _pdftotext_version() -> str:

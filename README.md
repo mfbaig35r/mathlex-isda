@@ -227,6 +227,17 @@ notification_time.party_a.city,USNY
 
 ## Changes
 
+**0.2.2** finishes what that session asked for.
+
+- **A quote from a PDF gives its page.** The page counts the file's pages from
+  1, so it can differ from a number printed on the page. Where the kit cannot
+  be sure of the page it gives none.
+- **A party's name that differs says how**, such as "differs: check the name
+  (only the agreement has "Ltd.")". The result is still a Mismatch.
+- **Files left without a partner because of a typing slip are pointed out.**
+  Names in one folder that differ only in punctuation, spaces or capitals are
+  shown together. They are not paired.
+
 **0.2.1** acts on the first real session with an assistant.
 
 - **A report says which terms were not checked.** A check covers only the

@@ -133,3 +133,15 @@ def test_a_page_nested_too_deeply_is_refused_with_a_reason_not_a_crash():
     repeated = page.replace("<p>Annex</p>", '<p id="a">Annex</p><p id="a">again</p>')
     with pytest.raises(read.UnreadableError, match="nested too deeply"):
         read.from_bytes(repeated.encode(), read.HTML, "annex.htm")
+
+
+def test_each_paragraph_of_a_pdf_keeps_its_page():
+    extracted = "one\n\ntwo\f\f# three\nwraps\f"
+    paragraphs = read.paged(extracted)
+    assert paragraphs == [(1, "one"), (1, "two"), (3, " # three wraps")]
+    data = read.layer_text(extracted).encode()
+    passages = read.from_bytes(data, read.TEXT, "a.pdf").passages
+    assert [p.page for p in passages] == [None, None, None]
+    assert [p.page for p in read.with_pages(passages, paragraphs)] == [1, 1, 3]
+    # If the paragraphs are not the same ones, no page is given.
+    assert read.with_pages(passages, paragraphs[1:]) == passages

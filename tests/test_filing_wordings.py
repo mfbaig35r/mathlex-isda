@@ -565,5 +565,8 @@ def test_words_after_a_name_that_the_kit_does_not_know_stay_in_the_quote():
     name, so the term is a Mismatch for a person to look at, as before."""
     lines = ["between", f"{A}, formerly known as Pier Bank", ROLE_A, "and", B, ROLE_B]
     found = finding(run(heading(*lines)), "party_a")
-    assert (found.result, found.note) == (Result.MISMATCH, "differs: check the name")
+    assert found.result is Result.MISMATCH
+    assert found.note == (
+        'differs: check the name (only the agreement has "formerly known as Pier Bank")'
+    )
     assert found.quotes[0].text == f"{A}, formerly known as Pier Bank"

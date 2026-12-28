@@ -200,7 +200,7 @@ def _finding(
     if term_id in NAMES:
         shown = bundle.normalized(quotes[0].text)
         if not matched[0] and _same_but_for_an_ending(value, shown):
-            notes.append("differs: check the name")
+            notes.append(f"differs: check the name ({_name_difference(value, shown)})")
         elif matched[0] and shown != bundle.normalized(value):
             notes.append("capitals differ")
         added = _after(located.found[0], agreement)
@@ -248,7 +248,7 @@ def _after(found: Found, agreement: Agreement) -> str:
 def _quote(found: Found, agreement: Agreement) -> Quote:
     passage = agreement.passages[found.passage]
     text = passage.text[found.start : found.end]
-    return Quote(text, passage.path, found.start, found.end)
+    return Quote(text, passage.path, found.start, found.end, passage.page)
 
 
 def _same_but_for_an_ending(one: str, other: str) -> bool:
@@ -257,3 +257,20 @@ def _same_but_for_an_ending(one: str, other: str) -> bool:
     Holdings Ltd."."""
     a, b = (re.sub(r"[^a-z0-9]+", " ", name.lower()).strip() for name in (one, other))
     return bool(a and b) and (a.startswith(b) or b.startswith(a))
+
+
+def _name_difference(record: str, agreement: str) -> str:
+    """What differs between two names that are the same but for an ending."""
+
+    def keys(words: list[str]) -> list[str]:
+        return [re.sub(r"[^a-z0-9]+", "", word.lower()) for word in words]
+
+    ours, theirs = record.split(), agreement.split()
+    shared = min(len(ours), len(theirs))
+    if keys(ours[:shared]) != keys(theirs[:shared]):
+        return "the endings differ"
+    if len(theirs) > shared:
+        return f'only the agreement has "{" ".join(theirs[shared:])}"'
+    if len(ours) > shared:
+        return f'only the record has "{" ".join(ours[shared:])}"'
+    return "only punctuation or capitals differ"

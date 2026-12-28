@@ -330,8 +330,9 @@ def test_a_draft_stays_unreviewed_through_a_check(workspace):
 
 @pytest.fixture
 def folder(files: Path) -> Path:
-    """Six names: one that matches, one with a wrong value, one that cannot
-    run, one that could pair two ways, and one of each file with no partner."""
+    """A name of each kind: one that matches, one with a wrong value, one that cannot
+    run, one that could pair two ways, and one of each file with no partner, and
+    two whose names differ by a typing slip."""
     book = files / "book"
     for name, record in (
         ("good", rows()),
@@ -345,6 +346,10 @@ def folder(files: Path) -> Path:
     write(book / "two.csv", rows())
     write(book / "agreement-only.txt", annex_text())
     write(book / "record-only.csv", rows())
+    write(book / "slip" / "desk=1 annex.txt", annex_text())
+    write(book / "slip" / "Desk-1-annex.csv", rows())
+    # The same name in another folder is not pointed out.
+    write(book / "elsewhere" / "desk_1_annex.txt", annex_text())
     return book
 
 
@@ -370,8 +375,18 @@ def test_a_folder_is_paired_by_name_and_every_file_is_accounted_for(workspace, f
     assert book["not_paired"] == [
         {"name": "two", "reason": "more than one agreement has this name"}
     ]
-    assert book["agreements_alone"] == ["agreement-only.txt"]
-    assert book["records_alone"] == ["record-only.csv"]
+    assert book["agreements_alone"] == [
+        "agreement-only.txt",
+        "elsewhere/desk_1_annex.txt",
+        "slip/desk=1 annex.txt",
+    ]
+    assert book["records_alone"] == ["record-only.csv", "slip/Desk-1-annex.csv"]
+    (slip,) = book["names_nearly_alike"]
+    assert (slip["agreement"], slip["record"]) == (
+        "slip/desk=1 annex.txt",
+        "slip/Desk-1-annex.csv",
+    )
+    assert slip["note"].startswith("not paired")
     assert book["totals"] == {"all match": 1, "to review": 1, "could not run": 1}
     assert book["counts"] == {"Match": 2 * len(RECORD) - 1, "Mismatch": 1}
     # Each item is a saved run that can be asked about.
@@ -383,6 +398,7 @@ def test_the_batch_command_pairs_the_same_way(folder, capsys):
     assert main(["--batch", str(folder)]) == 1
     out = capsys.readouterr().out
     assert "two: could not run: more than one agreement has this name\n" in out
+    assert "slip/desk=1 annex.txt and slip/Desk-1-annex.csv: not paired:" in out
     assert "4 pairs: 1 all match, 1 to review, 2 could not run." in out
 
 
@@ -466,6 +482,8 @@ def test_the_demonstration_on_public_sample_02(samples, tmp_path):
     date = workspace.evidence(checked["run"], "annex_date")
     assert date["record_value"] == "2024-06-10"
     assert date["places"][0]["document_text"] == "January 30 2023"
+    assert date["places"][0]["page"] == 1
+    assert date["places"][0]["location"].startswith("PDF page 1, body p 2,")
     assert "read from PDF text" in date["limits"][0]
     assert "not a page" in date["locations"]
     # The record gives no date for the master agreement. The run says so.

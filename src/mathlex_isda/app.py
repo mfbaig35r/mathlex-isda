@@ -7,6 +7,7 @@ else, so they cannot disagree about a result.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -122,6 +123,9 @@ class Pairing:
     unclear: tuple[tuple[Path, str], ...]
     agreements_alone: tuple[Path, ...]
     records_alone: tuple[Path, ...]
+    # An agreement and a record left alone in one folder, whose names differ
+    # only in punctuation, spaces or capitals. Shown, and never paired.
+    nearly_alike: tuple[tuple[Path, Path], ...] = ()
 
 
 def pairing(folder: Path) -> Pairing:
@@ -145,9 +149,29 @@ def pairing(folder: Path) -> Pairing:
             unclear.append((name, "more than one agreement has this name"))
         else:
             pairs.append((beside[0], stated[0]))
+    agreements_alone = tuple(path for path in agreements if path not in paired)
     return Pairing(
         tuple(pairs),
         tuple(unclear),
-        tuple(path for path in agreements if path not in paired),
+        agreements_alone,
         tuple(alone),
+        tuple(
+            (agreement, stated)
+            for agreement in agreements_alone
+            for stated in alone
+            if agreement.parent == stated.parent
+            and _letters(agreement)
+            and _letters(agreement) == _letters(stated)
+        ),
     )
+
+
+NEARLY_ALIKE = (
+    "not paired: the names differ only in punctuation, spaces or capitals. "
+    "If they belong together, name them as a pair"
+)
+
+
+def _letters(path: Path) -> str:
+    """A file's name without its ending, as letters and digits alone."""
+    return re.sub(r"[\W_]+", "", path.stem).casefold()
