@@ -769,3 +769,79 @@ def test_a_heading_reaches_back_over_short_lines_only():
     first = find.heading_start(agreement, start)
     assert agreement.passages[first].text == "Exhibit A"
     assert results(run(agreement)) == dict.fromkeys(RECORD, "Match")
+
+
+# Found by the sixth held-out test.
+
+NO_LAW = ("(Agreements Subject to New York Law Only)", "(Bilateral Form)")
+
+
+def test_a_pledge_annex_is_recognised_though_the_filing_says_transferor_in_passing():
+    """A novation confirmation or a form of transfer certificate around the
+    annex names a "Transferor". The annex still speaks of the Pledgor."""
+    stray = "\n\nNovation Confirmation. Transferor: Harbor Management LLC\n"
+    text = annex_text().replace(*NO_LAW) + PLEDGE + PLEDGE + stray
+    assert forms.detect(text_agreement(text)) == CSA_1994
+
+
+def test_an_annex_that_speaks_more_of_the_transferor_is_not_taken_for_a_pledge():
+    transfers = "\n\nThe Transferor will transfer Eligible Credit Support.\n" * 3
+    text = annex_text().replace(*NO_LAW) + PLEDGE + transfers
+    with pytest.raises(forms.UnknownFormError, match="which law"):
+        forms.detect(text_agreement(text))
+
+
+@pytest.mark.parametrize(
+    ("rounding", "delivery", "back", "currency"),
+    [
+        (
+            "The Delivery Amount will be rounded up and the Return Amount will be "
+            "rounded down to the nearest USD$10,000.",
+            "10000",
+            "10000",
+            "USD",
+        ),
+        (
+            "The Delivery Amount will be rounded up to the nearest USD$10,000 and the "
+            "Return Amount will be rounded down to the nearest $1,000.",
+            "10000",
+            "1000",
+            "USD",
+        ),
+        (
+            "The Delivery Amounts will be rounded up and Return Amounts will be "
+            "rounded down to the nearest integral multiple of U.S. $10,000.",
+            "10000",
+            "10000",
+            "USD",
+        ),
+    ],
+)
+def test_rounding_to_the_nearest_amount_with_no_word_multiple(
+    rounding, delivery, back, currency
+):
+    agreement = annex(rounding=rounding)
+    report = run(
+        agreement, rounding__delivery__amount=delivery, rounding__return__amount=back
+    )
+    assert results(report) == ALL_MATCH
+    assert finding(report, "rounding.delivery.currency").record_value == currency
+    # Change one fact: the record's amount no longer matches.
+    wrong = run(agreement, rounding__delivery__amount="20000")
+    assert finding(wrong, "rounding.delivery.amount").result is Result.MISMATCH
+    turned = run(agreement, rounding__return__direction="Up")
+    assert finding(turned, "rounding.return.direction").result is Result.MISMATCH
+
+
+def test_a_rounding_sentence_with_its_verb_missing_is_not_read():
+    """A filing wrote "The Delivery Amount up to the nearest ...". The kit
+    does not supply the missing words."""
+    agreement = annex(
+        rounding="The Delivery Amount up to the nearest integral multiple of $10,000 "
+        "and the Return Amount will be rounded down to the nearest integral "
+        "multiple of $10,000."
+    )
+    assert (
+        finding(run(agreement), "rounding.delivery.direction").result
+        is Result.NOT_FOUND
+    )

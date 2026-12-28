@@ -532,7 +532,7 @@
     "notes": {}
   },
   "2017-1637417": {
-    "form": null,
+    "form": "csa-1994-ny",
     "not_matched": {},
     "notes": {}
   },
@@ -675,6 +675,106 @@
   "2022-1587264": {
     "form": null,
     "not_matched": {},
+    "notes": {}
+  },
+  "2005-1345212": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2005-1334213": {
+    "form": "csa-1994-ny",
+    "not_matched": {
+      "mta.party_a": "Ambiguous",
+      "mta.party_b": "Ambiguous",
+      "mta.party_a.currency": "Ambiguous",
+      "mta.party_b.currency": "Ambiguous",
+      "mta.party_b.zero_on_event": "Ambiguous"
+    },
+    "notes": {
+      "party_b": "the agreement adds: NOT INDIVIDUALLY, BUT SOLELY AS TRUSTEE"
+    }
+  },
+  "2005-1343512": {
+    "form": "csa-1994-ny",
+    "not_matched": {
+      "threshold.party_a": "Not read",
+      "threshold.party_b": "Not read"
+    },
+    "notes": {}
+  },
+  "2005-1345657": {
+    "form": null,
+    "not_matched": {},
+    "notes": {}
+  },
+  "2006-1379893": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2007-1386793": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {
+      "party_b": "the agreement adds: by Wells Fargo Bank, N.A., not in its individual capacity, but solely as the Supplemental Interest Trust Trustee"
+    }
+  },
+  "2007-1397073": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2007-1397976": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {
+      "party_b": "the agreement adds: not in its individual capacity, but solely as Supplemental Interest Trust Trustee on behalf of the Supplemental Interest Trust with respect to the SunTrust Acqu"
+    }
+  },
+  "2006-1357636": {
+    "form": "csa-1994-ny",
+    "not_matched": {
+      "mta.party_b.zero_on_event": "Not read"
+    },
+    "notes": {}
+  },
+  "2008-1429671": {
+    "form": "csa-1994-ny",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2010-107263": {
+    "form": "csa-1994-ny",
+    "not_matched": {
+      "party_b": "Not found",
+      "threshold.party_a": "Not read",
+      "mta.party_a": "Not found",
+      "mta.party_a.currency": "Not found"
+    },
+    "notes": {}
+  },
+  "2010-1077618": {
+    "form": "csa-1994-ny",
+    "not_matched": {
+      "threshold.party_a": "Not read",
+      "threshold.party_b": "Not read"
+    },
+    "notes": {}
+  },
+  "2015-916530": {
+    "form": "csa-1994-ny",
+    "not_matched": {
+      "rounding.delivery.direction": "Not found",
+      "rounding.return.direction": "Not found"
+    },
+    "notes": {}
+  },
+  "2012-1171825": {
+    "form": "csa-1995-en",
+    "not_matched": {
+      "annex_date": "Not found"
+    },
     "notes": {}
   }
 }

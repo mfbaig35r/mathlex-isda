@@ -49,14 +49,14 @@ SEVERAL_ANNEXES = {
     "2007-1382155",
     "2007-1387482",
     "2007-1399244",
+    "2007-1397073",
 }
 # An exhibit recorded as neither form that the kit reads as an annex: a
 # confirmation that changes Paragraph 13 of an annex it holds no copy of.
 ELECTIONS_IN_A_CONFIRMATION = {"2018-1619762"}
 # Annexes the kit does not recognise: two interim annexes inside a
-# confirmation, a restated Paragraph 13 with no heading of its own, and a
-# schedule that calls itself a "unilateral CSA schedule".
-NOT_RECOGNISED = {"2008-1344632", "2026-1114483", "2017-1637417", "2007-1390735"}
+# confirmation, and a schedule that calls itself a "unilateral CSA schedule".
+NOT_RECOGNISED = {"2008-1344632", "2026-1114483", "2007-1390735"}
 # A file the kit refuses: its HTML is nested too deeply for the reader.
 NOT_READ = {"2005-1333140"}
 

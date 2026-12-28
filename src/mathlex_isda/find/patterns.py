@@ -22,7 +22,7 @@ OPEN = "[\u201c\"\u2018']?"
 CLOSE = "[\u201d\"\u2019']?"
 # A currency before an amount, as a whole word: "EURO" is not "EUR" and an "O".
 MONEY = (
-    r"(?:USD|EUROS?|EUR|GBP|JPY|CHF|U\.S\.\s?\$|US\s?\$|\$|\u20ac|\u00a3)"
+    r"(?:USD\$?|EUROS?|EUR|GBP|JPY|CHF|U\.S\.\s?\$|US\s?\$|\$|\u20ac|\u00a3)"
     r"(?![A-Za-z])\s?"
 )
 BLANK = r"[.\u2026_]{3,}[.\u2026_ ]*"
@@ -357,12 +357,13 @@ def zero_proviso(name: str, party: str) -> Find:
 
 
 ROUNDED = r"(?:will|shall)\s+be\s+rounded"
-MULTIPLE = r"to\s+the\s+nearest\s+(?:integral\s+)?(?:multiple|amount)\s+of"
+# "to the nearest integral multiple of $10,000", or "to the nearest $10,000".
+MULTIPLE = r"to\s+the\s+nearest(?:\s+(?:integral\s+)?(?:multiple|amount)\s+of)?"
 RESPECTIVELY = r"(?:,?\s+respectively,?)?"
 
 
 def _amount_named(which: str) -> str:
-    return rf"{words(which)}(?:\s+\(VM(?:/IA)?\))?"
+    return rf"{words(which)}s?(?:\s+\(VM(?:/IA)?\))?"
 
 
 # "The Delivery Amount and the Return Amount will be rounded up and down ...",

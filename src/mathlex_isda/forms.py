@@ -40,6 +40,10 @@ ELECTIONS = re.compile(
 MARGIN_VM = re.compile(r"\(VM\)")
 MARGIN_IM = re.compile(r"\(IM\)")
 VM_MENTIONS = 3
+# A filing around a New York annex may say "Transferor" in passing, in a
+# novation confirmation or a form of transfer certificate. The annex is a
+# pledge when it speaks of the Pledgor more often than of any Transferor.
+PLEDGOR = re.compile(r"\bPledgor\b")
 TITLE_TRANSFER = re.compile(r"\bTransferor\b")
 # What the kit does not read, and how to say so. A PDF's text can lose its
 # spaces ("CREDITSUPPORT DEED"), so these do not insist on them.
@@ -86,7 +90,9 @@ def detect(agreement: Agreement) -> str:
             f"the heading names both New York law and English law. {READS} "
             "If this is one of them, say which with --form."
         )
-    pledge = PLEDGE.search(annex) and not TITLE_TRANSFER.search(annex)
+    pledge = PLEDGE.search(annex) and len(PLEDGOR.findall(annex)) > len(
+        TITLE_TRANSFER.findall(annex)
+    )
     if not new_york and not english and not pledge:
         raise UnknownFormError(
             f"the heading does not say which law the annex is under. {READS} "

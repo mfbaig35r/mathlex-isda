@@ -163,6 +163,7 @@ DIRECTIONS = {"up": "Up", "down": "Down"}
 AMOUNT_CURRENCIES = {
     "$": "USD",
     "usd": "USD",
+    "usd$": "USD",
     "us$": "USD",
     "us $": "USD",
     "u.s.$": "USD",

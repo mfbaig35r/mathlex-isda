@@ -243,6 +243,18 @@ notification_time.party_a.city,USNY
 
 ## Changes
 
+**0.3.1** fixes what the sixth held-out test showed. See
+[the sixth test](#the-sixth-test-meant-for-english-law).
+
+- **A New York annex whose heading does not name the law** is recognised when
+  it speaks of the Pledgor more often than of any Transferor. One stray
+  "Transferor" in the filing used to be enough to refuse it.
+- **Rounding** is read where it says "to the nearest $10,000" with no
+  "multiple of", and where it speaks of "Delivery Amounts" in the plural.
+- "USD$" is read as United States dollars.
+- On the 93 filings the kit had seen before the test, one result changes: an
+  annex it used to refuse is now recognised, and every recorded term matches.
+
 **0.3.0** reads two English law forms: the 1995 Credit Support Annex
 (Transfer) and the 2016 Credit Support Annex for Variation Margin (Title
 Transfer). Their elections are the same terms as the New York forms.
@@ -535,15 +547,33 @@ measure of the English forms.
 One of the two exhibits recorded as neither form holds more than one annex
 and was read as a 1994 annex, as in earlier tests.
 
-The causes of the unread terms have not been looked at yet. The set is spent
-and will be folded into the development set.
+**Since the test** the set has been folded into the development set, and the
+two largest causes are fixed in 0.3.1:
+
+- The three annexes the kit refused are 1994 New York annexes whose heading
+  does not name the law. The kit knows those by the words Pledgor and Secured
+  Party, but gave up if the word "Transferor" appeared anywhere near. In
+  these filings it appears in a novation confirmation or a transfer
+  certificate. That word was also how the set was chosen, so the set leaned
+  towards annexes the kit would refuse.
+- The rounding terms were worded "to the nearest USD$10,000", with no
+  "multiple of", or spoke of "Delivery Amounts" in the plural.
+
+On these 14 exhibits the kit now matches 142 of the 160 terms. That is not a
+measure: the set is spent.
+
+One recorded value was corrected after the test. Party B of one annex had
+been recorded as "The Supplemental Interest Trust", which the drafter flagged
+as uncertain; an earlier set records the same kind of name with its series.
+It is now recorded with its series. The annex was not recognised in the test,
+so the result above did not depend on it.
 
 ### The filings the kit has seen
 
-`fixtures/edgar-dev.json` holds the exhibits of all five tests and eight
-others, 93 in all, with expected values confirmed by a person. What the kit
+`fixtures/edgar-dev.json` holds the exhibits of all six tests and eight
+others, 107 in all, with expected values confirmed by a person. What the kit
 makes of each is recorded in `fixtures/edgar-dev-results.json`, and a test
-fails if any result changes. On these the kit reads 637 of 742 terms and reads
+fails if any result changes. On these the kit reads 779 of 902 terms and reads
 none wrongly. That figure is not a measure: the kit's patterns were written
 with those filings in view.
 
@@ -555,7 +585,11 @@ with those filings in view.
   English law annexes, and run once, is needed before any rate can be quoted.
 - **Reading more of a New York annex.** The sixth test read 75% of the terms
   on unseen annexes it recognised, under the 80% target, and did not
-  recognise three of twelve.
+  recognise three of twelve. The causes are fixed in 0.3.1, and the fixes
+  have not been measured on unseen filings.
+- **An amount restated by a proviso.** Where a clause says the "Minimum
+  Transfer Amount" then "means zero" on an event, the kit sees the amount
+  stated twice and reports Ambiguous.
 - **Finding party names reliably.** The fifth test found 16 of 21 and read
   one from the wrong place in the exhibit. That fault is fixed, and the fix
   has not been measured on unseen filings.
