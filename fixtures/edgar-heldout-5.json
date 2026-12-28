@@ -1,187 +1,263 @@
 {
-  "status": "NOT RECORDED. No expected value has been recorded yet. The kit must not be run on these annexes until a person has recorded every value and changed this line to begin with RECORDED, saying who recorded them and when.",
+  "status": "RECORDED by Fahad Baig on 2026-12-27. The names were drafted by an AI model from the filings; he confirmed all 21 before the kit was run on these annexes. Agreed before the run: the test passes on names only if none is read wrongly; how many are found is reported, with no target. The kit was frozen at commit a1cca4a.",
   "measures": "Party names only. This set measures one change: the layouts in which the kit finds a party's name (commit a1cca4a). Record form, party_a and party_b for each exhibit, and nothing else.",
   "chosen_by": "scripts/select_heldout.py from 1346 search results for \"Elections and Variables\" \"Credit Support Annex\", filed 2001-01-01 to 2026-12-01. The rule is in that script.",
   "annexes": [
     {
       "id": "2005-1346230",
       "described_as": "EX-4.1, filed 2005-12-23",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1346230/000088237705003665/d405328a_ex4-1.htm",
-      "sha256": null,
-      "values": {},
-      "notes": []
+      "sha256": "sha256:939205cf17aa24015e05dc57f4266be867036d0655d515e60a552b12cd31b924",
+      "values": {
+        "party_a": "BARCLAYS BANK PLC",
+        "party_b": "JPMorgan Chase Bank, National Association"
+      },
+      "notes": [
+        "Party B capacity: “not individually, but solely as Trustee on behalf of Citigroup Mortgage Loan Trust, Series 2005-CB8, C-Bass Mortgage Loan Asset-Backed Certificates”"
+      ]
     },
     {
       "id": "2005-1346798",
       "described_as": "EX-10.5, filed 2005-12-29",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1346798/000119312505250509/dex105.htm",
-      "sha256": null,
-      "values": {},
-      "notes": []
+      "sha256": "sha256:3dba571877432b3f049c9ebef1927b34a2dbe66c79f4e325380c5b6c17953ed8",
+      "values": {
+        "party_a": "WACHOVIA BANK, NATIONAL ASSOCIATION",
+        "party_b": "NOVASTAR MORTGAGE SUPPLEMENTAL INTEREST TRUST, SERIES 2005-4"
+      },
+      "notes": [
+        "Party B description: “a New York common law trust”"
+      ]
     },
     {
       "id": "2003-1140096",
       "described_as": "EX-4.7, filed 2003-08-28",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1140096/000110465903019712/a03-3020_1ex4d7.htm",
-      "sha256": null,
+      "sha256": "sha256:5e600b469a290c2723bb0a474d3d7c276647836508ba9d861b7bf9a48ef45e64",
       "values": {},
-      "notes": []
+      "notes": [
+        "The heading labels JPMorgan Chase Bank “Morgan” and WORLD FINANCIAL NETWORK CREDIT CARD MASTER NOTE TRUST “Counterparty”. It does not assign A or B."
+      ]
     },
     {
       "id": "2005-1342594",
       "described_as": "EX-4.1, filed 2005-11-14",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1342594/000088237705003245/d392632_ex4-1.htm",
-      "sha256": null,
-      "values": {},
-      "notes": []
+      "sha256": "sha256:eefb1cb15a4fe3af0911ed7e2a0d385119092849910e8a3813be67579204fd8e",
+      "values": {
+        "party_a": "BARCLAYS BANK PLC",
+        "party_b": "Deutsche Bank National Trust Company"
+      },
+      "notes": [
+        "Party B capacity: “not individually, but solely as Trustee (the “Trustee”) for AMERIQUEST MORTGAGE SECURITIES INC., Asset-Backed Pass-Through Certificates, Series 2005-R9 (the “Trust”)”"
+      ]
     },
     {
       "id": "2007-1387482",
       "described_as": "EX-99.2, filed 2007-02-22",
-      "form": null,
+      "form": "other",
       "url": "https://www.sec.gov/Archives/edgar/data/1387482/000116231807000205/exhibit992combined.htm",
-      "sha256": null,
+      "sha256": "sha256:e8dd6e59092ce52429d06f7d5d47d7f2564db253c7d609a511b86afa92fe7aa0",
       "values": {},
-      "notes": []
+      "notes": [
+        "Two Annex A sections repeat the same Morgan and Counterparty heading. Neither assigns A or B."
+      ]
     },
     {
       "id": "2007-1396664",
       "described_as": "EX-10, filed 2007-06-14",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1396664/000139666407000005/qs7exh103.htm",
-      "sha256": null,
-      "values": {},
-      "notes": []
+      "sha256": "sha256:cf56dd82cc08d5b1667dde7f13cc1ab1432addbf088c74f442d23c93bf87d093",
+      "values": {
+        "party_a": "Bank of America, N.A.",
+        "party_b": "Deutsche Bank Trust Company Americas"
+      },
+      "notes": [
+        "Party B capacity: “not in its individual capacity, but solely as Trustee on behalf of RALI Series 2007-QS7 Trust, Mortgage Asset-Backed Pass-Through Certificates, Series 2007-QS7”"
+      ]
     },
     {
       "id": "2007-1399244",
       "described_as": "EX-4.1, filed 2007-08-01",
-      "form": null,
+      "form": "other",
       "url": "https://www.sec.gov/Archives/edgar/data/1399244/000114420407039434/v082327_ex4-1.htm",
-      "sha256": null,
+      "sha256": "sha256:1a78c15d95dbc01bde43eb55eef9a3bb0d6443f086b710dc90322d395f56d839",
       "values": {},
-      "notes": []
+      "notes": [
+        "Six CSAs cover N614219N, N614223N, N614227N, N616738N, N616746N and 1513214."
+      ]
     },
     {
       "id": "2007-1403651",
       "described_as": "EX-99.3, filed 2007-07-31",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1403651/000114420407039108/v082359_ex99-3.htm",
-      "sha256": null,
-      "values": {},
-      "notes": []
+      "sha256": "sha256:35e77df871410adbc348781338a042b468a01bb67cc698a5d51f6e8dc1966769",
+      "values": {
+        "party_a": "The Royal Bank of Scotland plc",
+        "party_b": "Wells Fargo Bank, National Association"
+      },
+      "notes": [
+        "Party B capacity: “solely as securities administrator (the \"Securities Administrator\") on behalf of the Supplemental Interest Trust with respect to”",
+        "Certificate title: HarborView Mortgage Loan Trust Mortgage Loan Pass-Through Certificates, Series 2007-5"
+      ]
     },
     {
       "id": "2007-1401901",
       "described_as": "EX-10.1, filed 2007-08-24",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1401901/000106823807001032/exh_10-1.htm",
-      "sha256": null,
-      "values": {},
-      "notes": []
+      "sha256": "sha256:3db8904621d6c840942ba8719f9510873c8fda47eb51afcfc6dd3d6e155eb2a1",
+      "values": {
+        "party_a": "Bear Stearns Financial Products Inc.",
+        "party_b": "Wells Fargo Bank, National Association"
+      },
+      "notes": [
+        "Party B capacity: “not individually, but solely as Trustee to Bear Stearns Mortgage Funding Trust 2007-AR5”"
+      ]
     },
     {
       "id": "2007-1390735",
       "described_as": "EX-10.1, filed 2007-04-16",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1390735/000106823807000522/exhibit_10-1.htm",
-      "sha256": null,
+      "sha256": "sha256:78a8b7dd3e4b1d55a7b8bb786882c2f6c5ed7f9f05c53d3febb1b1ede0290c95",
       "values": {},
-      "notes": []
+      "notes": [
+        "The unilateral CSA schedule identifies BEAR STEARNS FINANCIAL PRODUCTS INC. as Pledgor and WELLS FARGO BANK, NATIONAL ASSOCIATION as Secured Party. It does not assign A or B.",
+        "Secured Party capacity: “NOT INDIVIDUALLY, BUT SOLELY AS TRUSTEE for BEAR STEARNS MORTGAGE FUNDING TRUST 2007-AR3”",
+        "The New York security-interest schedule uses Paragraph 13 without stating the form year."
+      ]
     },
     {
       "id": "2012-1476765",
       "described_as": "EX-99.K.10, filed 2012-01-27",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1476765/000114420412004392/v300310_ex99k-10.htm",
-      "sha256": null,
-      "values": {},
+      "sha256": "sha256:e5ae6144f3ea4e354d53eb4793fb27f3c8f29515380823661d33078af1009472",
+      "values": {
+        "party_a": "CITIBANK, N.A.",
+        "party_b": "GOLUB CAPITAL MASTER FUNDING LLC"
+      },
       "notes": []
     },
     {
       "id": "2009-1178049",
       "described_as": "EX-10.3, filed 2009-09-25",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1178049/000093041309004920/c58398_ex10-3.htm",
-      "sha256": null,
+      "sha256": "sha256:ca7ad39fdf0ab4e47fa43875db75b8de8071412dd3909fd6b000a8bcb18310ef",
       "values": {},
-      "notes": []
+      "notes": [
+        "Party A is [COUNTERPARTY]. Party B is [USAA FEDERAL SAVINGS BANK]. Both entries are bracketed in the undated form, so I left both out.",
+        "Paragraph 13 specifies a New York UCC security agreement without stating the form year."
+      ]
     },
     {
       "id": "2009-861459",
       "described_as": "EX-10.4, filed 2009-10-30",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/861459/000086145909000019/ex10_4.htm",
-      "sha256": null,
-      "values": {},
-      "notes": []
+      "sha256": "sha256:baa4295a8aa6339d21aec9f5b9e2a38f86deb26f7a5c7b448ffc4b90cb6b6ad3",
+      "values": {
+        "party_a": "WELLS FARGO BANK, N.A.",
+        "party_b": "GRANITE CONSTRUCTION INCORPORATED"
+      },
+      "notes": [
+        "Party B description: “a corporation organized and existing under the laws of the State of Delaware”"
+      ]
     },
     {
       "id": "2011-1349577",
       "described_as": "EX-10.1, filed 2011-12-29",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1349577/000090342311000620/tiles8k20061-ex101_1229.htm",
-      "sha256": null,
-      "values": {},
+      "sha256": "sha256:ceee4edf2850e02b8a500a9c57777ee5bd34f9c898498fc252add181d66e4f31",
+      "values": {
+        "party_a": "MORGAN STANLEY",
+        "party_b": "TILES TRUST NO. 2006-1"
+      },
       "notes": []
     },
     {
       "id": "2024-1411579",
       "described_as": "EX-10.1, filed 2024-12-06",
-      "form": null,
+      "form": "other",
       "url": "https://www.sec.gov/Archives/edgar/data/1411579/000110465924126080/tm2429780d2_ex10-1.htm",
-      "sha256": null,
+      "sha256": "sha256:ceb9846fc755b66c725684bc932e39b4145ea05bd48f491cb96b2ce63121bd8f",
       "values": {},
-      "notes": []
+      "notes": [
+        "The appendix supplies Paragraph 11 for the 1995 English transfer CSA. It has no party heading."
+      ]
     },
     {
       "id": "2018-1619762",
       "described_as": "EX-99.6, filed 2018-05-25",
-      "form": null,
+      "form": "other",
       "url": "https://www.sec.gov/Archives/edgar/data/1619762/000094787118000462/ss93644_ex9906.htm",
-      "sha256": null,
+      "sha256": "sha256:92288b2f6b68deb790ff3a2a85df9157b0c367e7d67e2774ce7755033effcf9a",
       "values": {},
-      "notes": []
+      "notes": [
+        "The confirmation deems a 1994 New York CSA executed and modifies Paragraph 13 in section 5. No separate complete annex or CSA party heading appears."
+      ]
     },
     {
       "id": "2017-1428043",
       "described_as": "EX-10.03, filed 2017-08-10",
-      "form": null,
+      "form": "csa-2016-vm-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1428043/000119312517254057/d213347dex1003.htm",
-      "sha256": null,
-      "values": {},
-      "notes": []
+      "sha256": "sha256:5756adade8656898e76c5d8ee79470f82d6d50478855b1a141745166b119a94f",
+      "values": {
+        "party_a": "JPMORGAN CHASE BANK, N.A.",
+        "party_b": "CMF TT II, LLC"
+      },
+      "notes": [
+        "The heading repeats for Paragraph 13 of the same VM annex."
+      ]
     },
     {
       "id": "2017-1356115",
       "described_as": "EX-99.(K)(33), filed 2017-12-19",
-      "form": null,
+      "form": "csa-1994-ny",
       "url": "https://www.sec.gov/Archives/edgar/data/1356115/000119312517373645/d503835dex99k33.htm",
-      "sha256": null,
-      "values": {},
-      "notes": []
+      "sha256": "sha256:bdee027263c40de173f6ec90acf431cda3e0460cbf234536b5fc901b96966379",
+      "values": {
+        "party_a": "SOCIETE GENERALE"
+      },
+      "notes": [
+        "The heading names HIGHLAND CAPITAL MANAGEMENT FUND ADVISORS, L.P. and NEXPOINT ADVISORS, L.P. as advisers. Each represented entity is a separate Party B.",
+        "Adviser capacity: “(each an “Investment Adviser”), on behalf of each respective entity listed in Appendix I to the Schedule for which it is an investment advisor”",
+        "Appendix I, Highland Funds I: HIGHLAND LONG/SHORT HEALTHCARE FUND, HIGHLAND MERGER ARBITRAGE FUND, HIGHLAND OPPORTUNISTIC CREDIT FUND, HIGHLAND LONG/SHORT EQUITY FUND, HIGHLAND FLOATING RATE OPPORTUNITIES FUND.",
+        "Appendix I, Highland Funds II: HIGHLAND ENERGY MLP FUND, HIGHLAND GLOBAL ALLOCATION FUND, HIGHLAND PREMIER GROWTH EQUITY FUND, HIGHLAND SMALL-CAP EQUITY FUND.",
+        "Appendix I, NexPoint: NEXPOINT CREDIT STRATEGIES FUND."
+      ]
     },
     {
       "id": "2025-1000228",
       "described_as": "EX-99.D, filed 2025-08-08",
-      "form": null,
+      "form": "other",
       "url": "https://www.sec.gov/Archives/edgar/data/1000228/000114036125029949/ef20053502_ex99-d.htm",
-      "sha256": null,
+      "sha256": "sha256:189de550d5d5dfbaebe846022a3218acde60d37a6a356f3ccd46e6c57bea7119",
       "values": {},
-      "notes": []
+      "notes": [
+        "The confirmation incorporates 1994 New York CSA terms and an SEC initial margin supplement pending separate execution. It contains no standalone CSA party heading."
+      ]
     },
     {
       "id": "2022-1587264",
       "described_as": "EX-99.6, filed 2022-05-18",
-      "form": null,
+      "form": "other",
       "url": "https://www.sec.gov/Archives/edgar/data/1587264/000094787122000619/ss1017089_ex9906.htm",
-      "sha256": null,
+      "sha256": "sha256:e61baee1b3ba11e9f0f00247c07ae729d600c55268cf6e5ce66d740ffd0af8aa",
       "values": {},
-      "notes": []
+      "notes": [
+        "Annex B supplies Paragraph 11 for the 1995 transfer CSA. Annex C only lists examples of collateral arrangements. Neither gives a CSA party heading."
+      ]
     }
   ]
 }
