@@ -17,7 +17,7 @@ from mathlex_isda.terms import FORMS
 ALL_MATCH, TO_REVIEW, CANNOT_RUN = 0, 1, 2
 
 
-def batch(folder: Path, form: str | None) -> int:
+def batch(folder: Path, form: str | None, complete: bool = False) -> int:
     """Check every pair in a folder and print one line each, then a summary."""
     paired = app.pairing(folder)
     found = paired.pairs
@@ -48,11 +48,14 @@ def batch(folder: Path, form: str | None) -> int:
             tally["could not run"] += 1
             sys.stdout.write(f"{name}: could not run: {problem}\n")
             continue
-        tally["all match" if outcome.all_match else "to review"] += 1
+        clear = outcome.all_match and not (complete and outcome.not_in_record)
+        tally["all match" if clear else "to review"] += 1
         counts = ", ".join(f"{n} {result}" for result, n in outcome.counts().items())
         about = (
             f", {len(outcome.problems)} about the record" if outcome.problems else ""
         )
+        if complete and outcome.not_in_record:
+            about += f", {len(outcome.not_in_record)} not in the record"
         sys.stdout.write(f"{name}: {outcome.form}: {counts or 'no terms'}{about}\n")
     summary = ", ".join(f"{count} {what}" for what, count in tally.items())
     total = len(found) + len(paired.unclear)
@@ -81,6 +84,11 @@ def main(arguments: list[str] | None = None) -> int:
         "--bundle", type=Path, help="keep the bundle and the verdict in this folder"
     )
     parser.add_argument(
+        "--complete",
+        action="store_true",
+        help="exit 1 when the record leaves out a term the kit checks on this form",
+    )
+    parser.add_argument(
         "--batch",
         type=Path,
         metavar="FOLDER",
@@ -89,8 +97,10 @@ def main(arguments: list[str] | None = None) -> int:
     options = parser.parse_args(arguments)
     if options.batch is not None:
         if options.agreement or options.json or options.bundle:
-            parser.error("--batch takes a folder and nothing else but --form")
-        return batch(options.batch, options.form)
+            parser.error(
+                "--batch takes a folder and nothing else but --form and --complete"
+            )
+        return batch(options.batch, options.form, options.complete)
     if options.agreement is None or options.record is None:
         parser.error("name an agreement and a record, or use --batch FOLDER")
     try:
@@ -102,6 +112,9 @@ def main(arguments: list[str] | None = None) -> int:
         return CANNOT_RUN
     render = report.as_json if options.json else report.render
     sys.stdout.write(render(outcome))
+    if options.complete and outcome.not_in_record:
+        # A record that leaves terms out was asked to be treated as not done.
+        return TO_REVIEW
     return ALL_MATCH if outcome.all_match else TO_REVIEW
 
 

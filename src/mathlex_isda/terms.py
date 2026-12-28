@@ -182,8 +182,25 @@ TRIGGERS = (
     "downgrade",
     "collateral event",
     "collateralization event",
-    "credit rating",
-    "required ratings",
+)
+# A fall in credit standing that an annex states in the negative. These are
+# triggers whole, and the only negative words a condition may hold.
+NEGATIVE_TRIGGERS = (
+    r"does\s+not\s+have\s+a\s+credit\s+rating",
+    r"no\s+relevant\s+entity\s+has",
+    r"credit\s+rating\s+(?:falls|drops|is|has\s+fallen)\s+below",
+)
+# Words that open a condition under which something is so.
+WHEN = (
+    r"if|where|when|whenever|while|upon|following|(?:for\s+)?so\s+long\s+as|"
+    r"at\s+any\s+time(?:\s+(?:when|that))?|in\s+the\s+event(?:\s+that|\s+of)?"
+)
+# Words that turn a condition round, or make an exception of it. None may
+# stand between the word that opens a condition and the amount's fall to
+# zero: "if no Event of Default has occurred", "has not occurred", "until".
+NEGATION = (
+    r"\b(?:no|not|never|neither|nor|unless|except|without|until|otherwise|absent|"
+    r"before|fails?|failed|ceases?|ceased)\b|\bother\s+than\b|\bprior\s+to\b|\bsave\s+(?:that|for|if)\b"
 )
 # The amounts an annex defines. A proviso is about the one named last before
 # the words "shall be zero".
@@ -364,20 +381,56 @@ def phrases(names: tuple[str, ...]) -> str:
     return "|".join(re.escape(name).replace(r"\ ", SP + "+") for name in names)
 
 
+def zero_on_an_event() -> str:
+    """The shapes in which a clause takes an amount to zero on an event, as a
+    pattern that looks ahead over the clause.
+
+    That a trigger is named somewhere in the clause is not enough. "If no
+    Event of Default has occurred, the amount shall be zero" names one and
+    means the opposite. A clause is read only in one of these shapes, with no
+    word of negation or exception inside it:
+
+        if EVENT ..., the amount shall be zero       the condition, then zero
+        zero if EVENT ...                            zero, then the condition
+        unless EVENT ..., in which case ... zero     an exception that is zero
+
+    "If" stands for any word that opens a condition. EVENT is a trigger from
+    the closed list, or a fall in credit standing stated in the negative,
+    such as "does not have a Credit Rating". Anything else has no reading:
+    "unless EVENT, the amount shall be zero", "other than if EVENT", "until
+    EVENT". The kit says so; it does not decide what such a clause means."""
+    zero = one_of(ZERO_PROVISOS)
+    event = rf"(?:{phrases(TRIGGERS)}|{'|'.join(NEGATIVE_TRIGGERS)})"
+    plain = rf"(?:(?!{NEGATION}).)"
+    # The plain words of a condition, which may hold a negative trigger whole.
+    words = rf"(?:{'|'.join(NEGATIVE_TRIGGERS)}|{plain})"
+    then_zero = rf"\b(?:{WHEN})\b{words}{{0,250}}?{event}{words}{{0,400}}?(?:{zero})"
+    # "zero if" is itself one of the phrases, so the word alone opens this.
+    zero_then = rf"\bzero\s+(?:{WHEN})\b{words}{{0,250}}?{event}"
+    excepted = (
+        rf"\bunless\b{words}{{0,250}}?{event}{words}{{0,250}}?"
+        rf"(?:in\s+which\s+case|then)\b{words}{{0,150}}?(?:{zero})"
+    )
+    # A condition that an exception opens is no condition to rely on: "other
+    # than if", "except where", "not if".
+    excluded = rf"(?:other\s+than|except|save|unless|not|nor)\s+(?:{WHEN})\b"
+    return rf"(?=(?:(?!{excluded}).)*?(?:{then_zero}|{zero_then}|{excepted}))"
+
+
 def flag_readings(amount: str) -> tuple[Reading, ...]:
     """How a clause may say that an amount falls to zero on an event.
 
     The words found are the whole clause. A reading accepts it only when the
-    clause names an event from the closed list, and the amount it takes to
-    zero is this one: the amount named last before "shall be zero", or none
-    named at all, as in "it shall be zero". The kernel is shown the words
-    "shall be zero"; that the clause is about this amount and such an event
-    is the kit's reading of the clause, which the report shows in full.
+    clause has one of the shapes of ``zero_on_an_event``, and the amount it
+    takes to zero is this one: the amount named last before "shall be zero",
+    or none named at all, as in "it shall be zero". The kernel is shown the
+    words "shall be zero"; that the clause is about this amount and such an
+    event is the kit's reading of the clause, which the report shows in full.
 
     With no clause the words are empty, and the agreement states nothing."""
     zero = one_of(ZERO_PROVISOS)
     clause = (
-        rf"(?s)(?=.*(?:{phrases(TRIGGERS)}))"
+        rf"(?s){zero_on_an_event()}"
         rf"(?:.*(?:{phrases((amount.lower(),))}))?"
         rf"(?:(?!{phrases(AMOUNT_NAMES)}).)*?(?P<q>{zero}).*"
     )

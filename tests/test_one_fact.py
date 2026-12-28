@@ -318,3 +318,154 @@ def test_a_report_names_the_terms_the_record_does_not_state(tmp_path: Path, caps
     assert "base_currency" not in line
     assert main([str(agreement), str(stated), "--json"]) == 0
     assert "party_a" in json.loads(capsys.readouterr().out)["not_in_record"]
+
+
+# --------------------------------------------------------------------------
+# A condition turned round
+# --------------------------------------------------------------------------
+#
+# Found by a reviewer after 0.2.4: with the record fixed at "zero on an event:
+# true", every wording below matched, because the reading asked only whether a
+# trigger was named somewhere in the clause. The kernel is shown the words
+# "shall be zero" and nothing of the condition, so the reading of the
+# condition is the kit's alone, and it has to be exact.
+
+ON_DEFAULT = "if an Event of Default has occurred with respect to Party B"
+TURNED_ROUND = [
+    "if no Event of Default has occurred with respect to Party B",
+    "if an Event of Default has not occurred with respect to Party B",
+    "unless an Event of Default has occurred with respect to Party B",
+    "for so long as no Event of Default has occurred with respect to Party B",
+    "other than if an Event of Default has occurred with respect to Party B",
+    "except where an Event of Default has occurred with respect to Party B",
+    "save if an Event of Default has occurred with respect to Party B",
+    "until an Event of Default occurs with respect to Party B",
+    "prior to an Event of Default occurring with respect to Party B",
+    "if Party B is not a Defaulting Party",
+    "if neither an Event of Default nor a Termination Event has occurred",
+    "if an Event of Default has occurred and it has not been waived",
+    "whether or not an Event of Default has occurred with respect to Party B",
+    "if Party B fails to become a Defaulting Party",
+    "if an Event of Default ceases to exist with respect to Party B",
+    "absent an Event of Default with respect to Party B",
+    "without an Event of Default having occurred, if it is a Local Business Day",
+]
+
+
+@pytest.mark.parametrize("condition", TURNED_ROUND)
+def test_a_condition_turned_round_is_not_read_as_the_condition(condition):
+    report = run(changed(ON_DEFAULT, condition))
+    found = finding(report, ZERO_B)
+    assert found.result is Result.NOT_READ, found
+    # The clause is shown whole, so a person can read what it does say.
+    assert condition.split(",")[0] in found.quotes[0].text
+    assert not report.all_match
+    # And no record is told it matches: not "true", and not "false" either.
+    other = finding(
+        run(changed(ON_DEFAULT, condition), **{"mta__party_b__zero_on_event": "false"}),
+        ZERO_B,
+    )
+    assert other.result is Result.NOT_READ
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "provided that the Minimum Transfer Amount shall be zero unless an Event of "
+        "Default exists with respect to Party B.",
+        "provided that the Minimum Transfer Amount shall be zero until an Event of "
+        "Default occurs with respect to Party B.",
+        "provided that the Minimum Transfer Amount shall be zero if no Event of "
+        "Default exists with respect to Party B.",
+        "provided that the Minimum Transfer Amount shall be zero except if an Event "
+        "of Default exists with respect to Party B.",
+    ],
+)
+def test_zero_first_and_then_a_condition_turned_round_is_not_read(statement):
+    found = finding(run(annex(mta_b=f"$100,000; {statement}")), ZERO_B)
+    assert found.result is Result.NOT_READ, found
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        ON_DEFAULT,
+        "if an Event of Default has occurred and is continuing with respect to Party B",
+        "where there has occurred and is continuing an Event of Default or Termination "
+        "Event with respect to Party B",
+        "at any time Party B is a Defaulting Party",
+        "for so long as an Event of Default is continuing with respect to Party B",
+        "upon the occurrence of an Additional Termination Event with respect to Party B",
+        # An exception that is itself the fall to zero.
+        "unless an Event of Default has occurred with respect to Party B, in which case",
+    ],
+)
+def test_the_same_condition_worded_another_way_still_matches(condition):
+    found = finding(run(changed(ON_DEFAULT, condition)), ZERO_B)
+    assert found.result is Result.MATCH, found
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        # A fall in credit standing that an annex states in the negative.
+        "zero if Party B does not have a Credit Rating or an Event of Default exists "
+        "with respect to Party B.",
+        "provided that the Minimum Transfer Amount with respect to Party B shall be zero "
+        "for so long as no Relevant Entity has the Required Ratings.",
+        "zero if (i) a Collateral Event has occurred and is continuing or (ii) a "
+        "Ratings Event has occurred and is continuing.",
+    ],
+)
+def test_a_trigger_stated_in_the_negative_is_still_a_trigger(statement):
+    found = finding(run(annex(mta_b=f"$100,000; {statement}")), ZERO_B)
+    assert found.result is Result.MATCH, found
+
+
+def test_a_condition_turned_round_is_not_read_for_a_threshold_either():
+    for party, other in (("A", "a"), ("B", "b")):
+        amount = "$5,000,000" if party == "A" else "$7,000,000"
+        for condition, result in (
+            (
+                f"if an Event of Default has occurred with respect to Party {party}",
+                "Match",
+            ),
+            (
+                f"if no Event of Default has occurred with respect to Party {party}",
+                "Not read",
+            ),
+            (
+                f"unless an Event of Default has occurred with respect to Party {party}",
+                "Not read",
+            ),
+        ):
+            words = f"{amount}; provided that {condition}, the Threshold shall be zero."
+            term = f"threshold.party_{other}.zero_on_event"
+            report = run(
+                annex(**{f"threshold_{other}": words}),
+                **{
+                    f"threshold__party_{other}": amount[1:].replace(",", ""),
+                    term.replace(".", "__"): "true",
+                },
+            )
+            assert finding(report, term).result.value == result, (party, condition)
+
+
+def test_complete_makes_a_record_that_leaves_terms_out_not_done(tmp_path: Path, capsys):
+    """One correct term is a Match, and exit 0. Asked for a complete record,
+    it is not done: 20 and more terms were never checked."""
+    agreement, stated = tmp_path / "annex.txt", tmp_path / "annex.csv"
+    agreement.write_text(annex_text(), encoding="utf-8")
+    stated.write_text('term,value\nparty_a,"Harbor Bank, N.A."\n', encoding="utf-8")
+    assert main([str(agreement), str(stated)]) == 0
+    assert "1 term checked: 1 Match." in capsys.readouterr().out
+    assert main([str(agreement), str(stated), "--complete"]) == 1
+    assert (
+        "Not checked, because the record does not state them" in capsys.readouterr().out
+    )
+    assert main(["--batch", str(tmp_path)]) == 0
+    capsys.readouterr()
+    assert main(["--batch", str(tmp_path), "--complete"]) == 1
+    out = capsys.readouterr().out
+    assert "not in the record" in out
+    assert "1 pairs: 0 all match, 1 to review, 0 could not run." in out

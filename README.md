@@ -60,6 +60,7 @@ The record gives the annex date as 10 June 2024. The agreement says
 ```
 isda-check AGREEMENT RECORD      check one record against one agreement
 isda-check --batch FOLDER        check every record that has an agreement of the same name beside it
+isda-check ... --complete        also exit 1 when the record leaves out a term the kit checks
 isda-extract AGREEMENT           draft a record from an agreement, marked unreviewed
 ```
 
@@ -226,6 +227,25 @@ notification_time.party_a.city,USNY
   the status below.
 
 ## Changes
+
+**0.2.5** fixes a fifth false Match, found by a reviewer by the same method as
+the first three: keep the record fixed and change one fact in the agreement.
+
+- **A condition turned round matched.** With a record saying an amount falls
+  to zero on an event, "if **no** Event of Default has occurred", "has **not**
+  occurred", "**unless** an Event of Default has occurred" and "other than if"
+  all matched. The kit had asked only whether a trigger was named somewhere in
+  the clause. It now reads a clause only in a closed set of shapes, with no
+  word of negation or exception inside, and reports every other wording as
+  Not read. On the 93 development filings one result changes, from Match to
+  Not read: a clause with a second condition that the record does not capture.
+- **What this shows about the design.** The kernel confirms the words "shall
+  be zero" and nothing of the condition. What a clause means beyond its quoted
+  words is the kit's reading. The report has always said so; the reading now
+  has to earn it, with tests for wordings that say the opposite.
+- **`--complete`.** A record with one correct term used to exit 0 while 23
+  terms went unchecked, each listed. With `--complete` the command exits 1
+  whenever the record leaves out a term the kit checks on that form.
 
 **0.2.4** finds party names in more of the layouts filings use, and fixes the
 fault the fifth held-out test found.
