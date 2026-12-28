@@ -284,7 +284,11 @@ def test_an_unspent_held_out_set_shares_no_filer_with_anything_seen():
     }
     for name, fixture in unspent().items():
         filers = [FILER.search(annex["url"]).group(1) for annex in fixture["annexes"]]
-        assert len(filers) == len(set(filers)) == 20, name
+        # Twenty, unless the search held too few for a period's quota and
+        # the fixture says so.
+        short = "Fewer than the quota" in fixture["chosen_by"]
+        assert len(filers) == len(set(filers)), name
+        assert len(filers) == 20 or (short and len(filers) >= 10), name
         seen = everything + "".join(
             text for other, text in fixtures.items() if other != name
         )

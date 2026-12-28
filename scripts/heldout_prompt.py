@@ -120,6 +120,71 @@ Part 3. A short list of anything you were unsure about, most uncertain first.
 """
 
 
+# The same rules for a set chosen for the English law forms. Each change is
+# a sentence of RULES replaced; a sentence that is not there is an error.
+ENGLISH_CHANGES = (
+    (
+        """- "csa-1994-ny": the 1994 ISDA Credit Support Annex, New York law (security interest; parties are Pledgor and Secured Party).
+- "csa-2016-vm-ny": the 2016 Credit Support Annex for Variation Margin (VM), New York law.
+- "other": anything else, such as an English law annex, a Credit Support Deed, an initial margin document, or an exhibit that contains no credit support annex. For "other", record no values and explain in the notes.""",
+        """- "csa-1995-en": the 1995 ISDA Credit Support Annex (Bilateral Form - Transfer), English law (title transfer; parties are Transferor and Transferee; the elections are in Paragraph 11).
+- "csa-2016-vm-en": the 2016 Credit Support Annex for Variation Margin (VM) (Title Transfer), English law.
+- "csa-1994-ny": the 1994 ISDA Credit Support Annex, New York law (security interest; parties are Pledgor and Secured Party).
+- "csa-2016-vm-ny": the 2016 Credit Support Annex for Variation Margin (VM), New York law.
+- "other": anything else, such as a Credit Support Deed, an annex under Irish, French or Japanese law, a title transfer annex that does not say which law it is under, an initial margin document, or an exhibit that contains no credit support annex. For "other", record no values and explain in the notes.
+
+Choose an English law form only if the annex itself says so, for example "(ISDA Agreements Subject to English Law)" in its heading or a clause saying its printed text is the English law form. Quote those words in the notes. A Master Agreement governed by English law is not enough.""",
+    ),
+    (
+        "If it contains a complete annex of one of the two forms, record that annex.",
+        "If it contains a complete annex of one of the four forms, record that annex.",
+    ),
+    (
+        """- "governing_law": "USNY", only if the annex's heading says it is subject to New York law.""",
+        """- "governing_law": "GBEN" if the annex's heading says it is subject to English law, or "USNY" if it says New York law. Leave it out if the heading does not say.""",
+    ),
+    (
+        """- "threshold.party_a", "threshold.party_b": 1994 form only. A whole number of dollars such as "5000000", or "0", or "infinity", or "ratings_table" if it depends on a credit rating table, or "other".
+- "mta.party_a", "mta.party_b": the Minimum Transfer Amount as a whole number of dollars, such as "250000". "$1.00" is "1". "Zero" is "0".""",
+        """- "threshold.party_a", "threshold.party_b": 1994 and 1995 forms only. A whole number such as "5000000", or "0", or "infinity", or "ratings_table" if it depends on a credit rating table, or "other".
+- "mta.party_a", "mta.party_b": the Minimum Transfer Amount as a whole number, such as "250000". "1.00" is "1". "Zero" is "0".
+- "threshold.party_a.currency", "threshold.party_b.currency", "mta.party_a.currency", "mta.party_b.currency", "rounding.delivery.currency", "rounding.return.currency": the currency written beside that amount, as a three-letter code. Record it only where the amount is more than zero and the annex names the currency there in words or by code: "USD", "US$", "U.S.$" and "United States Dollars" are "USD"; "EUR", "Euro" and the euro sign are "EUR"; "GBP", "Sterling" and the pound sign are "GBP". A dollar sign on its own does not say which dollar: leave the currency out and say so in the notes. Never take the currency from the Base Currency or from anywhere else in the annex.""",
+    ),
+    (
+        """- "rounding.delivery.amount", "rounding.return.amount": whole number of dollars.""",
+        """- "rounding.delivery.amount", "rounding.return.amount": a whole number.""",
+    ),
+    (
+        """Sydney "AUSY", Toronto "CATO".""",
+        """Sydney "AUSY", Toronto "CATO", Brussels "BEBR", Madrid "ESMA", Athens "GRAT", Bangkok "THBA", Casablanca "MACA". For any other city leave the term out and name the city in the notes.""",
+    ),
+    (
+        """3. Roles. If amounts are stated for "Secured Party" and "Pledgor", or for "Bank" and "Counterparty",""",
+        """3. Roles. If amounts are stated for "Transferor" and "Transferee", for "Secured Party" and "Pledgor", or for "Bank" and "Counterparty",""",
+    ),
+    (
+        """6. Amounts not in whole US dollars. If an amount is in another currency or has cents other than ".00", leave the term out and give the exact wording in the notes.
+7. Text incorporated by reference. If the filing incorporates Paragraphs 1 to 12 by reference and only sets out Paragraph 13, record what Paragraph 13 states.""",
+        """6. Amounts that are not whole. If an amount has cents or pence other than ".00", leave the term out and give the exact wording in the notes. An amount in any currency is recorded as its number; the currency is its own term, above.
+7. Text incorporated by reference. If the filing incorporates the printed paragraphs by reference and only sets out the elections (Paragraph 11 in the English forms, Paragraph 13 in the New York ones), record what the elections state.""",
+    ),
+    (
+        """8. Never infer a value from market practice, from another filing, or from what is typical. Only from the words of this filing.""",
+        """8. Never infer a value from market practice, from another filing, or from what is typical. Only from the words of this filing.
+9. Conditions. If an amount is stated with a condition or an exception, such as "zero unless otherwise specified in the relevant Confirmation" or "infinity, unless Party A is downgraded", leave the term out and give the exact wording in the notes. The zero-on-event terms above are the one exception.""",
+    ),
+)
+
+
+def english_rules() -> str:
+    rules = RULES
+    for old, new in ENGLISH_CHANGES:
+        if rules.count(old) != 1:
+            raise SystemExit(f"the rules no longer hold this sentence: {old[:60]}")
+        rules = rules.replace(old, new)
+    return rules
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         sys.stderr.write("usage: heldout_prompt.py heldout-N\n")
@@ -129,6 +194,9 @@ def main() -> int:
     annexes = fixture["annexes"]
     # A set that measures names only says so in its fixture.
     prompt = NAMES_ONLY if "measures" in fixture else RULES
+    # A set chosen for the English law forms says so in its fixture.
+    if fixture.get("law") == "english":
+        prompt = english_rules()
     filings = "\n".join(
         f"{number}. {annex['id']}\n   {annex['url']}"
         for number, annex in enumerate(annexes, start=1)

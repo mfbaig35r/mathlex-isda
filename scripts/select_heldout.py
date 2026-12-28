@@ -1,10 +1,13 @@
 """Choose a held-out set by rule, from search results alone.
 
     python scripts/select_heldout.py heldout-2
+    python scripts/select_heldout.py heldout-6 english
 
 Asks the SEC's full-text search for exhibits that contain both "Elections and
 Variables" and "Credit Support Annex", and chooses among them by the rule
-below. It reads only what the search returns about each exhibit: its filing,
+below. With "english", the exhibit must also contain "Transferor", the word
+the title transfer annexes use for a party; the fixture then says the set is
+for the English law forms. It reads only what the search returns about each exhibit: its filing,
 its filer, its date and its file name. It never fetches or opens an exhibit,
 so nobody building the kit sees the set.
 
@@ -38,6 +41,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SEARCH = "https://efts.sec.gov/LATEST/search-index"
 QUERY = '"Elections and Variables" "Credit Support Annex"'
+# The same, for annexes that transfer title. The word is in the form's
+# printed text, so it does not depend on anything the parties elected.
+QUERIES = {None: QUERY, "english": f'{QUERY} "Transferor"'}
 DATES = ("2001-01-01", "2026-12-01")
 QUOTAS = {(2001, 2005): 4, (2006, 2008): 6, (2009, 2016): 4, (2017, 2026): 6}
 USER_AGENT = "mathlex-isda/0.1.0"
@@ -46,10 +52,10 @@ ARCHIVE = "https://www.sec.gov/Archives/edgar/data/"
 FILING = re.compile(r"/Archives/edgar/data/(\d+)/")
 
 
-def search(start: int) -> dict:
+def search(start: int, wanted: str = QUERY) -> dict:
     query = urllib.parse.urlencode(
         {
-            "q": QUERY,
+            "q": wanted,
             "dateRange": "custom",
             "startdt": DATES[0],
             "enddt": DATES[1],
@@ -72,12 +78,12 @@ def search(start: int) -> dict:
     raise AssertionError("unreachable")
 
 
-def all_hits() -> list[dict]:
-    first = search(0)
+def all_hits(wanted: str = QUERY) -> list[dict]:
+    first = search(0, wanted)
     hits = list(first["hits"])
     for start in range(PAGE, first["total"]["value"], PAGE):
         time.sleep(PAUSE)
-        hits += search(start)["hits"]
+        hits += search(start, wanted)["hits"]
     return hits
 
 
@@ -126,22 +132,41 @@ def choose(hits: list[dict], known: set[str]) -> list[dict]:
     return [annex for period in QUOTAS for annex in taken[period]]
 
 
+def short_of(annexes: list[dict]) -> str:
+    """Which periods gave fewer exhibits than their quota, in words."""
+    years = [int(annex["id"][:4]) for annex in annexes]
+    short = [
+        f"{low} to {high}: {found} of {quota}"
+        for (low, high), quota in QUOTAS.items()
+        if (found := sum(low <= year <= high for year in years)) < quota
+    ]
+    return f" Fewer than the quota were found for {'; '.join(short)}." if short else ""
+
+
 def main() -> int:
-    if len(sys.argv) != 2 or not re.fullmatch(r"heldout-\d+", sys.argv[1]):
-        sys.stderr.write("usage: select_heldout.py heldout-N\n")
+    law = sys.argv[2] if len(sys.argv) == 3 else None
+    if (
+        len(sys.argv) not in (2, 3)
+        or not re.fullmatch(r"heldout-\d+", sys.argv[1])
+        or law not in QUERIES
+    ):
+        sys.stderr.write("usage: select_heldout.py heldout-N [english]\n")
         return 2
     target = ROOT / "fixtures" / f"edgar-{sys.argv[1]}.json"
     if target.exists():
         sys.stderr.write(f"{target.name} exists; a held-out set is chosen once\n")
         return 2
-    hits = all_hits()
+    wanted = QUERIES[law]
+    hits = all_hits(wanted)
     annexes = choose(hits, known_filers())
     fixture = {
         "status": "NOT RECORDED. No expected value has been recorded yet. The kit must "
         "not be run on these annexes until a person has recorded every value and "
         "changed this line to begin with RECORDED, saying who recorded them and when.",
         "chosen_by": f"scripts/select_heldout.py from {len(hits)} search results for "
-        f"{QUERY}, filed {DATES[0]} to {DATES[1]}. The rule is in that script.",
+        f"{wanted}, filed {DATES[0]} to {DATES[1]}. The rule is in that script."
+        + short_of(annexes),
+        **({"law": law} if law else {}),
         "annexes": annexes,
     }
     text = json.dumps(fixture, indent=2, ensure_ascii=False) + "\n"
