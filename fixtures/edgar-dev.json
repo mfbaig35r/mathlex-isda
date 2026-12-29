@@ -2196,6 +2196,322 @@
         "MTAs and rounding use $ alone. Paragraph 11(e) disapplies dispute resolution. 14:00 is a transfer deadline.",
         "From the sixth held-out set, tested once on 2026-12-28 and then moved here."
       ]
+    },
+    {
+      "id": "2005-1108834",
+      "described_as": "EX-10, filed 2005-12-16",
+      "form": "csa-1995-en",
+      "url": "https://www.sec.gov/Archives/edgar/data/1108834/000120864605000593/ex10-8.txt",
+      "sha256": "sha256:c20ce3e1f70262790166d6b2639ae834a7cc7efb6196f73fd400046d9cb3e3f9",
+      "values": {
+        "party_a": "THE ROYAL BANK OF SCOTLAND PLC",
+        "party_b": "ARRAN FUNDING LIMITED",
+        "master_date": "2005-12-15",
+        "governing_law": "GBEN",
+        "threshold.party_a": "0",
+        "threshold.party_b": "other",
+        "mta.party_a": "0",
+        "mta.party_b": "0",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down"
+      },
+      "notes": [
+        "Heading says “SUBJECT TO ENGLISH LAW”. Only the Master is dated.",
+        "Paragraph 10 defaults the blank A threshold and both blank MTAs to zero. B threshold expressly says “not applicable”, coded other. A’s default and termination proviso also leaves the replacement amount blank, so no event flag.",
+        "Base Currency, rounding amounts and both times are blank. Return cannot exceed the credit support balance.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
+    },
+    {
+      "id": "2003-1209398",
+      "described_as": "EX-10, filed 2003-01-06",
+      "form": "csa-1995-en",
+      "url": "https://www.sec.gov/Archives/edgar/data/1209398/000120864603000003/e10-1.txt",
+      "sha256": "sha256:1fbe0c9cd77b405931d630b6f9685b9eeab6afa6cdfda16a5edc90b14c79d1ed",
+      "values": {
+        "party_a": "NORTHERN ROCK PLC",
+        "party_b": "GRANITE MORTGAGES 03-1 PLC",
+        "governing_law": "GBEN",
+        "base_currency": "USD",
+        "threshold.party_b": "infinity",
+        "notification_time.party_a": "16:00",
+        "notification_time.party_b": "16:00",
+        "notification_time.party_a.city": "GBLO",
+        "notification_time.party_b.city": "GBLO",
+        "resolution_time": "16:00",
+        "resolution_time.city": "GBLO"
+      },
+      "notes": [
+        "“SUBJECT TO ENGLISH LAW”. The completed basis swap elections follow a blank printed Paragraph 11. The Bank of New York is Note Trustee. The Master date is blank and the annex gives only 2003.",
+        "Bracketed US Dollars is the base. Sterling is eligible currency. The elections replace both 13:00 defaults. No rounding.",
+        "A threshold is infinity or zero under Part 5(k) downgrade and alternative-action tests, including a 30-day period for some triggers. No rating table.",
+        "Both MTAs show [USD 250,000]. Under 11(h)(vii), when both credit support amounts are zero, the MTA “to both parties will be zero.” This is a balance condition.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
+    },
+    {
+      "id": "2007-1378096",
+      "described_as": "EX-10, filed 2007-03-09",
+      "form": "csa-1995-en",
+      "url": "https://www.sec.gov/Archives/edgar/data/1378096/000120864607000158/ex10-1.txt",
+      "sha256": "sha256:69fbba9a6e6bd98fdf8ad4114b1674ba62129f7ba2f8bd3071be407155b7cf09",
+      "values": {
+        "party_a": "HALIFAX PLC",
+        "governing_law": "GBEN",
+        "base_currency": "GBP",
+        "threshold.party_b": "infinity",
+        "mta.party_a": "50000",
+        "mta.party_b": "50000",
+        "mta.party_a.currency": "GBP",
+        "mta.party_b.currency": "GBP",
+        "mta.party_a.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "rounding.delivery.currency": "GBP",
+        "rounding.return.currency": "GBP",
+        "notification_time.party_a": "15:00",
+        "notification_time.party_b": "15:00",
+        "notification_time.party_a.city": "GBLO",
+        "notification_time.party_b.city": "GBLO",
+        "resolution_time": "14:00",
+        "resolution_time.city": "GBLO"
+      },
+      "notes": [
+        "“SUBJECT TO ENGLISH LAW”. The printed names and Master date are blank. The bracketed elections heading identifies Halifax as A only. No annex date.",
+        "A threshold omitted. “infinity, unless” a specified S&P, Moody’s or Fitch rating event continues without the Part 5(f) alternative action, then zero.",
+        "Only A’s MTA drops to zero on continuing default or an Additional Termination Event affecting A. The credit support balance caps the return, without changing the rounding increment.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
+    },
+    {
+      "id": "2007-1394660",
+      "described_as": "EX-10, filed 2007-04-10",
+      "form": "csa-1995-en",
+      "url": "https://www.sec.gov/Archives/edgar/data/1394660/000120864607000223/ex10_3-4.txt",
+      "sha256": "sha256:6bfcecf49aae455538f51388b690b14993381b4786ffb0f3f8468ecc0c098f60",
+      "values": {
+        "party_a": "HSBC USA INC.",
+        "party_b": "HOLMES MASTER ISSUER PLC",
+        "annex_date": "2007-03-19",
+        "master_date": "2007-03-19",
+        "governing_law": "GBEN",
+        "base_currency": "GBP",
+        "threshold.party_b": "infinity",
+        "mta.party_a": "50000",
+        "mta.party_b": "50000",
+        "mta.party_a.currency": "GBP",
+        "mta.party_b.currency": "GBP",
+        "mta.party_a.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "rounding.delivery.currency": "GBP",
+        "rounding.return.currency": "GBP",
+        "notification_time.party_a": "17:00",
+        "notification_time.party_b": "17:00",
+        "notification_time.party_a.city": "GBLO",
+        "notification_time.party_b.city": "GBLO",
+        "resolution_time": "14:00",
+        "resolution_time.city": "GBLO"
+      },
+      "notes": [
+        "“SUBJECT TO ENGLISH LAW”. Master and elections are separately dated. The elections add the period after INC. The Bank of New York, London Branch is Master Issuer Security Trustee.",
+        "A threshold omitted. Infinity becomes zero for continuing S&P or Fitch events without alternative action, or if no Relevant Entity meets the first trigger and none has since execution or 30 Local Business Days have elapsed since last compliance.",
+        "Only A’s MTA becomes zero on continuing default or an Additional Termination Event affecting A. Return capped at the credit support balance.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
+    },
+    {
+      "id": "2006-1136894",
+      "described_as": "EX-10.1, filed 2006-04-13",
+      "form": "csa-1995-en",
+      "url": "https://www.sec.gov/Archives/edgar/data/1136894/000090514806003271/efc6-0727_exh101.txt",
+      "sha256": "sha256:914ddfe783ccd4e98edb7e9b70e215ec554b0242e91b9664c5019832a842fa42",
+      "values": {
+        "party_a": "NORTHERN ROCK PLC",
+        "party_b": "GRANITE FINANCE FUNDING 2 LIMITED",
+        "master_date": "2005-01-19",
+        "governing_law": "GBEN",
+        "base_currency": "GBP",
+        "threshold.party_b": "infinity",
+        "mta.party_a": "50000",
+        "mta.party_b": "50000",
+        "mta.party_a.currency": "GBP",
+        "mta.party_b.currency": "GBP",
+        "mta.party_a.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "rounding.delivery.currency": "GBP",
+        "rounding.return.currency": "GBP",
+        "notification_time.party_a": "14:00",
+        "notification_time.party_b": "14:00",
+        "notification_time.party_a.city": "GBLO",
+        "notification_time.party_b.city": "GBLO",
+        "resolution_time": "14:00",
+        "resolution_time.city": "GBLO"
+      },
+      "notes": [
+        "“Subject to English Law”. The execution version of Paragraph 11 overrides the blank form, including the USD and 13:00 defaults. No separate annex date.",
+        "A threshold omitted. Infinity changes to zero for the specified continuing S&P, Moody’s or Fitch note downgrades without the required alternative compliance.",
+        "A alone has the MTA default and Additional Termination Event exception. The credit support balance caps the return.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
+    },
+    {
+      "id": "2006-1375880",
+      "described_as": "EX-10, filed 2006-09-21",
+      "form": "csa-1995-en",
+      "url": "https://www.sec.gov/Archives/edgar/data/1375880/000120864606000514/ex10-3.txt",
+      "sha256": "sha256:93db641be9ce10a29aa6eff67d5b55b05d84328801359de429f4db0ecf61696c",
+      "values": {
+        "governing_law": "GBEN",
+        "base_currency": "GBP",
+        "threshold.party_b": "infinity",
+        "mta.party_a": "50000",
+        "mta.party_b": "50000",
+        "mta.party_a.currency": "GBP",
+        "mta.party_b.currency": "GBP",
+        "mta.party_a.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "rounding.delivery.currency": "GBP",
+        "rounding.return.currency": "GBP",
+        "notification_time.party_a": "15:00",
+        "notification_time.party_b": "15:00",
+        "notification_time.party_a.city": "GBLO",
+        "notification_time.party_b.city": "GBLO",
+        "resolution_time": "14:00",
+        "resolution_time.city": "GBLO"
+      },
+      "notes": [
+        "“SUBJECT TO ENGLISH LAW”. Names and Master date are blank. No separate annex date. USD is also eligible, but the base is GBP.",
+        "A threshold omitted. “infinity, unless” a specified S&P, Moody’s or Fitch rating event continues without Part 5(f) alternative action, then zero.",
+        "Only A’s MTA goes to zero on continuing default or an Additional Termination Event affecting A. Return capped at the credit support balance.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
+    },
+    {
+      "id": "2006-800344",
+      "described_as": "EX-99.49, filed 2006-01-13",
+      "form": "other",
+      "url": "https://www.sec.gov/Archives/edgar/data/800344/000119312506006137/dex9949.htm",
+      "sha256": "sha256:78fef1eb998ea8623568b13ee084d962bfa370e9f1b46e5facd4f34bceda8c7f",
+      "values": {},
+      "notes": [
+        "Part 1 only. The signed 1995 transfer text says “Subject to English Law” but stops after Paragraph 10 and signatures. Paragraph 11 elections are missing. I applied the complete-annex rule and did not treat unavailable elections as blank.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
+    },
+    {
+      "id": "2007-1118916",
+      "described_as": "EX-10, filed 2007-03-07",
+      "form": "csa-1995-en",
+      "url": "https://www.sec.gov/Archives/edgar/data/1118916/000120864607000147/ex10-3.htm",
+      "sha256": "sha256:70643a72ef1b8eab5872dc595b6ea2c6fa3bfd5b6a7a5b38a9a306049432e2da",
+      "values": {
+        "party_b": "HOLMES MASTER ISSUER PLC",
+        "governing_law": "GBEN",
+        "base_currency": "GBP",
+        "threshold.party_b": "infinity",
+        "mta.party_a": "50000",
+        "mta.party_b": "50000",
+        "mta.party_a.currency": "GBP",
+        "mta.party_b.currency": "GBP",
+        "mta.party_a.zero_on_event": "true",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "rounding.delivery.currency": "GBP",
+        "rounding.return.currency": "GBP",
+        "notification_time.party_a": "17:00",
+        "notification_time.party_b": "17:00",
+        "notification_time.party_a.city": "GBLO",
+        "notification_time.party_b.city": "GBLO",
+        "resolution_time": "14:00",
+        "resolution_time.city": "GBLO"
+      },
+      "notes": [
+        "“Subject to English Law”. A is a bullet placeholder. The Master date is blank and the elections give only 2007. The Bank of New York, London Branch is Master Issuer Security Trustee.",
+        "A threshold omitted. “infinity, unless” a listed S&P, Moody’s or Fitch rating event continues without alternative action under Part 5, then zero.",
+        "Only A’s MTA becomes zero on continuing default or an Additional Termination Event affecting A. Return capped at the credit support balance.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
+    },
+    {
+      "id": "2008-1389129",
+      "described_as": "EX-10.37, filed 2008-08-12",
+      "form": "csa-1995-en",
+      "url": "https://www.sec.gov/Archives/edgar/data/1389129/000119312508174909/dex1037.htm",
+      "sha256": "sha256:d97d785673e6e31746fc11c0c15b425abaf94fe103f5b6a2dd6d8af41052075a",
+      "values": {
+        "party_a": "Newedge Group",
+        "party_b": "Frontier Trading Company I, LLC",
+        "master_date": "2008-07-03",
+        "governing_law": "GBEN",
+        "base_currency": "USD",
+        "threshold.party_b": "0",
+        "mta.party_b": "5000",
+        "mta.party_b.currency": "USD",
+        "rounding.delivery.amount": "10000",
+        "rounding.return.amount": "10000",
+        "rounding.delivery.direction": "Up",
+        "rounding.return.direction": "Down",
+        "rounding.delivery.currency": "USD",
+        "rounding.return.currency": "USD",
+        "notification_time.party_a": "15:00",
+        "notification_time.party_b": "15:00",
+        "notification_time.party_a.city": "GBLO",
+        "notification_time.party_b.city": "GBLO"
+      },
+      "notes": [
+        "“Subject to English Law Only”. No separate annex date. Paragraph 11(b)(iii) expressly excludes A from the threshold and MTA. Only B posts collateral.",
+        "No notification override. Resolution is at close of business on the same Local Business Day for timely notice or the following Local Business Day for late notice. Neither clock time nor city is specified.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
+    },
+    {
+      "id": "2025-1829726",
+      "described_as": "EX-99.3, filed 2025-12-31",
+      "form": "other",
+      "url": "https://www.sec.gov/Archives/edgar/data/1829726/000090266425005444/p25-2538exhibit99_3.htm",
+      "sha256": "sha256:79d8f45bc76405362578253315525346d49c067f8fd3f250708ed1bc48d7a4d3",
+      "values": {},
+      "notes": [
+        "The confirmation deems a 1995 English transfer CSA executed and refers to Annex III for Paragraph 11. This exhibit ends at the confirmation signatures without Annex III or the CSA elections.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
+    },
+    {
+      "id": "2017-1308106",
+      "described_as": "EX-4.37, filed 2017-04-26",
+      "form": "other",
+      "url": "https://www.sec.gov/Archives/edgar/data/1308106/000162828017004290/tgpexhibit437bahrain.htm",
+      "sha256": "sha256:ce4b28b0c72658994bbfcb57b513ec34a2f232bddc64831658ceb9c1bb40b294",
+      "values": {},
+      "notes": [
+        "The financing documents list entering into a 1995 English CSA as one hedge-provider option. They contain no CSA or CSA elections.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
+    },
+    {
+      "id": "2024-814052",
+      "described_as": "EX-99.4, filed 2024-08-02",
+      "form": "other",
+      "url": "https://www.sec.gov/Archives/edgar/data/814052/000095010324011521/dp215887_ex9904.htm",
+      "sha256": "sha256:52add1a80095e82ea4255d0f697a75a04918802bce18fa2c08f904dc5bacb197",
+      "values": {},
+      "notes": [
+        "Spanish-law financial security deed over cash. Recital A references a separate CSA. Schedule 22 ends at the copy-of-agreement heading without reproducing the CSA.",
+        "From the seventh held-out set, tested once on 2026-12-28 and then moved here."
+      ]
     }
   ]
 }

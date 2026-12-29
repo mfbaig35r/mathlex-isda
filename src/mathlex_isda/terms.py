@@ -242,7 +242,8 @@ SCALES = {"thousand": (1_000, 3), "million": (1_000_000, 6), "billion": (10**9, 
 # The currency that may stand before an amount: one from the closed list, as
 # a whole word. The amount's own reading is its number; the currency is a
 # term of its own, read from the same list.
-DOLLARS = rf"(?:{one_of(AMOUNT_CURRENCIES)})(?![A-Za-z]){SP}?"
+# A plain text filing can break its line between a currency and its number.
+DOLLARS = rf"(?:{one_of(AMOUNT_CURRENCIES)})(?![A-Za-z]){SP}*"
 BLANK = "[.\u2026_\\s\u00a0]*"
 
 

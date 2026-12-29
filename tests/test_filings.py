@@ -57,6 +57,12 @@ ELECTIONS_IN_A_CONFIRMATION = {"2018-1619762"}
 # Annexes the kit does not recognise: two interim annexes inside a
 # confirmation, and a schedule that calls itself a "unilateral CSA schedule".
 NOT_RECOGNISED = {"2008-1344632", "2026-1114483", "2007-1390735"}
+# Exhibits recorded as neither form that the kit reads as the 1995 English
+# annex, and are on that form. Two were recorded before the kit read English
+# law; the elections of one choose the law of Ontario, which the kit does not
+# see, because it reads the law from the heading. The third is the form
+# without its elections, recorded as neither because it is not complete.
+ON_THE_ENGLISH_FORM = {"2014-1549785", "2023-1964886", "2006-800344"}
 # A file the kit refuses: its HTML is nested too deeply for the reader.
 NOT_READ = {"2005-1333140"}
 
@@ -124,7 +130,8 @@ def test_the_form_is_right_except_where_the_kit_is_known_to_fall_short():
         != (None if annex["form"] == "other" else annex["form"])
     }
     read_as_an_annex = SEVERAL_ANNEXES | ELECTIONS_IN_A_CONFIRMATION
-    assert wrong == read_as_an_annex | NOT_RECOGNISED | NOT_READ
+    known = read_as_an_annex | ON_THE_ENGLISH_FORM | NOT_RECOGNISED | NOT_READ
+    assert wrong == known
     assert all(RECORDED[name]["form"] is None for name in NOT_READ)
     assert all(RECORDED[name]["form"] == "csa-1994-ny" for name in read_as_an_annex)
     assert all(RECORDED[name]["form"] is None for name in NOT_RECOGNISED)

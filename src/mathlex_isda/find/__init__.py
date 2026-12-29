@@ -62,6 +62,14 @@ class Flat:
             self.starts.append(position)
             position += length + 1
 
+    def passage_span(self, position: int) -> tuple[int, int]:
+        """Where the passage that holds a position starts and ends. A passage
+        of plain text can hold line breaks, so a line is not a passage."""
+        if not self.starts:
+            return 0, 0
+        index = bisect_right(self.starts, position) - 1
+        return self.starts[index], self.starts[index] + self._lengths[index]
+
     def found(self, start: int, end: int) -> Found | None:
         """The span as a place in one passage, or None when it crosses two."""
         if not self.starts:
@@ -130,8 +138,14 @@ def starts_of(agreement: Agreement) -> tuple[list[int], bool]:
             i for i, passage in enumerate(passages) if TITLE_LINE.search(passage.text)
         ]
         return (inside[:1], True) if inside else ([0], False)
-    before = [t for t in titles if elections - TITLE_TO_ELECTIONS <= t <= elections]
-    return (before, True) if before else ([elections], False)
+    near = range(max(0, elections - TITLE_TO_ELECTIONS), elections + 1)
+    before = [t for t in titles if t in near]
+    if before:
+        return before, True
+    # A plain text filing can run the title on from the line above it, with
+    # no blank line between: the title is then a line inside its passage.
+    inside = [i for i in near if TITLE_LINE.search(passages[i].text)]
+    return (inside[:1], True) if inside else ([elections], False)
 
 
 def start_of(agreement: Agreement) -> tuple[int, bool]:

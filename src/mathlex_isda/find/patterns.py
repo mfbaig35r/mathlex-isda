@@ -23,7 +23,7 @@ CLOSE = "[\u201d\"\u2019']?"
 # A currency before an amount, as a whole word: "EURO" is not "EUR" and an "O".
 MONEY = (
     r"(?:USD\$?|EUROS?|EUR|GBP|JPY|CHF|U\.S\.\s?\$|US\s?\$|\$|\u20ac|\u00a3)"
-    r"(?![A-Za-z])\s?"
+    r"(?![A-Za-z])\s*"
 )
 BLANK = r"[.\u2026_]{3,}[.\u2026_ ]*"
 # A number, with any scale words. Not one that runs into a page footer, which a
@@ -162,9 +162,9 @@ def statements(
     once, or for neither by name. The first way that is used wins."""
     names = called(agreement)
     respect = r"(?:with\s+respect\s+to|in\s+respect\s+of|for)"
-    both = rf"(?:each\s+of\s+)?{names['Party A']}\s+and\s+{names['Party B']}"
+    both = rf"(?:each\s+of\s+)?{names['Party A']},?\s+and\s+{names['Party B']}"
     another = rf"(?:{names['Party A']}|{names['Party B']})"
-    one = rf"{names[party]}(?!\s+and\s+{another}){WHEN}"
+    one = rf"{names[party]}(?!,?\s+and\s+{another}){WHEN}"
     # Inside one statement: not past the next sub-paragraph or defined term.
     within = rf"(?:(?!\s\([A-Z]\)|\smeans\b)[\s\S]){{0,{SAME_STATEMENT}}}?"
     is_ = r"(?:(?:shall\s+be|is)\s+)?"
@@ -252,17 +252,14 @@ CLAUSE_LENGTH = 700
 
 
 def clause_around(
-    text: str, phrase: re.Match[str], low: int, high: int
+    flat: Flat, phrase: re.Match[str], low: int, high: int
 ) -> tuple[int, int]:
     """The clause a phrase sits in: back to the sentence before it and on to
     the end of its own, within one passage and within the limits given."""
-    low = max(
-        low, phrase.start() - CLAUSE_LENGTH, text.rfind("\n", 0, phrase.start()) + 1
-    )
-    line_end = text.find("\n", phrase.end())
-    high = min(
-        high, phrase.end() + CLAUSE_LENGTH, len(text) if line_end < 0 else line_end
-    )
+    text = flat.text
+    first, last = flat.passage_span(phrase.start())
+    low = max(low, phrase.start() - CLAUSE_LENGTH, first)
+    high = min(high, phrase.end() + CLAUSE_LENGTH, last)
     before = [end.end() for end in SENTENCE_END.finditer(text, low, phrase.start())]
     start = before[-1] if before else low
     after = SENTENCE_END.search(text, phrase.end(), high)
@@ -272,7 +269,7 @@ def clause_around(
     return start, end
 
 
-CURRENCY_TOKEN = re.compile(MONEY.removesuffix(r"\s?"), re.IGNORECASE)
+CURRENCY_TOKEN = re.compile(MONEY.removesuffix(r"\s*"), re.IGNORECASE)
 
 
 NOTHING_WRITTEN = re.compile(NO_VALUE)
@@ -313,7 +310,7 @@ def zero_clauses(
         else:
             # A clause that begins inside the value, "zero if ...", starts there.
             low = start if phrase.start() < end else end
-            yield end, clause_around(text, phrase, low, limit)
+            yield end, clause_around(flat, phrase, low, limit)
 
 
 def zero_proviso(name: str, party: str) -> Find:
@@ -694,6 +691,40 @@ def names_on_their_own_lines(flat: Flat) -> dict[str, Place]:
     return found
 
 
+# Plain text sets two columns on two lines, the names side by side over their
+# roles. The line before must open the list, and the names' line may hold one
+# "and" only: with two, where the first name ends is not shown.
+# The lines read: between / NAME and NAME / (role) (role).
+_SIDE = rf"[^()\[\]\n\u201c\u201d\"\u2026_]{{2,{NAME_LENGTH}}}?"
+SIDE_BY_SIDE = re.compile(
+    rf"^[ \t]*(?P<party_a>{_SIDE})[ \t]+and[ \t]+(?P<party_b>{_SIDE})[ \t]*\n"
+    rf"[ \t]*\(\s*{QUOTED}{words('Party A')}{UNQUOTED}\s*\)[ \t]+"
+    rf"\(\s*{QUOTED}{words('Party B')}{UNQUOTED}\s*\)[ \t]*$",
+    re.I | re.M,
+)
+AND_WORD = re.compile(r"\band\b", re.I)
+
+
+def names_side_by_side(flat: Flat, party: str) -> Found | None:
+    """A party's name where plain text sets both names on one line."""
+    for number, (passage, text) in enumerate(flat.passages):
+        match = SIDE_BY_SIDE.search(text)
+        if match is None:
+            continue
+        line = text[match.start() : match.start("party_b") + len(match["party_b"])]
+        above = text[: match.start()].strip() or (
+            flat.passages[number - 1][1].strip() if number else ""
+        )
+        if (
+            len(AND_WORD.findall(line)) != 1
+            or LEADERS.search(line)
+            or not OPENS_THE_LIST.fullmatch(above)
+        ):
+            return None
+        return Found(passage, *match.span(party))
+    return None
+
+
 def name_found(flat: Flat, start: int, end: int) -> Found | None:
     """A name inside the words matched for it, as a place in one passage."""
     place = trimmed(flat, start, end)
@@ -737,6 +768,10 @@ def _names_in(flat: Flat, party: str) -> Iterator[Found | None]:
     if place is not None:
         line, begin, stop = place
         yield Found(flat.passages[line][0], begin, stop)
+        return
+    side = names_side_by_side(flat, party)
+    if side is not None:
+        yield side
 
 
 def party_name(party: str) -> Find:
@@ -758,7 +793,12 @@ def _finders() -> dict[str, Find]:
         rf",?\s+dated\s+as\s+of\s+(?P<v>{DATE})"
     )
     master = rf"Master\s+Agreement,?\s+dated(?:\s+as\s+of)?\s+(?P<v>{DATE})"
-    law = r"Subject\s+to\s+(?P<v>[A-Z][a-z]+(?:\s[A-Z][a-z]+)?\s+Law)"
+    # The form's footnote speaks of an annex "made subject to governing law
+    # other than English law": that names no law.
+    law = (
+        r"Subject\s+to\s+(?!(?:a|the|any|governing|applicable|different)\s)"
+        r"(?P<v>[A-Z][a-z]+(?:\s[A-Z][a-z]+)?\s+Law)"
+    )
     finders: dict[str, Find] = {
         "annex_date": heading(annex),
         "master_date": heading(master),

@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 
 from mathlex_isda.find import ANNEX_LENGTH, BEFORE_TITLE, Flat, start_of
+from mathlex_isda.find import ELECTIONS as OPENS
 from mathlex_isda.find import headings as headings_of
 from mathlex_isda.read import Agreement
 from mathlex_isda.terms import CSA_1994, CSA_1995_EN, CSA_2016_VM, CSA_2016_VM_EN
@@ -56,6 +57,26 @@ OTHER_FORMS = (
     (r"collateral\s+transfer\s+agreement", "a collateral transfer agreement"),
     (r"^\W*security\s+agreement", "a security agreement"),
 )
+# Two footnotes printed on the 1995 English form name other documents and
+# another law. A person wanting a security interest "should consider using
+# the ISDA Credit Support Deed (English law) or the ISDA Credit Support Annex
+# (New York law)"; and a person may want "English law for the Credit Support
+# Annex and New York law for the rest of the ISDA Master Agreement". Those
+# words are the form's, and say nothing of what the annex is, so they are
+# left out of the heading before it is read for its form.
+FORM_FOOTNOTE = re.compile(
+    r"should\s+consider\s+using\s+the\s+ISDA\s+Credit\s*Support\s+Deed\s*"
+    r"\(English\s+law\)\s+or\s+the\s+ISDA\s+Credit\s*Support\s+Annex\s*"
+    r"\(New\s+York\s+law\)"
+    r"|English\s+law\s+for\s+the\s+Credit\s*Support\s+Annex\s+and\s+"
+    r"New\s+York\s+law\s+for\s+the\s+rest\s+of\s+the\s+ISDA\s+Master\s+Agreement",
+    re.IGNORECASE,
+)
+DEEMED = re.compile(
+    r"deemed\s+to\s+have\s+entered\s+into\s+an?\s+(?:(?:19|20)\d\d\s+)?"
+    r"(?:ISDA\s+)?credit\s+support\s+annex",
+    re.IGNORECASE,
+)
 READS = (
     "The kit reads the 1994 Credit Support Annex and the 2016 Credit Support "
     "Annex for Variation Margin under New York law, and the 1995 Credit Support "
@@ -72,13 +93,25 @@ class UnknownFormError(Exception):
 def detect(agreement: Agreement) -> str:
     """The form the annex's heading names. Where an annex has no title, as
     when an exhibit begins at its elections, the form its own words show."""
-    heading = "\n".join(flat.text for flat in headings_of(agreement))
+    heading = FORM_FOOTNOTE.sub(
+        "", "\n".join(flat.text for flat in headings_of(agreement))
+    )
     start, titled = start_of(agreement)
     first = max(0, start - BEFORE_TITLE)
     annex = Flat(agreement, first, first + ANNEX_LENGTH).text
     for pattern, what in OTHER_FORMS:
         if re.search(pattern, heading, re.IGNORECASE | re.MULTILINE):
             raise UnknownFormError(f"this looks like {what}. {READS}")
+    # A confirmation may say its parties "shall be deemed to have entered
+    # into a 1995 Credit Support Annex" and set none out. Where the exhibit
+    # has neither an annex's title nor the line that opens its elections,
+    # those words are a mention and not a heading.
+    opened = titled or any(OPENS.fullmatch(p.text) for p in agreement.passages)
+    if not opened and DEEMED.search(heading):
+        raise UnknownFormError(
+            "this refers to a Credit Support Annex without setting one out. "
+            f"{READS} If this is one of them, say which with --form."
+        )
     if not ANNEX.search(heading) and not ELECTIONS.search(heading):
         raise UnknownFormError(
             f"the heading does not name a Credit Support Annex. {READS} "

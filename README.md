@@ -242,16 +242,46 @@ notification_time.party_a.city,USNY
   chosen by rule, it read 92 of 160 terms (57.5%) and none wrongly. 38 of the
   68 it did not read are in three annexes it refused. On the annexes whose
   form it recognised, it read 75.4%.
-- It does not yet read the English law forms on real filings. The seventh
-  test, of 12 unseen filings chosen for English law, held eight English law
-  annexes. The kit refused all eight and read 0 of 148 terms. See
-  [the seventh test](#the-seventh-test-english-law).
+- The English law forms have no passing measure. The seventh test, of 12
+  unseen filings chosen for English law, held eight English law annexes. The
+  kit refused all eight and read 0 of 148 terms. The causes are fixed in
+  0.4.1, and no unseen English law filings are left to measure the fix on.
+  See [the seventh test](#the-seventh-test-english-law).
+- An exhibit that holds the blank printed form and then the completed
+  elections states each term twice. The kit reports those terms as Ambiguous
+  or Blank and does not choose between the two.
+- Governing law is read from the heading. An election that chooses another
+  law is not read.
 - It can read a party's name wrongly. The third test read three wrongly, and
   the fifth, of names alone, found 16 of 21 and read one wrongly. Both faults
   are fixed; the second fix has not been measured on unseen filings. See the
   status below.
 
 ## Changes
+
+**0.4.1** fixes what the seventh held-out test showed. See
+[the seventh test](#the-seventh-test-english-law).
+
+- **The 1995 English form is recognised with its printed footnotes.** One
+  footnote names the Credit Support Deed and New York law, and the kit
+  refused the form for it. The footnotes' own words are now left out before
+  the heading is read. A deed, or New York law, named in any other words is
+  refused as before.
+- **A confirmation that only refers to an annex is refused.** "The parties
+  shall be deemed to have entered into a 1995 Credit Support Annex" is not an
+  annex's heading.
+- **Plain text.** A title that runs on from the line above is found. A clause
+  that wraps over several lines is read whole, up to the end of its
+  paragraph and no further. A line break between a currency and its number
+  is read.
+- **One amount for "Party A, and Party B"**, with the comma, is each party's.
+- **Two names side by side over their roles** are read, where the line before
+  opens the list and the line holds one "and".
+- **Governing law.** "Subject to governing law other than English law", in a
+  footnote, names no law.
+- **What this changes for you.** English law annexes that were refused are
+  now read. No reading of a New York annex in the filings the kit has seen
+  changed.
 
 **0.4.0** replaces the result Not stated with three, after another session with
 an assistant.
@@ -631,21 +661,50 @@ the fixes can be shown to work on these 12, but they cannot be measured on
 filings the kit has not seen. Until another source of annexes is found, the
 only measured figure for the English forms is this one.
 
+**Since the test** the set has been folded into the development set, and the
+causes are fixed in 0.4.1:
+
+- The footnotes' own words are left out before the heading is read, which
+  recognises seven of the eight.
+- The eighth is plain text whose title runs on from the line above it, with
+  no blank line between. The kit did not see a title and found no law.
+- The confirmation is refused by its words, "deemed to have entered into".
+- Behind the refusals were faults in reading plain text: a clause was cut at
+  the end of its line, and an amount at a line break after its currency.
+
+On these 12 exhibits the kit now recognises all eight annexes and matches 122
+of the 148 terms, none wrongly. That is not a measure: the set is spent. Of
+the 26 it does not match:
+
+- **17 are in two exhibits that hold the blank printed form before the
+  completed elections.** Each term is stated twice and the kit does not
+  choose.
+- **6 are in one annex whose elections are left blank.** Four recorded values
+  come from the form's rule that a blank amount is zero, which the kit does
+  not apply, and two are the directions of a rounding with no amount.
+- **3 are party names** set out in ways the kit does not read.
+
+One exhibit recorded as neither form is the 1995 English form without its
+elections. The kit reads it as that form.
+
 ### The filings the kit has seen
 
-`fixtures/edgar-dev.json` holds the exhibits of all six tests and eight
-others, 107 in all, with expected values confirmed by a person. What the kit
+`fixtures/edgar-dev.json` holds the exhibits of all seven tests and eight
+others, 119 in all, with expected values confirmed by a person. What the kit
 makes of each is recorded in `fixtures/edgar-dev-results.json`, and a test
-fails if any result changes. On these the kit reads 779 of 902 terms and reads
+fails if any result changes. On these the kit reads 901 of 1,050 terms and reads
 none wrongly. That figure is not a measure: the kit's patterns were written
 with those filings in view.
 
 ### Not done
 
-- **Reading the English law forms on real filings.** The seventh test
+- **Measuring the English law forms after the fix.** The seventh test
   measured them: the kit refused all eight English law annexes and read none
-  of 148 terms. The causes are not yet fixed, and there is no unseen set left
-  to measure a fix on.
+  of 148 terms. The causes are fixed in 0.4.1, and there is no unseen set
+  left to measure the fix on. Another source of English law annexes is
+  needed.
+- **An exhibit with the blank form before the completed elections.** The kit
+  reports its terms as Ambiguous or Blank.
 - **Reading more of a New York annex.** The sixth test read 75% of the terms
   on unseen annexes it recognised, under the 80% target, and did not
   recognise three of twelve. The causes are fixed in 0.3.1, and the fixes

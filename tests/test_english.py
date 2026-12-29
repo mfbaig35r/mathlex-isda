@@ -314,3 +314,222 @@ def test_an_amount_of_nothing_has_no_currency_to_leave_out():
     )
     assert finding(report, "mta.party_a").result is Result.MATCH
     assert report.problems == ()
+
+
+# --------------------------------------------------------------------------
+# What the seventh held-out test showed. The kit refused every English law
+# annex in it. Each fault is tested here on invented text.
+# --------------------------------------------------------------------------
+
+# The two footnotes printed on the 1995 English form, in their own words.
+FOOTNOTES = (
+    "\n1 This document is not intended to create a charge or other security "
+    "interest over the assets transferred under its terms. Persons intending "
+    "to establish a collateral arrangement based on the creation of a charge "
+    "or other security interest should consider using the ISDA Credit Support "
+    "Deed (English law) or the ISDA Credit Support Annex (New York law), as "
+    "appropriate.\n"
+    "\n2 This Credit Support Annex has been prepared for use with ISDA Master "
+    "Agreements subject to English law. Users should consult their legal "
+    "advisers if they wish to have the Credit Support Annex made subject to a "
+    "governing law other than English law or to have the Credit Support Annex "
+    "subject to a different governing law than that governing the rest of the "
+    "ISDA Master Agreement (e.g., English law for the Credit Support Annex and "
+    "New York law for the rest of the ISDA Master Agreement).\n"
+)
+OPENING = "\nParagraph 11. Elections and Variables"
+
+
+def footnoted(text: str | None = None) -> read.Agreement:
+    """The annex with the form's footnotes under its heading."""
+    text = (text or english_text()).replace(OPENING, FOOTNOTES + OPENING)
+    return read.from_bytes(text.encode(), read.TEXT, "annex.txt")
+
+
+def test_the_forms_own_footnotes_do_not_make_it_a_deed_or_a_new_york_annex():
+    """The printed form names the deed and New York law in its footnotes.
+    Seven of eight annexes in the seventh test were refused for it."""
+    agreement = footnoted()
+    assert forms.detect(agreement) == CSA_1995_EN
+    assert finding(run(agreement), "governing_law").result is Result.MATCH
+
+
+def test_a_deed_with_the_same_footnote_is_still_refused():
+    """Refused, whatever the reason given: with long footnotes between its
+    title and its elections, the kit may not get as far as the title."""
+    text = english_text().replace("CREDIT SUPPORT ANNEX", "CREDIT SUPPORT DEED")
+    with pytest.raises(forms.UnknownFormError):
+        forms.detect(footnoted(text))
+
+
+@pytest.mark.parametrize(
+    "mention",
+    [
+        "This Annex replaces the Credit Support Deed between the parties.",
+        "The ISDA Credit Support Deed (English law) also applies.",
+    ],
+)
+def test_a_deed_named_outside_the_footnotes_words_is_still_refused(mention):
+    text = english_text().replace(OPENING, f"\n{mention}\n{OPENING}")
+    agreement = read.from_bytes(text.encode(), read.TEXT, "annex.txt")
+    with pytest.raises(forms.UnknownFormError, match="a Credit Support Deed"):
+        forms.detect(agreement)
+
+
+def test_new_york_law_named_outside_the_footnotes_words_is_still_refused():
+    text = english_text().replace(
+        OPENING, f"\n(ISDA Agreements Subject to New York Law Only)\n{OPENING}"
+    )
+    agreement = read.from_bytes(text.encode(), read.TEXT, "annex.txt")
+    with pytest.raises(forms.UnknownFormError, match="both New York law and English"):
+        forms.detect(agreement)
+
+
+def test_a_law_the_footnote_speaks_of_in_general_is_not_the_annexs_law():
+    """One filing prints "made subject to governing law other than English
+    law". "Governing law" is not the name of a law."""
+    text = english_text().replace(
+        OPENING,
+        "\n2 Users may wish to have the Credit Support Annex made subject to "
+        f"governing law other than English law.\n{OPENING}",
+    )
+    agreement = read.from_bytes(text.encode(), read.TEXT, "annex.txt")
+    found = finding(run(agreement), "governing_law")
+    assert found.result is Result.MATCH
+    assert [quote.text for quote in found.quotes] == ["English Law"]
+
+
+CONFIRMATION = (
+    "CONFIRMATION\n\nRe: Share Forward Transaction\n\n"
+    "The parties hereto shall be deemed to have entered into a 1995 Credit "
+    "Support Annex (Bilateral Form - Transfer) (ISDA Agreements Subject to "
+    "English Law) as if they had executed it on the date of this Confirmation."
+    "\n\nYours faithfully,\n"
+)
+
+
+def test_a_confirmation_that_refers_to_an_annex_is_not_an_annex():
+    agreement = read.from_bytes(CONFIRMATION.encode(), read.TEXT, "confirmation.txt")
+    with pytest.raises(forms.UnknownFormError, match="without setting one out"):
+        forms.detect(agreement)
+
+
+def test_the_same_words_before_an_annex_that_is_set_out_do_not_refuse_it():
+    text = CONFIRMATION + "\n" + english_text()
+    agreement = read.from_bytes(text.encode(), read.TEXT, "annex.txt")
+    assert forms.detect(agreement) == CSA_1995_EN
+
+
+def test_a_title_run_on_from_the_line_above_is_still_the_title():
+    """Plain text can set the title under another line with no blank line
+    between, so that the title is not a passage of its own."""
+    text = english_text().replace(
+        "CREDIT SUPPORT ANNEX dated as of June 12, 2024 to the Schedule to the",
+        "(ISDA AGREEMENTS SUBJECT TO ENGLISH LAW)\n\n"
+        "International Swaps and Derivatives Association, Inc.\n"
+        "CREDIT SUPPORT ANNEX\n\nto the Schedule to the",
+    )
+    agreement = read.from_bytes(text.encode(), read.TEXT, "annex.txt")
+    assert forms.detect(agreement) == CSA_1995_EN
+
+
+WRAPPED = (
+    "GBP 50,000, provided that if (1) an Event of Default\n"
+    "         has occurred and is continuing in respect of which Party B is\n"
+    "         the Defaulting Party, the Minimum Transfer Amount with respect\n"
+    "         to Party B shall be zero."
+)
+
+
+def test_a_clause_that_wraps_over_lines_of_plain_text_is_read_whole():
+    found = finding(run(english(mta_b=WRAPPED)), "mta.party_b.zero_on_event")
+    assert found.result is Result.MATCH
+
+
+def test_a_wrapped_clause_turned_round_is_still_not_read():
+    """Reading over the line break must not read past a negation."""
+    wrapped = WRAPPED.replace("if (1) an Event", "if (1) no Event")
+    found = finding(run(english(mta_b=wrapped)), "mta.party_b.zero_on_event")
+    assert found.result is not Result.MATCH
+
+
+def test_a_clause_in_the_next_paragraph_is_not_this_amounts():
+    """A clause is bounded by its passage. One that stands in the paragraph
+    after is not borrowed for the amount before it."""
+    after = (
+        "GBP 100,000\n\nIf an Event of Default has occurred, the Independent "
+        "Amount shall be zero."
+    )
+    found = finding(run(english(mta_b=after)), "mta.party_b.zero_on_event")
+    assert found.result is not Result.MATCH
+
+
+def test_a_line_break_between_a_currency_and_its_number_is_read():
+    rounding = ROUNDING.format(amount="EUR\n                 10,000")
+    report = run(english(rounding=rounding))
+    for term, value in (("amount", Result.MATCH), ("currency", Result.MATCH)):
+        assert finding(report, f"rounding.delivery.{term}").result is value
+    wrong = run(english(rounding=rounding), rounding__delivery__currency="GBP")
+    assert finding(wrong, "rounding.delivery.currency").result is Result.MISMATCH
+
+
+def both_parties(joined: str, amount: str = "GBP 50,000") -> read.Agreement:
+    text = english_text().replace(
+        "\u201cMinimum Transfer Amount\u201d means with respect to Party A: "
+        "EUR 250,000\n\n",
+        "",
+    )
+    one = "\u201cMinimum Transfer Amount\u201d means with respect to Party B: "
+    start = text.index(one)
+    end = text.index("(C) Rounding.")
+    both = f"\u201cMinimum Transfer Amount\u201d means, with respect to {joined}, "
+    text = text[:start] + both + amount + ".\n\n" + text[end:]
+    return read.from_bytes(text.encode(), read.TEXT, "annex.txt")
+
+
+@pytest.mark.parametrize("joined", ["Party A and Party B", "Party A, and Party B"])
+def test_one_amount_for_both_parties_is_each_partys(joined):
+    values = {
+        "mta__party_a": "50000",
+        "mta__party_b": "50000",
+        "mta__party_a__currency": "GBP",
+        "mta__party_b__currency": "GBP",
+    }
+    report = run(both_parties(joined), **values)
+    for term in values:
+        assert finding(report, term.replace("__", ".")).result is Result.MATCH
+    wrong = run(both_parties(joined), **{**values, "mta__party_a": "60000"})
+    assert finding(wrong, "mta.party_a").result is Result.MISMATCH
+
+
+SIDE_BY_SIDE = (
+    "CREDIT SUPPORT ANNEX\n\nto the Schedule to the\n\nISDA MASTER AGREEMENT\n\n"
+    "dated as of 10 June 2024\n\nbetween\n\n"
+    "    {names}\n"
+    '         ("Party A")                    ("Party B")\n\n'
+    "(ISDA Agreements Subject to English Law)\n"
+)
+
+
+def side_by_side(names: str) -> read.Agreement:
+    text = english_text()
+    text = SIDE_BY_SIDE.format(names=names) + text[text.index(OPENING) :]
+    return read.from_bytes(text.encode(), read.TEXT, "annex.txt")
+
+
+def test_two_names_side_by_side_over_their_roles_are_read():
+    agreement = side_by_side("HARBOR BANK PLC      and      QUARRY FUNDING LIMITED")
+    report = run(agreement, party_a="HARBOR BANK PLC", party_b="QUARRY FUNDING LIMITED")
+    assert finding(report, "party_a").result is Result.MATCH
+    assert finding(report, "party_b").result is Result.MATCH
+    swapped = run(
+        agreement, party_a="QUARRY FUNDING LIMITED", party_b="HARBOR BANK PLC"
+    )
+    assert finding(swapped, "party_a").result is Result.MISMATCH
+
+
+def test_side_by_side_names_with_a_second_and_are_not_read():
+    """With two "and"s the line does not show where the first name ends."""
+    agreement = side_by_side("HARBOR AND DOCK BANK PLC   and   QUARRY FUNDING LIMITED")
+    report = run(agreement, party_a="HARBOR AND DOCK BANK PLC")
+    assert finding(report, "party_a").result is Result.NOT_FOUND

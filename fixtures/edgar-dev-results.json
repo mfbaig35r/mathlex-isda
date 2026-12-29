@@ -237,7 +237,7 @@
     "notes": {}
   },
   "2014-1549785": {
-    "form": null,
+    "form": "csa-1995-en",
     "not_matched": {},
     "notes": {}
   },
@@ -415,7 +415,7 @@
     "notes": {}
   },
   "2023-1964886": {
-    "form": null,
+    "form": "csa-1995-en",
     "not_matched": {},
     "notes": {}
   },
@@ -768,6 +768,100 @@
     "not_matched": {
       "annex_date": "Not found"
     },
+    "notes": {}
+  },
+  "2005-1108834": {
+    "form": "csa-1995-en",
+    "not_matched": {
+      "threshold.party_a": "Not read",
+      "threshold.party_b": "Not read",
+      "mta.party_a": "Not read",
+      "mta.party_b": "Not read",
+      "rounding.delivery.direction": "Not found",
+      "rounding.return.direction": "Not found"
+    },
+    "notes": {}
+  },
+  "2003-1209398": {
+    "form": "csa-1995-en",
+    "not_matched": {
+      "party_a": "Not found",
+      "party_b": "Not found",
+      "threshold.party_b": "Ambiguous",
+      "notification_time.party_a": "Ambiguous",
+      "notification_time.party_b": "Ambiguous",
+      "notification_time.party_a.city": "Ambiguous",
+      "notification_time.party_b.city": "Ambiguous",
+      "resolution_time": "Ambiguous",
+      "resolution_time.city": "Ambiguous"
+    },
+    "notes": {}
+  },
+  "2007-1378096": {
+    "form": "csa-1995-en",
+    "not_matched": {
+      "party_a": "Not found"
+    },
+    "notes": {}
+  },
+  "2007-1394660": {
+    "form": "csa-1995-en",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2006-1136894": {
+    "form": "csa-1995-en",
+    "not_matched": {
+      "base_currency": "Ambiguous",
+      "threshold.party_b": "Ambiguous",
+      "mta.party_a": "Blank",
+      "mta.party_b": "Blank",
+      "mta.party_a.currency": "Blank",
+      "mta.party_b.currency": "Blank",
+      "mta.party_a.zero_on_event": "No clause found",
+      "notification_time.party_a": "Ambiguous",
+      "notification_time.party_b": "Ambiguous",
+      "resolution_time": "Ambiguous"
+    },
+    "notes": {
+      "mta.party_a.currency": "the amount it belongs to is blank",
+      "mta.party_b.currency": "the amount it belongs to is blank",
+      "mta.party_a.zero_on_event": "the record says there is one"
+    }
+  },
+  "2006-1375880": {
+    "form": "csa-1995-en",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2006-800344": {
+    "form": "csa-1995-en",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2007-1118916": {
+    "form": "csa-1995-en",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2008-1389129": {
+    "form": "csa-1995-en",
+    "not_matched": {},
+    "notes": {}
+  },
+  "2025-1829726": {
+    "form": null,
+    "not_matched": {},
+    "notes": {}
+  },
+  "2017-1308106": {
+    "form": null,
+    "not_matched": {},
+    "notes": {}
+  },
+  "2024-814052": {
+    "form": null,
+    "not_matched": {},
     "notes": {}
   }
 }
