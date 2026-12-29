@@ -242,6 +242,10 @@ notification_time.party_a.city,USNY
   chosen by rule, it read 92 of 160 terms (57.5%) and none wrongly. 38 of the
   68 it did not read are in three annexes it refused. On the annexes whose
   form it recognised, it read 75.4%.
+- It does not yet read the English law forms on real filings. The seventh
+  test, of 12 unseen filings chosen for English law, held eight English law
+  annexes. The kit refused all eight and read 0 of 148 terms. See
+  [the seventh test](#the-seventh-test-english-law).
 - It can read a party's name wrongly. The third test read three wrongly, and
   the fifth, of names alone, found 16 of 21 and read one wrongly. Both faults
   are fixed; the second fix has not been measured on unseen filings. See the
@@ -587,6 +591,46 @@ as uncertain; an earlier set records the same kind of name with its series.
 It is now recorded with its series. The annex was not recognised in the test,
 so the result above did not depend on it.
 
+### The seventh test: English law
+
+A seventh test was run once on 2026-12-28, with the kit frozen at commit
+`8746fa1`. Its set was chosen by the words of the English forms' own heading,
+"Subject to English Law", and this time the rule worked: of the 12 exhibits,
+a person recorded eight as the 1995 English annex and four as neither form.
+
+The bar was the same: no term read wrongly, and at least 80% of terms found
+and read on the annexes whose form the kit recognised.
+
+| Measure | Result |
+| --- | --- |
+| Terms read wrongly | **0 of 148**: met, but only because no term was read |
+| Terms found and read, on every annex | **0 of 148 (0%)**: missed |
+| Annexes whose form was recognised | 0 of 8 |
+| Other exhibits refused | 3 of 4 |
+
+The kit refused every English law annex, so it checked no term in any of
+them. It said nothing wrong and it was of no use.
+
+- **Seven of the eight it refused as a Credit Support Deed.** The printed
+  1995 English form has a footnote that names the deed as another document a
+  person might use. The kit refuses an exhibit whose opening names a deed, so
+  the form's own footnote was enough. The public samples the English forms
+  were built on do not carry that footnote.
+- **The eighth it refused as not naming its law,** though its heading says
+  "Subject to English Law". The cause is not yet known.
+- **One exhibit recorded as neither form was read as a 1995 English annex.**
+  It is a confirmation that refers to an annex it does not contain.
+
+Six of the 12 exhibits are plain text files, which no earlier set held. The
+rule also set no quota for a period, because these 12 are every unseen
+exhibit the search gives.
+
+**That is the important limit.** There is no further set of unseen English
+law annexes to be had from SEC filings. The faults above can be fixed, and
+the fixes can be shown to work on these 12, but they cannot be measured on
+filings the kit has not seen. Until another source of annexes is found, the
+only measured figure for the English forms is this one.
+
 ### The filings the kit has seen
 
 `fixtures/edgar-dev.json` holds the exhibits of all six tests and eight
@@ -598,10 +642,10 @@ with those filings in view.
 
 ### Not done
 
-- **Measuring the English law forms.** They were built on seven public
-  samples and one filing. The sixth test was meant to measure them and held
-  only one English law annex. A set chosen by a rule that does pick out
-  English law annexes, and run once, is needed before any rate can be quoted.
+- **Reading the English law forms on real filings.** The seventh test
+  measured them: the kit refused all eight English law annexes and read none
+  of 148 terms. The causes are not yet fixed, and there is no unseen set left
+  to measure a fix on.
 - **Reading more of a New York annex.** The sixth test read 75% of the terms
   on unseen annexes it recognised, under the 80% target, and did not
   recognise three of twelve. The causes are fixed in 0.3.1, and the fixes

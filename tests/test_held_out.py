@@ -292,6 +292,30 @@ def test_the_sixth_test_has_run_once_and_its_result_is_kept():
     assert "92 of 160 (57.5%)" in readme
 
 
+def test_the_seventh_test_has_run_once_and_its_result_is_kept():
+    """Chosen by the English forms' heading; the kit refused every annex."""
+    fixture = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-7.json").read_text(encoding="utf-8")
+    )
+    summary = json.loads(
+        (ROOT / "fixtures" / "edgar-heldout-7-result.json").read_text(encoding="utf-8")
+    )["summary"]
+    assert fixture["status"].startswith("RECORDED")
+    forms_recorded = [annex["form"] for annex in fixture["annexes"]]
+    assert forms_recorded.count("csa-1995-en") == 8
+    assert forms_recorded.count("other") == 4
+    assert (
+        summary["terms"]
+        == sum(len(annex["values"]) for annex in fixture["annexes"])
+        == 148
+    )
+    assert summary["counts"] == {"Not found": 148}
+    assert (summary["forms_right"], summary["refused_rightly"]) == (0, 3)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "**0 of 148**: met, but only because no term was read" in readme
+    assert "**0 of 148 (0%)**: missed" in readme
+
+
 SECOND = json.loads(
     (ROOT / "fixtures" / "edgar-heldout-2.json").read_text(encoding="utf-8")
 )

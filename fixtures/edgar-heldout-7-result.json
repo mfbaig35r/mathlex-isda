@@ -1,0 +1,250 @@
+{
+  "fixture_status": "RECORDED. Values drafted by ChatGPT from the filings and confirmed by the owner on 2026-12-28, before the kit was run on this set. The kit was frozen at commit 8746fa1. Three calls by the drafter were put to the owner and confirmed as recorded: the blank threshold and minimum transfer amounts of 2005-1108834 as zero, under Paragraph 10; 2006-800344 as other, because it holds no elections; and the minimum transfer amounts of 2003-1209398 left out, because a later paragraph makes them conditional.",
+  "summary": {
+    "terms": 148,
+    "counts": {
+      "Not found": 148
+    },
+    "found_and_read": 0,
+    "found_and_read_percent": 0.0,
+    "mismatches_to_review": 0,
+    "mismatch_percent": 0.0,
+    "recognised": {
+      "terms": 0,
+      "found_and_read": 0,
+      "percent": 0.0
+    },
+    "forms_right": 0,
+    "refused_rightly": 3
+  },
+  "annexes": [
+    {
+      "id": "2005-1108834",
+      "form": "csa-1995-en",
+      "detected": null,
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found",
+        "master_date": "Not found",
+        "governing_law": "Not found",
+        "threshold.party_a": "Not found",
+        "threshold.party_b": "Not found",
+        "mta.party_a": "Not found",
+        "mta.party_b": "Not found",
+        "rounding.delivery.direction": "Not found",
+        "rounding.return.direction": "Not found"
+      }
+    },
+    {
+      "id": "2003-1209398",
+      "form": "csa-1995-en",
+      "detected": null,
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found",
+        "governing_law": "Not found",
+        "base_currency": "Not found",
+        "threshold.party_b": "Not found",
+        "notification_time.party_a": "Not found",
+        "notification_time.party_b": "Not found",
+        "notification_time.party_a.city": "Not found",
+        "notification_time.party_b.city": "Not found",
+        "resolution_time": "Not found",
+        "resolution_time.city": "Not found"
+      }
+    },
+    {
+      "id": "2007-1378096",
+      "form": "csa-1995-en",
+      "detected": null,
+      "results": {
+        "party_a": "Not found",
+        "governing_law": "Not found",
+        "base_currency": "Not found",
+        "threshold.party_b": "Not found",
+        "mta.party_a": "Not found",
+        "mta.party_b": "Not found",
+        "mta.party_a.currency": "Not found",
+        "mta.party_b.currency": "Not found",
+        "mta.party_a.zero_on_event": "Not found",
+        "rounding.delivery.amount": "Not found",
+        "rounding.return.amount": "Not found",
+        "rounding.delivery.direction": "Not found",
+        "rounding.return.direction": "Not found",
+        "rounding.delivery.currency": "Not found",
+        "rounding.return.currency": "Not found",
+        "notification_time.party_a": "Not found",
+        "notification_time.party_b": "Not found",
+        "notification_time.party_a.city": "Not found",
+        "notification_time.party_b.city": "Not found",
+        "resolution_time": "Not found",
+        "resolution_time.city": "Not found"
+      }
+    },
+    {
+      "id": "2007-1394660",
+      "form": "csa-1995-en",
+      "detected": null,
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found",
+        "annex_date": "Not found",
+        "master_date": "Not found",
+        "governing_law": "Not found",
+        "base_currency": "Not found",
+        "threshold.party_b": "Not found",
+        "mta.party_a": "Not found",
+        "mta.party_b": "Not found",
+        "mta.party_a.currency": "Not found",
+        "mta.party_b.currency": "Not found",
+        "mta.party_a.zero_on_event": "Not found",
+        "rounding.delivery.amount": "Not found",
+        "rounding.return.amount": "Not found",
+        "rounding.delivery.direction": "Not found",
+        "rounding.return.direction": "Not found",
+        "rounding.delivery.currency": "Not found",
+        "rounding.return.currency": "Not found",
+        "notification_time.party_a": "Not found",
+        "notification_time.party_b": "Not found",
+        "notification_time.party_a.city": "Not found",
+        "notification_time.party_b.city": "Not found",
+        "resolution_time": "Not found",
+        "resolution_time.city": "Not found"
+      }
+    },
+    {
+      "id": "2006-1136894",
+      "form": "csa-1995-en",
+      "detected": null,
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found",
+        "master_date": "Not found",
+        "governing_law": "Not found",
+        "base_currency": "Not found",
+        "threshold.party_b": "Not found",
+        "mta.party_a": "Not found",
+        "mta.party_b": "Not found",
+        "mta.party_a.currency": "Not found",
+        "mta.party_b.currency": "Not found",
+        "mta.party_a.zero_on_event": "Not found",
+        "rounding.delivery.amount": "Not found",
+        "rounding.return.amount": "Not found",
+        "rounding.delivery.direction": "Not found",
+        "rounding.return.direction": "Not found",
+        "rounding.delivery.currency": "Not found",
+        "rounding.return.currency": "Not found",
+        "notification_time.party_a": "Not found",
+        "notification_time.party_b": "Not found",
+        "notification_time.party_a.city": "Not found",
+        "notification_time.party_b.city": "Not found",
+        "resolution_time": "Not found",
+        "resolution_time.city": "Not found"
+      }
+    },
+    {
+      "id": "2006-1375880",
+      "form": "csa-1995-en",
+      "detected": null,
+      "results": {
+        "governing_law": "Not found",
+        "base_currency": "Not found",
+        "threshold.party_b": "Not found",
+        "mta.party_a": "Not found",
+        "mta.party_b": "Not found",
+        "mta.party_a.currency": "Not found",
+        "mta.party_b.currency": "Not found",
+        "mta.party_a.zero_on_event": "Not found",
+        "rounding.delivery.amount": "Not found",
+        "rounding.return.amount": "Not found",
+        "rounding.delivery.direction": "Not found",
+        "rounding.return.direction": "Not found",
+        "rounding.delivery.currency": "Not found",
+        "rounding.return.currency": "Not found",
+        "notification_time.party_a": "Not found",
+        "notification_time.party_b": "Not found",
+        "notification_time.party_a.city": "Not found",
+        "notification_time.party_b.city": "Not found",
+        "resolution_time": "Not found",
+        "resolution_time.city": "Not found"
+      }
+    },
+    {
+      "id": "2006-800344",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2007-1118916",
+      "form": "csa-1995-en",
+      "detected": null,
+      "results": {
+        "party_b": "Not found",
+        "governing_law": "Not found",
+        "base_currency": "Not found",
+        "threshold.party_b": "Not found",
+        "mta.party_a": "Not found",
+        "mta.party_b": "Not found",
+        "mta.party_a.currency": "Not found",
+        "mta.party_b.currency": "Not found",
+        "mta.party_a.zero_on_event": "Not found",
+        "rounding.delivery.amount": "Not found",
+        "rounding.return.amount": "Not found",
+        "rounding.delivery.direction": "Not found",
+        "rounding.return.direction": "Not found",
+        "rounding.delivery.currency": "Not found",
+        "rounding.return.currency": "Not found",
+        "notification_time.party_a": "Not found",
+        "notification_time.party_b": "Not found",
+        "notification_time.party_a.city": "Not found",
+        "notification_time.party_b.city": "Not found",
+        "resolution_time": "Not found",
+        "resolution_time.city": "Not found"
+      }
+    },
+    {
+      "id": "2008-1389129",
+      "form": "csa-1995-en",
+      "detected": null,
+      "results": {
+        "party_a": "Not found",
+        "party_b": "Not found",
+        "master_date": "Not found",
+        "governing_law": "Not found",
+        "base_currency": "Not found",
+        "threshold.party_b": "Not found",
+        "mta.party_b": "Not found",
+        "mta.party_b.currency": "Not found",
+        "rounding.delivery.amount": "Not found",
+        "rounding.return.amount": "Not found",
+        "rounding.delivery.direction": "Not found",
+        "rounding.return.direction": "Not found",
+        "rounding.delivery.currency": "Not found",
+        "rounding.return.currency": "Not found",
+        "notification_time.party_a": "Not found",
+        "notification_time.party_b": "Not found",
+        "notification_time.party_a.city": "Not found",
+        "notification_time.party_b.city": "Not found"
+      }
+    },
+    {
+      "id": "2025-1829726",
+      "form": "other",
+      "detected": "csa-1995-en",
+      "results": {}
+    },
+    {
+      "id": "2017-1308106",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    },
+    {
+      "id": "2024-814052",
+      "form": "other",
+      "detected": null,
+      "results": {}
+    }
+  ]
+}
